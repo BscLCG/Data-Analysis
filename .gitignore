@@ -1,5 +1,17 @@
+# Quarto
 /.quarto/
 **/*.quarto_ipynb
-
 _site/
-.quarto/
+
+# R
+.Rhistory
+.RData
+.Rproj.user/
+
+# Books and readings under copyright: cite them, do not publish them
+02.references/*.pdf
+02.references/*.epub
+References/
+
+# Office lock files
+~$*

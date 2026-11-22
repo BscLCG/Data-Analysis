@@ -1,0 +1,505 @@
+---
+title: "Lab: multiple regression, mediation and moderation in R"
+subtitle: "Does the conversation club raise speaking self-efficacy, through which channel and for whom?"
+author: "Data analysis · Universidad Externado de Colombia"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    toc-title: "Index"
+    number-sections: false
+    embed-resources: true
+    code-copy: true
+    df-print: default
+    include-in-header:
+      text: |
+        <style>
+        body { font-family: "Aptos", "Segoe UI", Arial, sans-serif; font-size: 15px; color: #000000; }
+        h1.title { font-family: "Aptos Black", "Arial Black", sans-serif; color: #800000; }
+        .subtitle { color: #800000; }
+        h2 { font-family: "Aptos Black", "Arial Black", sans-serif; color: #800000; border-bottom: 1px solid #D9D9D9; padding-bottom: 4px; margin-top: 2.2em; }
+        h3 { font-weight: 700; color: #800000; font-size: 1.15em; }
+        .pill-coral  { background: #E2504A; color: #FFFFFF; font-weight: 700; font-size: 12px; padding: 2px 10px; border-radius: 10px; }
+        .pill-amber { background: #FAC228; color: #800000; font-size: 12px; padding: 2px 10px; border-radius: 10px; }
+        .key { background: #FAC228; font-weight: 700; padding: 0 3px; }
+        .case { background: linear-gradient(135deg, #E2504A, #C00000); color: #FFFFFF; padding: 18px 22px; border-radius: 6px; margin: 1em 0; }
+        .case p, .case li, .case strong { color: #FFFFFF; }
+        .case hr { border-top: 1px solid #FFFFFF; opacity: 1; margin: 10px 0; }
+        .task { font-family: "Aptos Black", "Arial Black", sans-serif; color: #800000; font-size: 20px; line-height: 1.3; margin: 0.6em 0 1em 0; }
+        .question { border-left: 4px solid #800000; padding: 4px 0 4px 14px; margin: 1em 0; }
+        .reading { background: #FDF2F2; border-left: 4px solid #E2504A; padding: 10px 16px 4px 16px; margin: 1em 0 1.6em 0; }
+        .reading::before { content: "How to read it"; display: block; font-weight: 700; color: #800000; margin-bottom: 6px; }
+        </style>
+knitr:
+  opts_chunk:
+    dev: ragg_png
+    dpi: 150
+    fig.width: 7
+    fig.height: 4.2
+    fig.align: center
+execute:
+  warning: false
+  message: false
+---
+
+## The task
+
+[Use of theory]{.pill-coral} [Case study]{.pill-amber}
+
+::: task
+You are tasked with evaluating whether the FIGRI English conversation club raises students' speaking self-efficacy, through which channel it works and for which students, using a survey of 300 students.
+:::
+
+The W3 deck on the use of theory names five kinds of variables: independent, dependent, control, mediating and moderating. The W2 lab fitted a line with one regressor. This lab puts the other three kinds into a regression. A control enters as one more regressor (multiple regression). A moderator enters as an interaction. A mediator enters as the middle link of two regressions. The course project asks every group for a moderator, so the same code serves the DOA.
+
+::: case
+**Population.** 1,500 FIGRI undergraduates. The club and the data are simulated; no real student or programme is described.
+
+**Parameter.** The club coefficient holding the controls constant ($\beta_1$), the change of that effect with the placement score ($\beta_3$), and the indirect effect through speaking anxiety ($a \times b$).
+
+------------------------------------------------------------------------
+
+**Sample.** A survey of 300 students drawn at random from the population.
+
+**Tools.** `lm()`, partialling out by hand, the omitted variable bias formula, an interaction term, the product of coefficients and a bootstrap with `replicate()`.
+:::
+
+::: question
+Quizzes evaluate moderators and the reading of regression output. Mediation and the bootstrap are not evaluated in 2026-II. They are here because several projects will name a mediator in the DOA.
+:::
+
+[Download the R script](W3_labs_mediation_moderation.R) · [Return to Topics overview](../../../index.qmd)
+
+### Set-up
+
+```{r}
+#| label: setup
+# install.packages(c("ggplot2", "patchwork"))
+library(ggplot2)
+library(patchwork)
+
+pop <- read.csv("../../../05.data/DataSet_conversation_club.csv")
+```
+
+| Variable | Meaning |
+|---|---|
+| `id` | Student code |
+| `program` | Government or International Relations |
+| `semester` | Semester, 1 to 10 |
+| `bilingual_school` | 1 if the student went to a bilingual school, 0 otherwise |
+| `placement` | Score in the English placement test at entry, 0 to 100 points |
+| `club` | 1 if the student attended the conversation club this semester, 0 otherwise |
+| `anxiety` | Speaking anxiety scale, 0 (no anxiety) to 100 (very anxious) |
+| `se_speak` | Speaking self-efficacy scale, 0 to 100 points |
+
+The course look for the plots. Run this chunk as it is.
+
+```{r}
+#| label: theme
+#| code-fold: true
+#| code-summary: "Show the theme code"
+maroon  <- "#800000"; coral <- "#E2504A"; red <- "#C00000"
+amber <- "#FAC228"; ink  <- "#404040"; grey <- "#A6A6A6"
+
+fonts <- systemfonts::system_fonts()$family
+body_font <- if ("Aptos" %in% fonts) "Aptos" else "sans"
+math_font <- if ("Cambria" %in% fonts) "Cambria" else "serif"
+
+theme_da <- function() {
+  theme_minimal(base_size = 12, base_family = body_font) +
+    theme(
+      panel.grid       = element_blank(),
+      axis.line        = element_line(colour = "#BFBFBF", linewidth = 0.5,
+                                      arrow = grid::arrow(length = unit(2, "mm"),
+                                                          type = "closed")),
+      axis.ticks       = element_line(colour = "#BFBFBF"),
+      axis.title       = element_text(colour = maroon, face = "bold"),
+      axis.text        = element_text(colour = "#595959"),
+      plot.title       = element_text(colour = maroon, face = "bold", size = 14),
+      plot.subtitle    = element_text(colour = "#595959"),
+      legend.position  = "top",
+      legend.title     = element_blank(),
+      plot.background  = element_rect(fill = "white", colour = NA)
+    )
+}
+theme_set(theme_da())
+```
+
+## Step 1. Draw the survey and compare members with non-members
+
+[Multiple regression]{.pill-coral} [Raw gap]{.pill-amber}
+
+The first question is descriptive: how far apart are club members and non-members, and who joins the club.
+
+```{r}
+#| label: survey
+set.seed(2026)
+n <- 300
+svy <- pop[sample(nrow(pop), n), ]
+
+gap_raw <- mean(svy$se_speak[svy$club == 1]) - mean(svy$se_speak[svy$club == 0])
+n_club  <- sum(svy$club)
+
+by_club <- aggregate(cbind(se_speak, anxiety, placement, bilingual_school) ~ club,
+                     data = svy, FUN = mean)
+round(by_club, 2)
+```
+
+::: reading
+1.  The survey has `r n_club` club members and `r n - n_club` non-members. Members score `r round(gap_raw, 1)` points higher in speaking self-efficacy.
+2.  Members also differ before the club starts. Their placement score is `r round(by_club$placement[2] - by_club$placement[1], 1)` points higher and `r round(100 * by_club$bilingual_school[2])`% come from a bilingual school, against `r round(100 * by_club$bilingual_school[1])`% of non-members.
+3.  [The raw gap mixes the club with who chooses to join it.]{.key} Placement and bilingual school are candidate confounders: they raise both the chance of joining and self-efficacy.
+:::
+
+```{r}
+#| label: survey-plot
+ggplot(svy, aes(placement, se_speak, colour = factor(club, labels = c("Non-member", "Member")))) +
+  geom_point(alpha = 0.6, size = 1.6) +
+  scale_colour_manual(values = c(grey, maroon)) +
+  labs(x = "Placement score (points)", y = "Speaking self-efficacy (points)")
+```
+
+::: reading
+1.  Self-efficacy rises with the placement score in both groups, and members sit more often to the right.
+2.  At low placement scores the maroon points sit well above the grey ones. At high scores the two clouds overlap. Step 4 tests whether that difference in gaps is real.
+:::
+
+## Step 2. Add controls to the regression
+
+[Multiple regression]{.pill-coral} [Holding constant]{.pill-amber}
+
+We compare the simple regression of self-efficacy on the club with a multiple regression that adds the controls.
+
+$$
+\text{se\_speak}_i = \beta_0 + \beta_1\,\text{club}_i + \beta_2\,\text{placement}_i + \beta_3\,\text{bilingual}_i + \beta_4\,\text{semester}_i + u_i
+$$
+
+Self-efficacy equals a constant, plus the club effect, plus the effect of each control, plus an error. $\beta_1$ is the difference between members and non-members with the same placement score, school type and semester.
+
+```{r}
+#| label: ols
+m1 <- lm(se_speak ~ club, data = svy)
+m2 <- lm(se_speak ~ club + placement + bilingual_school + semester, data = svy)
+round(summary(m2)$coefficients, 3)
+
+b_short <- unname(coef(m1)["club"])
+b_long  <- unname(coef(m2)["club"])
+se_long <- summary(m2)$coefficients["club", "Std. Error"]
+p_long  <- summary(m2)$coefficients["club", "Pr(>|t|)"]
+
+# p-values for the text: "p < 0.001" or "p = 0.034", never scientific notation
+fmt_p <- function(p) if (p < 0.001) "p < 0.001" else paste("p =", format(round(p, 3), nsmall = 3))
+
+data.frame(model = c("Club only", "With controls"),
+           club  = round(c(b_short, b_long), 2),
+           se    = round(c(summary(m1)$coefficients["club", 2], se_long), 2),
+           r2    = round(c(summary(m1)$r.squared, summary(m2)$r.squared), 3))
+```
+
+::: reading
+1.  With the club alone, $\hat\beta_1$ = `r round(b_short, 2)` points. It equals the raw gap of Step 1, because a regression on one dummy gives the difference in means.
+2.  With the controls, $\hat\beta_1$ = `r round(b_long, 2)` points (standard error `r round(se_long, 2)`, `r fmt_p(p_long)`). Among students with the same placement score, school type and semester, members report `r round(b_long, 1)` more points of speaking self-efficacy.
+3.  Each placement point adds `r round(coef(m2)["placement"], 2)` points of self-efficacy holding the club and the other controls constant. The $R^2$ rises from `r round(summary(m1)$r.squared, 2)` to `r round(summary(m2)$r.squared, 2)`.
+4.  [Controls remove the part of the gap due to the variables we measured, not to the ones we did not.]{.key} Students choose to join. If motivation raises both joining and self-efficacy, $\hat\beta_1$ still overstates the club effect. A causal reading needs the assumption that, given the controls, joining is as good as random.
+:::
+
+## Step 3. Check by hand what holding constant means
+
+[Multiple regression]{.pill-coral} [Partialling out and omitted variables]{.pill-amber}
+
+The multiple regression coefficient can be built from two simple steps. First we remove from `club` everything the controls predict. Then we regress self-efficacy on what is left.
+
+$$
+\hat\beta_1 = \frac{\sum_i \hat r_i\, y_i}{\sum_i \hat r_i^{\,2}}
+$$
+
+$\hat r_i$ is the residual of a regression of the club on the controls: the part of joining that placement, school and semester do not explain. $\hat\beta_1$ is the slope of self-efficacy on that residual.
+
+```{r}
+#| label: fwl
+r_club <- resid(lm(club ~ placement + bilingual_school + semester, data = svy))
+b_hand <- sum(r_club * svy$se_speak) / sum(r_club^2)
+c(by_hand = b_hand, lm = b_long)
+```
+
+::: reading
+1.  Both numbers are `r round(b_hand, 3)`. This is the Frisch-Waugh result: the club coefficient uses only the variation in joining that the controls do not explain.
+2.  [Holding constant means comparing students on the part of the club that the controls cannot predict.]{.key}
+:::
+
+Why did the coefficient fall from `r round(b_short, 2)` to `r round(b_long, 2)`? The omitted variable bias formula answers it.
+
+$$
+\tilde\beta_1 = \hat\beta_1 + \sum_k \hat\gamma_k\,\hat\delta_k
+$$
+
+The short coefficient equals the long coefficient plus, for each omitted control $k$, its effect on self-efficacy ($\hat\gamma_k$, from the long regression) times its gap between members and non-members ($\hat\delta_k$, from a regression of the control on the club).
+
+```{r}
+#| label: ovb
+controls <- c("placement", "bilingual_school", "semester")
+delta <- sapply(controls, function(v) coef(lm(svy[[v]] ~ svy$club))[2])
+gamma <- coef(m2)[controls]
+bias_k <- gamma * delta
+round(rbind(gamma = gamma, delta = delta, bias = bias_k), 3)
+c(short = b_short, long_plus_bias = b_long + sum(bias_k))
+```
+
+::: reading
+1.  The short coefficient `r round(b_short, 3)` equals the long one plus the bias, `r round(b_long, 3)` + `r round(sum(bias_k), 3)`. The identity is exact in the sample.
+2.  Placement carries `r round(bias_k["placement"], 2)` points of the bias and bilingual school `r round(bias_k["bilingual_school"], 2)`. Both terms are positive: each control raises self-efficacy and is higher among members.
+3.  [The sign of the bias is the sign of the effect of the omitted variable times the sign of its gap.]{.key} An unmeasured motivation with a positive effect and a positive gap would bias $\hat\beta_1$ upward in the same way.
+:::
+
+## Step 4. Moderation: does the club help some students more?
+
+[Moderation]{.pill-coral} [Interaction]{.pill-amber}
+
+A moderator changes the size of the effect of $X$ on $Y$. We let the club effect change with the placement score, centred at 60 points so that $\beta_1$ reads at a typical student.
+
+$$
+\text{se\_speak}_i = \beta_0 + \beta_1\,\text{club}_i + \beta_2\,(\text{placement}_i - 60) + \beta_3\,\text{club}_i \times (\text{placement}_i - 60) + \dots + u_i
+$$
+
+$$
+\frac{\Delta\, \text{se\_speak}}{\Delta\, \text{club}} = \beta_1 + \beta_3\,(\text{placement} - 60)
+$$
+
+The club effect is $\beta_1$ for a student with 60 placement points, and it changes by $\beta_3$ points for each placement point above 60.
+
+```{r}
+#| label: moderation
+svy$placement_c <- svy$placement - 60
+m3 <- lm(se_speak ~ club * placement_c + bilingual_school + semester, data = svy)
+round(summary(m3)$coefficients, 3)
+
+b3 <- coef(m3); V3 <- vcov(m3)
+profiles <- c(40, 60, 80)
+k <- profiles - 60
+effect <- b3["club"] + b3["club:placement_c"] * k
+se_eff <- sqrt(V3["club", "club"] + k^2 * V3["club:placement_c", "club:placement_c"] +
+                 2 * k * V3["club", "club:placement_c"])
+effects <- data.frame(placement = profiles, effect = effect, se = se_eff,
+                      lower = effect - 1.96 * se_eff, upper = effect + 1.96 * se_eff)
+round(effects, 2)
+
+p_int <- summary(m3)$coefficients["club:placement_c", "Pr(>|t|)"]
+```
+
+::: reading
+1.  At 60 placement points the club effect is $\hat\beta_1$ = `r round(b3["club"], 2)` points. Each extra placement point changes it by $\hat\beta_3$ = `r round(b3["club:placement_c"], 3)` points (`r fmt_p(p_int)`).
+2.  For a student with 40 placement points the effect is `r round(effects$effect[1], 1)` points (95% interval `r round(effects$lower[1], 1)` to `r round(effects$upper[1], 1)`). For a student with 80 points it is `r round(effects$effect[3], 1)` points (`r round(effects$lower[3], 1)` to `r round(effects$upper[3], 1)`).
+3.  The standard error of each effect uses the variances of $\hat\beta_1$ and $\hat\beta_3$ and their covariance: $se = \sqrt{V_{11} + k^2 V_{33} + 2k V_{13}}$ with $k$ = placement minus 60.
+4.  [Placement moderates the club: `r if (p_int < 0.05) "the effect falls as English improves" else "the data cannot tell whether the effect changes with English level"`.]{.key} The moderator is not a cause of the club effect. It says for whom the effect is larger.
+:::
+
+```{r}
+#| label: moderation-plot
+grid <- expand.grid(placement = seq(25, 95, by = 1), club = 0:1)
+grid$placement_c <- grid$placement - 60
+grid$bilingual_school <- 0
+grid$semester <- 5
+grid$fit <- predict(m3, newdata = grid)
+grid$group <- factor(grid$club, labels = c("Non-member", "Member"))
+
+ggplot(grid, aes(placement, fit, colour = group)) +
+  geom_point(data = svy, aes(placement, se_speak,
+                             colour = factor(club, labels = c("Non-member", "Member"))),
+             alpha = 0.25, size = 1.2, inherit.aes = FALSE) +
+  geom_line(linewidth = 1.1) +
+  geom_vline(xintercept = profiles, colour = amber, linetype = "dashed") +
+  scale_colour_manual(values = c(grey, maroon)) +
+  labs(x = "Placement score (points)", y = "Predicted speaking self-efficacy (points)")
+```
+
+::: reading
+1.  The lines are predictions for a fifth-semester student from a non-bilingual school. The vertical gap between them is the club effect at each placement score.
+2.  The gap is widest on the left and `r if (effects$effect[3] < effects$effect[1]) "narrows" else "widens"` to the right. The amber lines mark the three profiles of the table.
+:::
+
+## Step 5. Mediation: does the club work through less anxiety?
+
+[Mediation]{.pill-coral} [Product of coefficients]{.pill-amber}
+
+A mediator is the channel between $X$ and $Y$. Our theory says the club gives low-stakes practice, practice lowers speaking anxiety, and lower anxiety raises self-efficacy (Bandura's emotional states). We leave the interaction aside here and estimate average effects with three regressions that share the same controls.
+
+$$
+\begin{aligned}
+\text{se\_speak}_i &= c\,\text{club}_i + \text{controls} + u_{1i} \\
+\text{anxiety}_i &= a\,\text{club}_i + \text{controls} + u_{2i} \\
+\text{se\_speak}_i &= c'\,\text{club}_i + b\,\text{anxiety}_i + \text{controls} + u_{3i}
+\end{aligned}
+$$
+
+The first equation gives the total effect $c$. The second gives the effect of the club on anxiety ($a$). The third gives the effect of anxiety on self-efficacy holding the club constant ($b$), and the direct effect of the club that does not pass through anxiety ($c'$). The indirect effect is $a \times b$, and in OLS with the same controls $c = c' + a \times b$ exactly.
+
+```{r}
+#| label: mediation
+ma <- lm(anxiety ~ club + placement + bilingual_school + semester, data = svy)
+mb <- lm(se_speak ~ club + anxiety + placement + bilingual_school + semester, data = svy)
+
+a_hat    <- unname(coef(ma)["club"])
+b_hat    <- unname(coef(mb)["anxiety"])
+c_direct <- unname(coef(mb)["club"])
+c_total  <- b_long
+indirect <- a_hat * b_hat
+
+round(c(total = c_total, a = a_hat, b = b_hat, direct = c_direct,
+        indirect = indirect, direct_plus_indirect = c_direct + indirect,
+        share_mediated = indirect / c_total), 3)
+```
+
+```{r}
+#| label: mediation-diagram
+#| fig.height: 3
+nodes <- data.frame(x = c(0, 1, 2), y = c(0, 1, 0),
+                    lab = c("Club", "Speaking anxiety", "Speaking\nself-efficacy"))
+arrows <- data.frame(x = c(0.12, 1.12, 0.2), y = c(0.12, 0.88, 0),
+                     xend = c(0.88, 1.88, 1.8), yend = c(0.88, 0.12, 0),
+                     lab = c(sprintf("a = %.2f", a_hat), sprintf("b = %.2f", b_hat),
+                             sprintf("c' = %.2f", c_direct)),
+                     lx = c(0.35, 1.65, 1), ly = c(0.6, 0.6, -0.12))
+ggplot() +
+  geom_segment(data = arrows, aes(x, y, xend = xend, yend = yend), colour = maroon,
+               linewidth = 0.8, arrow = grid::arrow(length = unit(3, "mm"), type = "closed")) +
+  geom_label(data = nodes, aes(x, y, label = lab), fill = "#FDF2F2", colour = maroon,
+             label.size = 0.4, family = body_font, size = 3.8) +
+  geom_text(data = arrows, aes(lx, ly, label = lab), colour = ink, family = body_font, size = 3.6) +
+  coord_cartesian(xlim = c(-0.3, 2.3), ylim = c(-0.25, 1.15)) +
+  theme_void()
+```
+
+::: reading
+1.  Members report `r round(abs(a_hat), 1)` points `r if (a_hat < 0) "less" else "more"` anxiety than comparable non-members ($\hat a$). Each anxiety point changes self-efficacy by `r round(b_hat, 2)` points among students with the same club status and controls ($\hat b$).
+2.  The indirect effect is $\hat a \times \hat b$ = (`r round(a_hat, 2)`) × (`r round(b_hat, 2)`) = `r round(indirect, 2)` points. The direct effect is `r round(c_direct, 2)` points. Together they add up to the total effect of Step 2, `r round(c_total, 2)` points.
+3.  About `r round(100 * indirect / c_total)`% of the club effect runs through anxiety.
+4.  [A mediation estimate is causal only under two no-confounding assumptions: nothing unmeasured drives both joining and the outcomes, and nothing unmeasured drives both anxiety and self-efficacy.]{.key} Extraversion is a candidate for the second one: extraverted students feel less anxious and more capable at the same time, so it would inflate $\hat b$ and the indirect effect.
+:::
+
+## Step 6. A bootstrap interval for the indirect effect
+
+[Mediation]{.pill-coral} [Bootstrap]{.pill-amber}
+
+`lm()` gives a standard error for $a$ and for $b$, but not for their product. The bootstrap gets one by resampling: draw 300 students from the survey with replacement, recompute $a \times b$, and repeat.
+
+```{r}
+#| label: bootstrap
+indirect_once <- function(d) {
+  a <- coef(lm(anxiety ~ club + placement + bilingual_school + semester, data = d))["club"]
+  b <- coef(lm(se_speak ~ club + anxiety + placement + bilingual_school + semester, data = d))["anxiety"]
+  unname(a * b)
+}
+
+set.seed(123)
+R <- 2000
+boot_ind <- replicate(R, indirect_once(svy[sample(n, replace = TRUE), ]))
+```
+
+`replicate(R, indirect_once(...))` draws one bootstrap survey and computes its indirect effect, `R` times, and keeps each result. The same with a `for` loop: create an empty vector of length `R`, and in iteration `i` store the indirect effect of bootstrap survey `i` in position `i`.
+
+```{r}
+#| label: bootstrap-for
+set.seed(123)
+boot_for <- numeric(R)
+for (i in 1:R) {
+  boot_for[i] <- indirect_once(svy[sample(n, replace = TRUE), ])
+}
+all.equal(boot_ind, boot_for)
+
+ci_ind <- quantile(boot_ind, c(0.025, 0.975))
+round(c(estimate = indirect, se_boot = sd(boot_ind), ci_ind), 3)
+```
+
+::: reading
+1.  With the same seed both versions draw the same bootstrap surveys, and `all.equal()` returns `TRUE`.
+2.  The bootstrap standard error of the indirect effect is `r round(sd(boot_ind), 2)` points. The 95% percentile interval goes from `r round(ci_ind[1], 2)` to `r round(ci_ind[2], 2)` points.
+3.  [The interval `r if (ci_ind[1] > 0 | ci_ind[2] < 0) "does not contain zero: we reject that the club has no effect through anxiety" else "contains zero: we cannot reject that the club has no effect through anxiety"`.]{.key}
+:::
+
+```{r}
+#| label: bootstrap-plot
+ggplot(data.frame(ind = boot_ind), aes(ind)) +
+  geom_histogram(bins = 40, fill = coral, colour = "white") +
+  geom_vline(xintercept = ci_ind, colour = amber, linewidth = 1, linetype = "dashed") +
+  geom_vline(xintercept = indirect, colour = maroon, linewidth = 1) +
+  geom_vline(xintercept = 0, colour = grey) +
+  labs(x = "Indirect effect a × b (points of self-efficacy)", y = "Bootstrap surveys")
+```
+
+::: reading
+1.  The maroon line is the survey estimate and the amber lines are the interval limits. The grey line marks zero.
+2.  The histogram has a longer right tail. A product of two estimates is skewed, more so with small samples or small $a$ and $b$, which is why the percentile interval is preferred over estimate ± 1.96 × se.
+:::
+
+## Step 7. Compare the survey with the population
+
+[Inference]{.pill-coral} [Check against the truth]{.pill-amber}
+
+Because the data are simulated, we can fit the same models on the 1,500 students and see whether the survey got close.
+
+```{r}
+#| label: population
+all_estimates <- function(d) {
+  d$placement_c <- d$placement - 60
+  tot <- coef(lm(se_speak ~ club + placement + bilingual_school + semester, data = d))["club"]
+  a   <- coef(lm(anxiety ~ club + placement + bilingual_school + semester, data = d))["club"]
+  mb  <- coef(lm(se_speak ~ club + anxiety + placement + bilingual_school + semester, data = d))
+  int <- coef(lm(se_speak ~ club * placement_c + bilingual_school + semester, data = d))
+  c(total = unname(tot), direct = unname(mb["club"]), indirect = unname(a * mb["anxiety"]),
+    effect_at_60 = unname(int["club"]), interaction = unname(int["club:placement_c"]))
+}
+compare <- rbind(survey = all_estimates(svy), population = all_estimates(pop))
+round(compare, 3)
+```
+
+::: reading
+1.  In the population the indirect effect is `r round(compare["population", "indirect"], 2)` points, and the survey interval of Step 6 (`r round(ci_ind[1], 2)` to `r round(ci_ind[2], 2)`) `r if (compare["population", "indirect"] >= ci_ind[1] & compare["population", "indirect"] <= ci_ind[2]) "contains it" else "misses it"`.
+2.  The population interaction is `r round(compare["population", "interaction"], 3)` points per placement point; the survey gave `r round(compare["survey", "interaction"], 3)`.
+3.  [The survey recovers the population regression, but the population regression is still not the causal effect if joining depends on something we did not measure.]{.key} Sampling error shrinks with $n$; confounding does not.
+:::
+
+::: case
+**Decision.** Holding placement, school type and semester constant, club members report `r round(b_long, 1)` more points of speaking self-efficacy (`r fmt_p(p_long)`). About `r round(100 * indirect / c_total)`% of that gap runs through lower speaking anxiety (95% bootstrap interval `r round(ci_ind[1], 2)` to `r round(ci_ind[2], 2)` points). The gap is `r round(effects$effect[1], 1)` points for a student with 40 placement points and `r round(effects$effect[3], 1)` points for one with 80.
+
+------------------------------------------------------------------------
+
+**Reading for policy.** If the faculty has places for only some students, the evidence points to offering them first to students with low placement scores, and to sessions that lower the fear of speaking. The estimates are associations: students chose to join. To claim a causal effect the faculty would assign places by lottery among applicants and compare winners with the rest.
+:::
+
+## Optional. The same mediation model as a path model
+
+[Mediation]{.pill-coral} [Optional reading]{.pill-amber}
+
+::: question
+This section goes beyond what workshops and quizzes evaluate. Read it to see how mediation is usually estimated in published work.
+:::
+
+The package `lavaan` estimates the two equations of Step 5 at once as a structural equation model and computes $a \times b$ with the operator `:=`. With continuous variables its point estimates equal those of `lm()`.
+
+```{r}
+#| label: lavaan
+#| eval: !expr requireNamespace("lavaan", quietly = TRUE)
+# install.packages("lavaan")
+library(lavaan)
+path_model <- '
+  anxiety  ~ a * club + placement + bilingual_school + semester
+  se_speak ~ cp * club + b * anxiety + placement + bilingual_school + semester
+  indirect := a * b
+  total    := cp + a * b
+'
+fit_sem <- sem(path_model, data = svy)
+est <- parameterEstimates(fit_sem)
+paths <- est[est$label %in% c("a", "b", "cp", "indirect", "total"), ]
+rownames(paths) <- paths$label
+round(paths[, c("est", "se", "pvalue")], 3)
+```
+
+The labels `a`, `b` and `cp` name the paths, and `:=` defines new quantities from them. The standard error of `indirect` uses the delta method; `sem(..., se = "bootstrap")` replaces it with the bootstrap of Step 6. When the mediators and the outcome are binary, as in the 2026-I lab on admissions, declare them with `ordered()` and `lavaan` switches to the DWLS estimator.
+
+## Practice questions
+
+1.  Draw a survey of 100 students instead of 300 (`n <- 100`) and repeat Steps 5 and 6. How much wider is the bootstrap interval of the indirect effect? Does the decision change?
+2.  Add `program` as a control in `m2`. Does the club coefficient move? Use the omitted variable bias formula of Step 3 to explain why.
+3.  Use `bilingual_school` as the moderator instead of the placement score. Write the club effect for each type of school and say for whom the club works better.
+4.  Suppose an unmeasured trait raises both the chance of joining the club and self-efficacy. In which direction would it bias $\hat\beta_1$ in Step 2? Explain with the signs of $\gamma$ and $\delta$.
+5.  Your group's DOA names a mediator or a moderator. Write the regression you would run for it, with the coefficient that answers your question and the assumption it needs to be read as causal.

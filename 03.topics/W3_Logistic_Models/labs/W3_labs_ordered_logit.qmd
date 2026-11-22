@@ -1,0 +1,506 @@
+---
+title: "Lab: ordered logit in R"
+subtitle: "Does the Lenguaje Claro training raise citizen satisfaction?"
+author: "Data analysis · Universidad Externado de Colombia"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    toc-title: "Index"
+    number-sections: false
+    embed-resources: true
+    code-copy: true
+    df-print: default
+    include-in-header:
+      text: |
+        <style>
+        body { font-family: "Aptos", "Segoe UI", Arial, sans-serif; font-size: 15px; color: #000000; }
+        h1.title { font-family: "Aptos Black", "Arial Black", sans-serif; color: #800000; }
+        .subtitle { color: #800000; }
+        h2 { font-family: "Aptos Black", "Arial Black", sans-serif; color: #800000; border-bottom: 1px solid #D9D9D9; padding-bottom: 4px; margin-top: 2.2em; }
+        h3 { font-weight: 700; color: #800000; font-size: 1.15em; }
+        .pill-coral  { background: #E2504A; color: #FFFFFF; font-weight: 700; font-size: 12px; padding: 2px 10px; border-radius: 10px; }
+        .pill-amber { background: #FAC228; color: #800000; font-size: 12px; padding: 2px 10px; border-radius: 10px; }
+        .key { background: #FAC228; font-weight: 700; padding: 0 3px; }
+        .case { background: linear-gradient(135deg, #E2504A, #C00000); color: #FFFFFF; padding: 18px 22px; border-radius: 6px; margin: 1em 0; }
+        .case p, .case li, .case strong { color: #FFFFFF; }
+        .case hr { border-top: 1px solid #FFFFFF; opacity: 1; margin: 10px 0; }
+        .task { font-family: "Aptos Black", "Arial Black", sans-serif; color: #800000; font-size: 20px; line-height: 1.3; margin: 0.6em 0 1em 0; }
+        .question { border-left: 4px solid #800000; padding: 4px 0 4px 14px; margin: 1em 0; }
+        .reading { background: #FDF2F2; border-left: 4px solid #E2504A; padding: 10px 16px 4px 16px; margin: 1em 0 1.6em 0; }
+        .reading::before { content: "How to read it"; display: block; font-weight: 700; color: #800000; margin-bottom: 6px; }
+        </style>
+knitr:
+  opts_chunk:
+    dev: ragg_png
+    dpi: 150
+    fig.width: 7
+    fig.height: 4.2
+    fig.align: center
+execute:
+  warning: false
+  message: false
+---
+
+## The task
+
+[Ordered logit]{.pill-coral} [Case study]{.pill-amber}
+
+::: task
+You are tasked with evaluating whether the Lenguaje Claro training for public servants raises the satisfaction of the citizens they attend, using an exit survey of 2,400 citizens.
+:::
+
+In the logit lab the outcome had two values: the credit was repaid or not. Satisfaction has three ordered values, and a binary logit would throw away the order or one of the categories. This lab fits an ordered logit, reads its coefficients, cut-points and predicted probabilities, and checks whether one coefficient per variable is enough.
+
+The data are simulated. They follow the Quiz 3 story: the intern of the DNP now works in the Programa Nacional de Servicio al Ciudadano, and the training was randomly assigned across 120 service points.
+
+::: case
+**Population.** Citizens attended in the national service points of the Programa Nacional de Servicio al Ciudadano.
+
+**Parameter.** $\beta_{Training}$, the shift in the log-odds of being in a higher satisfaction category when the public servant received the training, holding age group, area and waiting time fixed.
+
+------------------------------------------------------------------------
+
+**Sample.** 2,400 citizens who answered the exit survey after their procedure (simulated data).
+
+**Tools.** `table()` and `ggplot2` to describe, `MASS::polr()` for the ordered logit, `plogis()` and `predict()` for probabilities, `glm()` for the auxiliary logits, `brant::brant()` for proportional odds.
+:::
+
+| Variable in R | Meaning |
+|---|---|
+| `satisfaction` | 1 = Not satisfied, 2 = Partially satisfied, 3 = Fully satisfied |
+| `training` | 1 if the public servant who attended the citizen received the Lenguaje Claro training, 0 otherwise |
+| `senior` | 1 if the citizen is 60 years old or older, 0 otherwise |
+| `rural` | 1 if the service point is in a rural municipality, 0 if urban |
+| `wait` | Waiting time before being attended, in minutes |
+
+[Download the R script](W3_labs_ordered_logit.R) · [Return to the labs overview](../../../index.qmd)
+
+### Set-up
+
+```{r}
+#| label: setup
+# install.packages(c("MASS", "ggplot2", "brant"))
+library(MASS)
+library(ggplot2)
+
+lc <- read.csv("../../../05.data/DataSet_lenguaje_claro.csv")
+
+# The outcome as an ordered factor: polr needs the order of the categories
+sat_levels <- c("Not satisfied", "Partially satisfied", "Fully satisfied")
+lc$sat <- factor(lc$satisfaction, levels = 1:3, labels = sat_levels, ordered = TRUE)
+str(lc)
+```
+
+The course look for the plots. Run this chunk as it is.
+
+```{r}
+#| label: theme
+#| code-fold: true
+#| code-summary: "Show the theme code"
+maroon  <- "#800000"; coral <- "#E2504A"; red <- "#C00000"
+amber <- "#FAC228"; ink  <- "#404040"; grey <- "#A6A6A6"
+
+fonts <- systemfonts::system_fonts()$family
+body_font <- if ("Aptos" %in% fonts) "Aptos" else "sans"
+math_font <- if ("Cambria" %in% fonts) "Cambria" else "serif"
+
+theme_da <- function() {
+  theme_minimal(base_size = 12, base_family = body_font) +
+    theme(
+      panel.grid       = element_blank(),
+      axis.line        = element_line(colour = "#BFBFBF", linewidth = 0.5,
+                                      arrow = grid::arrow(length = unit(2, "mm"),
+                                                          type = "closed")),
+      axis.ticks       = element_line(colour = "#BFBFBF"),
+      axis.title       = element_text(colour = maroon, face = "bold"),
+      axis.text        = element_text(colour = "#595959"),
+      plot.title       = element_text(colour = maroon, face = "bold", size = 14),
+      plot.subtitle    = element_text(colour = "#595959"),
+      legend.position  = "top",
+      legend.title     = element_blank(),
+      plot.background  = element_rect(fill = "white", colour = NA)
+    )
+}
+theme_set(theme_da())
+```
+
+## Step 1. Describe the outcome before any model
+
+[Ordered logit]{.pill-coral} [Describe]{.pill-amber}
+
+How are citizens spread across the three categories, and does the spread differ by training?
+
+```{r}
+#| label: outcome-table
+n_cat <- table(lc$sat)
+share <- prop.table(n_cat)
+cbind(Citizens = n_cat, Share = round(share, 3))
+
+# Share in each category, by training (each column sums to 1)
+by_train <- prop.table(table(lc$sat, lc$training), margin = 2)
+round(by_train, 3)
+```
+
+```{r}
+#| label: outcome-plot
+#| fig-height: 3.6
+bars <- as.data.frame(by_train)
+names(bars) <- c("sat", "training", "share")
+bars$training <- factor(bars$training, levels = 0:1,
+                        labels = c("Untrained servant", "Trained servant"))
+
+ggplot(bars, aes(x = sat, y = share, fill = training)) +
+  geom_col(position = position_dodge(width = 0.75), width = 0.7) +
+  scale_fill_manual(values = c(grey, red)) +
+  scale_y_continuous(labels = function(x) paste0(round(100 * x), "%")) +
+  labs(x = NULL, y = "Share of citizens")
+```
+
+::: reading
+1.  Of the `r format(sum(n_cat), big.mark = ",")` citizens, `r n_cat[1]` (`r round(100 * share[1], 1)`%) were not satisfied, `r format(n_cat[2], big.mark = ",")` (`r round(100 * share[2], 1)`%) were partially satisfied and `r n_cat[3]` (`r round(100 * share[3], 1)`%) were fully satisfied.
+2.  Among citizens attended by a trained servant, `r round(100 * by_train[1, "1"], 1)`% were not satisfied, against `r round(100 * by_train[1, "0"], 1)`% with an untrained servant. The share fully satisfied moves less: `r round(100 * by_train[3, "1"], 1)`% against `r round(100 * by_train[3, "0"], 1)`%.
+3.  [Most of the raw difference is at the bottom of the scale.]{.key} Keep this in mind for Step 7.
+:::
+
+## Step 2. Fit the ordered logit with polr
+
+[Ordered logit]{.pill-coral} [Estimate]{.pill-amber}
+
+What does the model say about each variable, holding the others fixed?
+
+`MASS::polr` writes the model for the cumulative probabilities:
+
+$$
+\text{logit}\left[P(Satisfaction_i \le j)\right] = \mu_j - \eta_i, \qquad \eta_i = \beta_1 Training_i + \beta_2 Senior_i + \beta_3 Rural_i + \beta_4 Wait_i, \qquad j = 1, 2
+$$
+
+The log-odds of being at or below category $j$ equal the cut-point $\mu_j$ minus the linear index $\eta_i$. There is no intercept: the two cut-points play that role.
+
+```{r}
+#| label: polr-fit
+m <- polr(sat ~ training + senior + rural + wait, data = lc, Hess = TRUE)
+summary(m)
+```
+
+`polr` reports t values but no p-values. With 2,400 citizens the t value is a z statistic, so the p-value comes from the normal distribution.
+
+```{r}
+#| label: polr-pvalues
+ct <- coef(summary(m))
+p  <- 2 * pnorm(-abs(ct[, "t value"]))
+tab <- cbind(ct, "p value" = p)
+round(tab, 4)
+
+b  <- coef(m)       # slopes
+mu <- m$zeta        # cut-points
+
+# p-values as text for the readings, never in scientific notation
+fp <- function(x) if (x < 0.001) "< 0.001" else paste("=", round(x, 3))
+```
+
+::: reading
+1.  The sign. Because the model has $\mu_j - \eta_i$, a positive coefficient raises $\eta_i$, lowers $P(Y \le j)$ for every $j$ and moves citizens toward the higher categories. [In polr, a positive coefficient means more satisfaction.]{.key}
+2.  Training has $\hat\beta_1$ = `r round(b["training"], 3)` (p `r fp(p["training"])`). Citizens attended by a trained servant are more likely to be in higher satisfaction categories.
+3.  Senior has $\hat\beta_2$ = `r round(b["senior"], 3)`. The negative sign means that seniors are more likely to be in the lower categories, the opposite of what a reader of $P(Y \le j)$ might guess.
+4.  Each extra minute of waiting has $\hat\beta_4$ = `r round(b["wait"], 4)`, and rural service points have $\hat\beta_3$ = `r round(b["rural"], 3)`. Both lower satisfaction.
+5.  The coefficients are on the log-odds scale. They are not percentage points: a Training coefficient of `r round(b["training"], 2)` does not mean `r round(100 * b["training"])` percentage points more satisfaction.
+:::
+
+## Step 3. Turn coefficients into odds ratios
+
+[Ordered logit]{.pill-coral} [Odds ratios]{.pill-amber}
+
+By how much does each variable multiply the odds of being in a higher category?
+
+```{r}
+#| label: odds-ratios
+se <- ct[names(b), "Std. Error"]
+or_tab <- cbind(OR    = exp(b),
+                lower = exp(b - 1.96 * se),   # Wald interval, by hand
+                upper = exp(b + 1.96 * se))
+round(or_tab, 3)
+
+# The same with R: confint() on a polr model profiles the likelihood
+round(exp(confint(m)), 3)
+```
+
+::: reading
+1.  The odds ratio of Training is $e^{\hat\beta_1}$ = `r round(or_tab["training", "OR"], 3)`, with a 95% interval from `r round(or_tab["training", "lower"], 3)` to `r round(or_tab["training", "upper"], 3)`. For any cut-point, the odds of being above it (Partially or Fully satisfied against Not satisfied, or Fully satisfied against the rest) are multiplied by `r round(or_tab["training", "OR"], 2)`.
+2.  Three different numbers. The odds ratio is `r round(or_tab["training", "OR"], 2)`. The change in odds is `r round(100 * (or_tab["training", "OR"] - 1), 1)`%. The change in probability depends on the profile and is computed in Step 5. [An odds ratio is not a change in probability.]{.key}
+3.  Seniors have odds `r round(100 * (1 - or_tab["senior", "OR"]), 1)`% lower of being in a higher category (OR = `r round(or_tab["senior", "OR"], 3)`). One more minute of waiting multiplies the odds by `r round(or_tab["wait", "OR"], 4)`; ten more minutes multiply them by `r round(exp(10 * b["wait"]), 3)`.
+4.  The profiled intervals from `confint()` differ from the Wald intervals only in the third decimal. With 2,400 citizens both give the same decision: no interval contains 1.
+5.  Training was randomly assigned across service points, so its odds ratio has a causal reading. Age group, area and waiting time were not assigned: their odds ratios are associations. Waiting time, for example, may be longer in service points with more complex procedures.
+:::
+
+## Step 4. Read the cut-points as thresholds
+
+[Ordered logit]{.pill-coral} [Cut-points]{.pill-amber}
+
+What do $\mu_1$ and $\mu_2$ mean?
+
+The ordered logit assumes a latent satisfaction $Y^*_i = \eta_i + \varepsilon_i$, with $\varepsilon_i$ logistic. The citizen reports Not satisfied if $Y^*_i \le \mu_1$, Partially satisfied if $\mu_1 < Y^*_i \le \mu_2$ and Fully satisfied if $Y^*_i > \mu_2$. The plot shows the latent distribution for one profile: a senior citizen in an urban service point who waited 20 minutes, with and without a trained servant.
+
+```{r}
+#| label: latent-plot
+#| fig-height: 3.8
+eta_untr <- sum(b * c(0, 1, 0, 20))   # training, senior, rural, wait
+eta_tr   <- sum(b * c(1, 1, 0, 20))
+
+grid_y <- seq(-7, 7, length.out = 400)
+# Logistic density of the latent satisfaction, centred at each eta
+lat <- data.frame(
+  y    = rep(grid_y, 2),
+  dens = c(dlogis(grid_y, eta_untr), dlogis(grid_y, eta_tr)),
+  who  = factor(rep(c("Untrained servant", "Trained servant"), each = length(grid_y)),
+                levels = c("Untrained servant", "Trained servant"))
+)
+
+ggplot(lat, aes(x = y, y = dens, colour = who)) +
+  geom_line(linewidth = 1) +
+  geom_vline(xintercept = mu, colour = maroon, linetype = "dashed") +
+  annotate("text", x = mu, y = max(lat$dens) * 1.08, colour = maroon,
+           label = c("mu[1]", "mu[2]"), parse = TRUE) +
+  scale_colour_manual(values = c(grey, red)) +
+  labs(x = "Latent satisfaction", y = "Density")
+```
+
+::: reading
+1.  The cut-points are $\hat\mu_1$ = `r round(mu[1], 3)` and $\hat\mu_2$ = `r round(mu[2], 3)`. They are positions on the latent scale, not shares of citizens.
+2.  The area to the left of $\mu_1$ is the probability of Not satisfied; the area between $\mu_1$ and $\mu_2$ is Partially satisfied; the area to the right of $\mu_2$ is Fully satisfied.
+3.  Training moves the whole curve to the right by $\hat\beta_1$ = `r round(b["training"], 3)`. [The cut-points stay fixed; the citizen's latent satisfaction moves.]{.key}
+4.  $\Lambda(\hat\mu_1)$ = `r round(plogis(mu[1]), 3)` is the probability of Not satisfied only for a citizen with $\eta_i = 0$: untrained servant, not senior, urban, zero minutes of waiting. It is not the share of unsatisfied citizens in the sample (`r round(share[1], 3)`).
+:::
+
+## Step 5. Predicted probabilities at named profiles
+
+[Ordered logit]{.pill-coral} [Probabilities]{.pill-amber}
+
+How much does the training change each probability for a given citizen?
+
+Two profiles. Rosa is 67, attended in an urban service point in Bogotá, and waited 20 minutes. Andrés is 35, attended in a rural service point, and waited 45 minutes. For each one we compute the three probabilities by hand, first without and then with a trained servant:
+
+$$
+P(Y = 1) = \Lambda(\mu_1 - \eta), \qquad P(Y = 2) = \Lambda(\mu_2 - \eta) - \Lambda(\mu_1 - \eta), \qquad P(Y = 3) = 1 - \Lambda(\mu_2 - \eta)
+$$
+
+The first probability is the cumulative one at $\mu_1$. The second is the difference between the two cumulative probabilities. The third is what is left above $\mu_2$.
+
+```{r}
+#| label: probs-hand
+profiles <- data.frame(
+  who      = c("Rosa, untrained", "Rosa, trained", "Andres, untrained", "Andres, trained"),
+  training = c(0, 1, 0, 1),
+  senior   = c(1, 1, 0, 0),
+  rural    = c(0, 0, 1, 1),
+  wait     = c(20, 20, 45, 45)
+)
+X   <- as.matrix(profiles[, names(b)])
+eta <- drop(X %*% b)
+
+cum1 <- plogis(mu[1] - eta)   # P(Y <= 1)
+cum2 <- plogis(mu[2] - eta)   # P(Y <= 2)
+p_hand <- cbind(cum1, cum2 - cum1, 1 - cum2)
+colnames(p_hand) <- sat_levels
+rownames(p_hand) <- profiles$who
+round(p_hand, 3)
+```
+
+The same with R:
+
+```{r}
+#| label: probs-predict
+p_r <- predict(m, newdata = profiles, type = "probs")
+rownames(p_r) <- profiles$who
+round(p_r, 3)
+all.equal(p_hand, p_r, check.attributes = FALSE)
+
+# Change from untrained to trained, in percentage points
+round(100 * rbind(Rosa   = p_r[2, ] - p_r[1, ],
+                  Andres = p_r[4, ] - p_r[3, ]), 1)
+```
+
+```{r}
+#| label: probs-save
+#| include: false
+d_rosa <- 100 * (p_r[2, ] - p_r[1, ])
+d_andres <- 100 * (p_r[4, ] - p_r[3, ])
+```
+
+::: reading
+1.  `all.equal()` returns `TRUE`: `predict(type = "probs")` applies the same three formulas.
+2.  For Rosa, the training lowers the probability of Not satisfied from `r round(100 * p_r[1, 1], 1)`% to `r round(100 * p_r[2, 1], 1)`%, a change of `r round(d_rosa[1], 1)` percentage points. Partially satisfied changes by `r round(d_rosa[2], 1)` points and Fully satisfied by `r round(d_rosa[3], 1)` points.
+3.  For Andrés the changes are `r round(d_andres[1], 1)`, `r round(d_andres[2], 1)` and `r round(d_andres[3], 1)` percentage points. The odds ratio is the same for both, `r round(exp(b["training"]), 2)`, but the change in probability is not.
+4.  The middle category can rise or fall: mass leaves it toward the top and arrives from the bottom. Only the extreme categories have a known direction.
+5.  [The change in probability depends on the profile; report it for a citizen with a name.]{.key}
+:::
+
+## Step 6. Probabilities across waiting time
+
+[Ordered logit]{.pill-coral} [Probabilities]{.pill-amber}
+
+Does the training compensate for a long wait?
+
+```{r}
+#| label: probs-wait
+#| fig-height: 3.8
+wgrid <- expand.grid(wait = 0:90, training = 0:1, senior = 0, rural = 0)
+pw <- predict(m, newdata = wgrid, type = "probs")
+
+curves <- data.frame(
+  wait     = rep(wgrid$wait, 3),
+  training = factor(rep(wgrid$training, 3), levels = 0:1,
+                    labels = c("Untrained servant", "Trained servant")),
+  sat      = factor(rep(sat_levels, each = nrow(wgrid)), levels = sat_levels),
+  prob     = c(pw)
+)
+
+ggplot(curves, aes(x = wait, y = prob, colour = training)) +
+  geom_line(linewidth = 1) +
+  facet_wrap(~ sat) +
+  scale_colour_manual(values = c(grey, red)) +
+  scale_y_continuous(labels = function(x) paste0(round(100 * x), "%")) +
+  labs(x = "Waiting time (minutes)", y = "Predicted probability")
+
+# Minutes of waiting that offset the training: beta_training / |beta_wait|
+offset_min <- b["training"] / abs(b["wait"])
+```
+
+::: reading
+1.  The curves are for a citizen under 60 in an urban service point. Longer waits raise the probability of Not satisfied and lower the probability of Fully satisfied, for both groups.
+2.  The training shifts $\eta$ by the same amount as `r round(offset_min, 1)` fewer minutes of waiting ($\hat\beta_1 / |\hat\beta_4|$). A citizen attended by a trained servant after `r round(20 + offset_min)` minutes has the same probabilities as one attended by an untrained servant after 20 minutes.
+3.  [In the ordered logit, effects of different variables can be compared on the same latent scale.]{.key} This comparison holds only if the model is right for both cut-points, which Step 7 checks.
+:::
+
+## Step 7. Check proportional odds
+
+[Ordered logit]{.pill-coral} [Diagnose]{.pill-amber}
+
+Is one coefficient per variable enough for both cut-points?
+
+The ordered logit uses the same $\beta$ to cross from Not satisfied to Partially satisfied and from Partially satisfied to Fully satisfied. Two binary logits, one for each cut-point, estimate those effects separately.
+
+```{r}
+#| label: aux-logits
+a1 <- glm(I(satisfaction > 1) ~ training + senior + rural + wait,
+          data = lc, family = binomial)   # Partially or Fully vs Not satisfied
+a2 <- glm(I(satisfaction > 2) ~ training + senior + rural + wait,
+          data = lc, family = binomial)   # Fully vs the rest
+
+cmp <- cbind(polr = b, "Y > 1" = coef(a1)[names(b)], "Y > 2" = coef(a2)[names(b)])
+round(cmp, 3)
+```
+
+::: reading
+1.  The binary logits model $P(Y > j)$, so their signs read like the polr signs: positive means higher satisfaction.
+2.  For senior, rural and wait the two auxiliary coefficients are close to each other and to polr.
+3.  For training they are not: `r round(cmp["training", "Y > 1"], 3)` at the first cut-point and `r round(cmp["training", "Y > 2"], 3)` at the second. polr's `r round(b["training"], 3)` is an average of two different effects.
+:::
+
+The Brant test asks, for each variable, whether the coefficients of the binary logits are equal across cut-points. $H_0$: the coefficient is the same at every cut-point (proportional odds holds).
+
+```{r}
+#| label: brant
+bt <- brant::brant(m)
+```
+
+```{r}
+#| label: brant-save
+#| include: false
+bp <- bt[, "probability"]
+```
+
+::: reading
+1.  Omnibus test: $\chi^2$ = `r round(bt["Omnibus", "X2"], 2)` with `r bt["Omnibus", "df"]` degrees of freedom, p `r fp(bp["Omnibus"])`. `r if (bp["Omnibus"] < 0.05) "We reject proportional odds for the model as a whole" else "We do not reject proportional odds for the model as a whole"`.
+2.  Training: p `r fp(bp["training"])`, `r if (bp["training"] < 0.05) "we reject" else "we do not reject"` $H_0$. Senior, rural and wait have p-values of `r round(bp["senior"], 3)`, `r round(bp["rural"], 3)` and `r round(bp["wait"], 3)`: we do not reject $H_0$ for them.
+3.  [The training moves citizens out of Not satisfied much more than it moves them into Fully satisfied.]{.key} One coefficient hides that difference. This is the pattern already seen in the bar chart of Step 1.
+:::
+
+::: case
+**Decision.** The training raises satisfaction: the odds of being in a higher category are `r round(exp(b["training"]), 2)` times as large with a trained servant (p `r fp(p["training"])`). Proportional odds fails for training (Brant p `r fp(bp["training"])`), so the single coefficient should not be reported alone.
+
+------------------------------------------------------------------------
+
+**Reading for policy.** The Lenguaje Claro training mainly reduces the share of citizens who leave not satisfied (`r round(cmp["training", "Y > 1"], 2)` on the log-odds of leaving at least partially satisfied, against `r round(cmp["training", "Y > 2"], 2)` on the log-odds of leaving fully satisfied). A national scale-up can promise fewer unsatisfied citizens. It cannot promise, on this evidence, many more fully satisfied ones. The final report should use a model that lets the training effect differ by cut-point.
+:::
+
+## Step 8. Check the probabilities by simulation
+
+[Ordered logit]{.pill-coral} [Simulate]{.pill-amber}
+
+Do the formulas of Step 5 match what the latent model of Step 4 produces?
+
+We draw 500 citizens with Rosa's profile and a trained servant. Each one gets a latent satisfaction $Y^* = \eta + \varepsilon$, with $\varepsilon$ from a logistic distribution, and a category from the cut-points. We repeat it 2,000 times and keep the shares.
+
+```{r}
+#| label: sim-latent
+set.seed(2026)
+R <- 2000
+n_sim <- 500
+eta_rosa <- eta[2]      # Rosa, trained
+
+shares <- replicate(R, {
+  ystar <- eta_rosa + rlogis(n_sim)
+  cat3  <- cut(ystar, breaks = c(-Inf, mu, Inf), labels = sat_levels)
+  prop.table(table(cat3))
+})
+dim(shares)
+```
+
+`replicate(R, {...})` runs the code between braces `R` times. Each run returns the three shares, so the result is a matrix with 3 rows and `R` columns. The same with a `for` loop: create an empty 3 × `R` matrix, and in iteration `i` store the three shares in column `i`.
+
+```{r}
+#| label: sim-latent-for
+set.seed(2026)
+shares_for <- matrix(NA_real_, nrow = 3, ncol = R)
+for (i in 1:R) {
+  ystar <- eta_rosa + rlogis(n_sim)
+  cat3  <- cut(ystar, breaks = c(-Inf, mu, Inf), labels = sat_levels)
+  shares_for[, i] <- prop.table(table(cat3))
+}
+all.equal(shares, shares_for, check.attributes = FALSE)
+
+round(cbind(simulated = rowMeans(shares), formula = p_r[2, ]), 3)
+```
+
+::: reading
+1.  With the same seed both versions draw the same citizens, and `all.equal()` returns `TRUE`.
+2.  The average simulated share of Not satisfied is `r round(rowMeans(shares)[1], 3)`, against `r round(p_r[2, 1], 3)` from the formula. Across the three categories the largest gap between simulation and formula is `r round(max(abs(rowMeans(shares) - p_r[2, ])), 4)`.
+3.  [The formula $\Lambda(\mu_j - \eta)$ is the latent model with logistic errors cut at the thresholds.]{.key}
+:::
+
+## Optional. Partial proportional odds
+
+[Ordered logit]{.pill-coral} [Optional reading]{.pill-amber}
+
+::: question
+This section goes beyond what quizzes evaluate. It shows the model the decision box asks for.
+:::
+
+A partial proportional odds model keeps one coefficient for senior, rural and wait, and lets the training effect change by cut-point:
+
+$$
+\text{logit}\left[P(Y_i > j)\right] = \alpha_j + \beta_{1j} Training_i + \beta_2 Senior_i + \beta_3 Rural_i + \beta_4 Wait_i, \qquad j = 1, 2
+$$
+
+The training coefficient now has a subscript $j$: one value for crossing into Partially satisfied, another for crossing into Fully satisfied. The model is written for $P(Y > j)$, so positive coefficients mean more satisfaction, as in polr, and $\alpha_j = -\mu_j$.
+
+```{r}
+#| label: ppo
+#| eval: false
+# install.packages("VGAM")   # not needed for the rest of the lab
+library(VGAM)
+ppo <- vglm(sat ~ training + senior + rural + wait, data = lc,
+            family = cumulative(parallel = FALSE ~ training, reverse = TRUE))
+summary(ppo)
+```
+
+Run the chunk and compare the two training coefficients with the auxiliary logits of Step 7.
+
+## Practice questions
+
+1.  Compute the probabilities of the three categories for a citizen under 60, attended in an urban service point, who waited 10 minutes, with and without a trained servant. Do it by hand with `plogis()` and confirm with `predict()`. Report the changes in percentage points.
+2.  The intern writes "Seniors are happier, because the Senior coefficient is negative". Use the polr sign and the odds ratio of `senior` to correct the sentence.
+3.  Collapse the outcome into a binary variable, 1 if Fully satisfied, and fit a logit with the same variables. Which coefficient of Step 7 does it reproduce, and why does its training effect differ from polr's?
+4.  Change `n_sim` in Step 8 to 50 and to 5,000. What happens to the spread of the simulated shares across the 2,000 repetitions? Use `apply(shares, 1, sd)`.
+5.  Add the interaction `training:rural` to the polr model. Does the training work differently in rural service points? State the decision with the p-value.

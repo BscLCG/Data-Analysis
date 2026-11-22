@@ -1,0 +1,18 @@
+---
+title: "Data analysis"
+subtitle: "R labs. Universidad Externado de Colombia, 2026-II"
+---
+
+Slides, readings and evaluations are shared through the course folder. This site holds the R labs. Each lab has its Quarto source, this web page and an R script.
+
+## Labs
+
+| Week | Lab | Question |
+|:---|:---|:---|
+| W2 | [EDA and multiple linear regression](03.topics/W2_EDA_and_Linear_Regression/labs/W2_labs_eda_regression.qmd) | Is armed-group presence associated with the vote once other factors are held fixed? |
+| W3 | [Logit models](03.topics/W3_Logistic_Models/labs/W3_labs_logit.qmd) | Does the DNP micro-credit program keep informal businesses open? |
+| W3 | [Ordered logit](03.topics/W3_Logistic_Models/labs/W3_labs_ordered_logit.qmd) | Does the Lenguaje Claro training raise citizen satisfaction? |
+| W3 | [Mediation and moderation](03.topics/W3_Use_of_Theory/labs/W3_labs_mediation_moderation.qmd) | Does the conversation club raise speaking self-efficacy, through which channel and for whom? |
+| W4 | [Joint displays](03.topics/W4_Mixed_Methods/labs/W4_labs_joint_display.qmd) | Do the survey and the interviews tell the same story about English self-efficacy? |
+| W5 | [Survey instruments](03.topics/W5_Sampling_and_Data_Collection/labs/W5_labs_instruments.qmd) | Which item of the English self-efficacy scale should we rewrite before fieldwork? |
+| W5 | [Sample size and power](03.topics/W5_Sampling_and_Data_Collection/labs/W5_labs_sample_size.qmd) | How many citizens should the follow-up survey reach? |
