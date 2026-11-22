@@ -1,6 +1,21 @@
 ---
 title: "W3. Logit and ordered logit models"
 subtitle: "When the outcome is a yes or no, or an ordered category"
+execute:
+  freeze: auto
+  warning: false
+  message: false
+format:
+  html:
+    code-fold: true
+    code-summary: "Show the code"
+knitr:
+  opts_chunk:
+    dev: ragg_png
+    dpi: 150
+    fig.width: 7
+    fig.height: 4.2
+    fig.align: center
 ---
 
 [Logistic models]{.pill-section} [Week 3]{.pill-amber}
@@ -10,260 +25,390 @@ subtitle: "When the outcome is a yes or no, or an ordered category"
 [Lab: logit models](labs/W3_labs_logit.qmd)
 [Lab: ordered logit](labs/W3_labs_ordered_logit.qmd)
 [Interactive: alpha, beta and power](interactive_alpha_beta_tradeoff.html)
+[Going deeper](#going-deeper)
 [Readings](#readings)
 :::
 
 ::: task
-You are tasked with evaluating a program whose result is binary, such as a business that survives or closes, or ordered, such as a citizen who is not, somewhat or very satisfied.
+You are tasked with evaluating a program whose result is a yes or no, such as a business that survives or closes, or an ordered category, such as a citizen who is not, partially or fully satisfied.
 :::
 
-Linear regression modelled a continuous outcome. This week the outcome takes two values, or a few ordered values. This page follows the week 3 deck: the equations in full, a reading for each result and the animations used in class. The labs apply the models to the DNP micro-credit program and to the Lenguaje Claro training.
+**By the end of this page you can:** say why OLS is a poor default for a 0/1 outcome; read a logit coefficient as log-odds, odds ratio and change in probability; tell the marginal effect at a point from the average marginal effect; read an ordered logit in the parametrization of R; check proportional odds; and explain why a p-value obtained after trying several analyses is weaker evidence than it looks.
 
-## 1. A binary outcome has one parameter
+This page does not repeat the slides. It explains them with the cases of the labs: the DNP micro-credit program (survival of small enterprises) and the Lenguaje Claro training (citizen satisfaction). The derivations that go beyond the deck are at the end.
 
-A binary variable takes two mutually exclusive values, coded 1 (success) and 0 (failure). Its distribution is a Bernoulli with a single parameter, the probability of success:
-$$
-\mu = P(Y = 1) = E(Y), \qquad \mathrm{Var}(Y) = \mu(1 - \mu)
-$$
-The mean is the probability, and the variance depends on it.
+## In class: map of the deck
 
-::: reading
-The variance is largest at $\mu = 0.5$ and goes to zero as $\mu$ approaches 0 or 1. In a sample where almost everyone participates, or almost no one, there is little variation left to explain. We do not choose this distribution: the binary outcome defines it.
-:::
-
-## 2. An index and a link
-
-To build a regression for a binary outcome, first define the linear index of the covariates and then a link function $F$ that turns it into a probability:
-$$
-\eta_n = \alpha + \beta^\top x_n, \qquad P(Y_n = 1 \mid x_n) = F(\eta_n)
-$$
-
-| Model | Link $F$ | What it guarantees |
+| Block | Slides | What the deck does |
 |---|---|---|
-| Linear probability model | Identity: $F(\eta) = \eta$ | Simple, estimated by OLS; predictions can fall outside $[0, 1]$ |
-| Logit | Logistic CDF: $\Lambda(\eta) = \dfrac{e^{\eta}}{1 + e^{\eta}}$ | Probabilities always between 0 and 1 |
-| Probit | Standard normal CDF: $\Phi(\eta) = \displaystyle\int_{-\infty}^{\eta} \tfrac{1}{\sqrt{2\pi}} e^{-t^2/2}\,dt$ | Probabilities always between 0 and 1 |
+| Binary data | [2 to 5](slides/W3_logistic_models.pdf#page=2) | Data types, the Bernoulli distribution, mean and variance |
+| Index and link | [6 to 9](slides/W3_logistic_models.pdf#page=6) | The linear predictor, the identity, logistic and normal links, the limits of the linear probability model |
+| Logit and probit | [10 to 22](slides/W3_logistic_models.pdf#page=10) | CDFs and densities, heavier logistic tails, marginal effects and the 0.25 and 0.4 rules |
+| The logit model | [23 to 30](slides/W3_logistic_models.pdf#page=23) | From probability to odds to log-odds, the odds ratio |
+| Admission example | [31 to 41](slides/W3_logistic_models.pdf#page=31) | GRE, GPA and rank: log-odds, odds ratios, probabilities, profiles |
+| Ordered logit | [42 to 60](slides/W3_logistic_models.pdf#page=42) | The latent variable, thresholds, category probabilities, proportional odds |
+| Intention-to-apply example | [61 to 71](slides/W3_logistic_models.pdf#page=61) | Cut-points, odds ratios, auxiliary logits, profiles |
+| P-values | [72 to 88](slides/W3_logistic_models.pdf#page=72) | What a p-value is, Fisher and Neyman-Pearson, optional stopping, p-hacking |
 
-::: idea
-The linear probability model is a useful first look, but it breaks in two places.
+```{r}
+#| label: setup
+#| code-summary: "Set-up: packages, data and the course theme"
+library(ggplot2)
+library(MASS)
 
-With $y \in \{0, 1\}$ the error takes only two values for each $x$, so its variance is $\mathrm{Var}(u \mid x) = p(x)\,[1 - p(x)]$: heteroskedastic by construction, and the usual standard errors are wrong unless corrected. And the identity link can predict probabilities below 0 or above 1.
+register <- read.csv("../../05.data/DataSet_microcredit_dnp.csv")
+set.seed(2026)                                   # the same sample as the logit lab
+firms <- register[sample(nrow(register), 3200), ]
+firms$ln_revenue <- log(firms$revenue)
+
+lc <- read.csv("../../05.data/DataSet_lenguaje_claro.csv")
+lc$sat <- factor(lc$satisfaction, levels = 1:3,
+                 labels = c("Not satisfied", "Partially satisfied", "Fully satisfied"), ordered = TRUE)
+
+maroon <- "#800000"; coral <- "#E2504A"; red <- "#C00000"
+amber  <- "#FAC228"; ink   <- "#404040"; grey <- "#A6A6A6"
+fonts <- systemfonts::system_fonts()$family
+body_font <- if ("Aptos" %in% fonts) "Aptos" else "sans"
+theme_da <- function() {
+  theme_minimal(base_size = 12, base_family = body_font) +
+    theme(panel.grid = element_blank(),
+          axis.line = element_line(colour = "#BFBFBF", linewidth = 0.5,
+                                   arrow = grid::arrow(length = unit(2, "mm"), type = "closed")),
+          axis.ticks = element_line(colour = "#BFBFBF"),
+          axis.title = element_text(colour = maroon, face = "bold"),
+          axis.text = element_text(colour = "#595959"),
+          plot.title = element_text(colour = maroon, face = "bold", size = 14),
+          legend.position = "top", legend.title = element_blank(),
+          plot.background = element_rect(fill = "white", colour = NA))
+}
+theme_set(theme_da())
+num <- function(x, d = 2) formatC(unname(x), format = "f", digits = d, big.mark = ",")
+pp  <- function(x, d = 1) formatC(100 * unname(x), format = "f", digits = d)
+```
+
+## 1. Why not OLS for a 0/1 outcome
+
+OLS on a binary outcome is the linear probability model (slides 7 to 8). It is not wrong to start there: its coefficients are changes in probability, easy to read, and with a randomized program they often land close to the logit. The trouble is structural, and it comes from the outcome having only two values.
+
+For a given $x$, the error can take only two values, $1 - p(x)$ or $-p(x)$. Its variance is therefore fixed by the model itself:
+$$
+\mathrm{Var}(u \mid x) = p(x)\,[1 - p(x)]
+$$
+It changes with $x$: the model is heteroskedastic by construction, so the usual standard errors are wrong. And nothing keeps $\hat p(x) = x^\top\hat\beta$ inside $[0, 1]$.
+
+```{r}
+#| label: lpm
+lpm <- lm(survival ~ program * informal + ln_revenue, data = firms)
+p_lpm <- fitted(lpm)
+c(min_pred = min(p_lpm), max_pred = max(p_lpm), share_outside = mean(p_lpm < 0 | p_lpm > 1))
+```
+
+::: reading
+In the evaluation sample the linear probability model predicts survival between `r pp(min(p_lpm))`% and `r pp(max(p_lpm))`%. `r if (mean(p_lpm < 0 | p_lpm > 1) > 0) paste0(pp(mean(p_lpm < 0 | p_lpm > 1)), "% of the predictions fall outside [0, 1].") else "None falls outside [0, 1] here, because the regressors keep the predictions in the middle of the range; with a continuous regressor that reaches the extremes, they would."` The heteroskedasticity is there either way. The [logit lab, step 2](labs/W3_labs_logit.qmd) fits this model and compares it with the logit.
 :::
 
-A good link is increasing in $\eta$, approaches 0 when $\eta$ is very negative and approaches 1 when $\eta$ is very large, never crossing either bound. The logistic and normal CDFs satisfy all three.
-
-::: {.gif}
-![The logistic and the normal CDF. The logistic density has heavier tails, so it gives more probability to extreme values of the index.](gifs/s10_logit_vs_probit_comparison.gif)
+::: {.callout-warning title="Common mistake"}
+"The linear probability model is wrong, so its numbers are useless." For the average effect of a randomized program it is often a good first estimate, provided the standard errors are robust. Its problems are the predictions at the extremes and the constant marginal effect, not the sign or the order of magnitude near the mean.
 :::
 
-## 3. From probability to odds to log-odds
+## 2. The logit as a model of a hidden propensity
+
+The deck introduces the latent variable for the ordered model (slide 46). It also explains where the binary logit comes from, and that is the best way to understand both.
 
 ::: steps
-**Step 1.** The logit model:
+**Step 1.** Each business has an unobserved propensity to survive, linear in its characteristics plus a random shock:
 $$
-p = P(Y = 1 \mid x) = \frac{e^{x^\top\beta}}{1 + e^{x^\top\beta}}
+y^{*} = x^\top\beta + \varepsilon
 $$
-**Step 2.** The probability of failure:
+**Step 2.** We observe survival when the propensity is positive: $y = 1$ if $y^{*} > 0$.
+
+**Step 3.** The probability of survival is the probability that the shock does not pull the propensity below zero:
 $$
-1 - p = \frac{1 + e^{x^\top\beta} - e^{x^\top\beta}}{1 + e^{x^\top\beta}} = \frac{1}{1 + e^{x^\top\beta}}
+P(y = 1 \mid x) = P(\varepsilon > -x^\top\beta) = 1 - F(-x^\top\beta) = F(x^\top\beta)
 $$
-**Step 3.** Divide the two. The odds of success are the exponential of the index:
-$$
-\frac{p}{1 - p} = \frac{e^{x^\top\beta}}{1 + e^{x^\top\beta}} \cdot \frac{1 + e^{x^\top\beta}}{1} = e^{x^\top\beta}
-$$
-**Step 4.** Take the natural logarithm. The log-odds are linear in the covariates:
-$$
-\mathrm{logit}(p) = \ln\!\left(\frac{p}{1 - p}\right) = x^\top\beta
-$$
+The last step uses the symmetry of $\varepsilon$ around zero.
+
+**Step 4.** If $\varepsilon$ is logistic, $F = \Lambda$ and the model is the logit. If $\varepsilon$ is standard normal, $F = \Phi$ and the model is the probit.
 :::
 
-Each transformation is increasing. Probability lives in $[0, 1]$, odds in $[0, \infty)$ and log-odds in $(-\infty, \infty)$, which is why the model is written on the log-odds scale.
+Three consequences follow. The coefficients move the propensity, not the probability, which is why they are read on the log-odds scale. The scale of $\beta$ is fixed by the variance of $\varepsilon$ ($\pi^2/3$ in the logit, 1 in the probit), which is why logit coefficients are about 1.6 to 1.8 times the probit ones. And the ordered logit of section 5 is the same idea with more than one threshold.
+
+::: {.gif}
+![The logistic and the normal CDF: two choices for the distribution of the hidden shock.](gifs/s10_logit_vs_probit_comparison.gif)
+:::
+
+## 3. Odds ratios are about odds, not probabilities
+
+The deck derives the odds ratio (slides 24 to 30): one more unit of $x_j$ multiplies the odds $p/(1 - p)$ by $e^{\beta_j}$. What students need to see is how differently that multiplier moves the probability depending on where it starts.
+$$
+p_{\text{new}} = \frac{OR \cdot \dfrac{p_0}{1 - p_0}}{1 + OR \cdot \dfrac{p_0}{1 - p_0}}
+$$
+The new probability depends on the odds ratio and on the starting probability.
+
+```{ojs}
+//| echo: false
+viewof p0 = Inputs.range([0.01, 0.99], {value: 0.4, step: 0.01, label: "Starting probability p₀"})
+viewof OR = Inputs.range([0.1, 5], {value: 2, step: 0.05, label: "Odds ratio"})
+```
+
+```{ojs}
+//| echo: false
+pnew = p => OR * p / (1 - p) / (1 + OR * p / (1 - p))
+line = d3.range(0.005, 0.996, 0.005).map(p => ({p, change: pnew(p) - p}))
+Plot.plot({
+  height: 260, marginLeft: 60,
+  x: {label: "Starting probability", domain: [0, 1]},
+  y: {label: "Change in probability", grid: false},
+  marks: [
+    Plot.ruleY([0], {stroke: "#BFBFBF"}),
+    Plot.line(line, {x: "p", y: "change", stroke: "#800000", strokeWidth: 2.5}),
+    Plot.dot([{p: p0, change: pnew(p0) - p0}], {x: "p", y: "change", r: 6, fill: "#FAC228", stroke: "#800000"})
+  ]
+})
+```
+
+```{ojs}
+//| echo: false
+html`<div class="reading">With an odds ratio of ${OR.toFixed(2)}, a probability of ${(100 * p0).toFixed(0)}% becomes <span class="key">${(100 * pnew(p0)).toFixed(1)}%</span>, a change of ${(100 * (pnew(p0) - p0)).toFixed(1)} percentage points. The same odds ratio moves the probability most in the middle of the range and very little near 0 or 1.</div>`
+```
+
+```{r}
+#| label: logit-or
+logit <- glm(survival ~ program * informal + ln_revenue, family = binomial, data = firms)
+round(cbind(log_odds = coef(logit), odds_ratio = exp(coef(logit))), 3)
+```
 
 ::: reading
-If the probability of success is 0.8, the probability of failure is 0.2 and the odds are $0.8/0.2 = 4$: four successes for each failure. The log-odds are $\ln 4 = 1.39$. On the log-odds scale $\beta_k$ is a constant, additive effect; on the probability scale the effect changes from point to point.
+For formal firms the program multiplies the odds of survival by `r num(exp(coef(logit)["program"]), 2)`. For informal firms the multiplier is `r num(exp(coef(logit)["program"] + coef(logit)["program:informal"]), 2)`, the product of the program and interaction odds ratios. The [logit lab, steps 3 and 4](labs/W3_labs_logit.qmd) reads every coefficient in log-odds and as an odds ratio, with intervals.
+:::
+
+::: {.callout-warning title="Common mistake"}
+"An odds ratio of 2 doubles the probability." It doubles the odds. From 40% the probability goes to 57%, not 80%; from 90% it goes to 95%.
 :::
 
 ::: {.gif}
-![On the log-odds scale the slope is constant; on the probability scale the same coefficient gives a marginal effect that changes along the curve.](gifs/s27_code_generated_image_1.gif)
+![From a coefficient on the log-odds scale to an odds ratio.](gifs/s29_code_generated_image_2.gif)
 :::
 
-## 4. The odds ratio
+## 4. Which marginal effect: at a point or on average
 
-::: steps
-**Step 1.** Raise covariate $x_j$ by one unit. The index moves from $x^\top\beta$ to $x^\top\beta + \beta_j$.
+In the logit the effect of a continuous $x_k$ on the probability is $\lambda(x^\top\beta)\,\beta_k = p(1 - p)\,\beta_k$ (slides 17 to 20). It differs for every observation, so a single number needs a choice of where to evaluate it.
 
-**Step 2.** The new odds:
-$$
-\frac{p'}{1 - p'} = e^{x^\top\beta + \beta_j} = e^{x^\top\beta}\, e^{\beta_j} = \frac{p}{1 - p}\, e^{\beta_j}
-$$
-**Step 3.** The ratio of new to old odds is the odds ratio:
-$$
-OR_j = e^{\beta_j}
-$$
-:::
+| Summary | Formula | What it answers |
+|---|---|---|
+| Upper bound (0.25 rule) | $0.25\,\beta_k$ | The largest possible effect, at $p = 0.5$ |
+| Partial effect at the average (PEA) | $\lambda(\bar x^\top\hat\beta)\,\hat\beta_k$ | The effect for a fictional firm with average characteristics |
+| Average partial effect (APE) | $\dfrac{1}{n}\sum_i \lambda(x_i^\top\hat\beta)\,\hat\beta_k$ | The average of the effect over the firms in the sample |
 
-The odds ratio is a constant multiplicative effect on the odds. $OR > 1$ raises the odds, $OR < 1$ lowers them, $OR = 1$ is no effect.
+For a binary regressor such as the program, the effect is a difference of probabilities, not a derivative: predict each firm with and without the program and average the gap.
+
+```{r}
+#| label: ape
+b  <- coef(logit)
+phat <- fitted(logit)
+ape_rev  <- mean(phat * (1 - phat)) * b["ln_revenue"]
+pea_rev  <- dlogis(sum(c(1, mean(firms$program), mean(firms$informal), mean(firms$ln_revenue),
+                         mean(firms$program * firms$informal)) * b)) * b["ln_revenue"]
+with_p    <- transform(firms, program = 1)
+without_p <- transform(firms, program = 0)
+gap <- predict(logit, with_p, type = "response") - predict(logit, without_p, type = "response")
+c(rule_025 = 0.25 * b[["ln_revenue"]], PEA = pea_rev, APE = ape_rev,
+  program_formal = mean(gap[firms$informal == 0]), program_informal = mean(gap[firms$informal == 1]))
+```
 
 ::: reading
-With $\beta_j = 0.1$, one more unit multiplies the odds by $e^{0.1} = 1.105$, a 10.5% increase in the odds. The probability does not rise by 10.5%: starting from $p = 0.5$ (odds of 1), the new odds are 1.105 and the new probability is $1.105/2.105 = 0.524$. The multiplier always applies to the odds; its effect on $p$ depends on where you start.
+A 1% higher baseline revenue raises the probability of survival by about `r num(ape_rev / 100 * 100, 3)` percentage points on average (APE = `r num(ape_rev, 3)` per unit of log revenue); the 0.25 rule caps it at `r num(0.25 * b[["ln_revenue"]], 3)`. The program raises survival by `r pp(mean(gap[firms$informal == 0]))` points among formal firms and `r pp(mean(gap[firms$informal == 1]))` points among informal ones. Those two numbers, in percentage points, are the ones a ministry can use. The [logit lab, step 6](labs/W3_labs_logit.qmd) computes the marginal effects at named profiles.
+:::
+
+::: {.callout-warning title="Common mistake"}
+Reading a logit coefficient as percentage points. $\hat\beta = 0.8$ is not "80 points more likely" nor "0.8 points": it is 0.8 on the log-odds scale. Convert it to an odds ratio or to a change in probability before writing the conclusion.
 :::
 
 ::: {.gif}
-![From a coefficient on the log-odds scale to an odds ratio. A coefficient of -0.89 gives an odds ratio of 0.41, a 59% reduction in the odds.](gifs/s29_code_generated_image_2.gif)
+![The logit marginal effect, p(1 - p) times beta, is largest where the probability is 0.5.](gifs/s18-19_marginal_effect_logit.gif)
 :::
 
-## 5. Marginal effects on the probability
+## 5. Ordered outcomes: one latent scale, several cut-points
 
-::: steps
-**Step 1.** The marginal effect of $x_k$ is the derivative of the probability. By the chain rule:
+The ordered logit (slides 46 to 57) is section 2 with more thresholds. The citizen has a latent satisfaction $y^{*} = x^\top\beta + \varepsilon$; the cut-points $\zeta_1 < \zeta_2$ split it into three reported categories. In R, `MASS::polr()` writes the model as
 $$
-\frac{\partial P(Y = 1 \mid x)}{\partial x_k} = \frac{\partial F(x^\top\beta)}{\partial x_k} = f(x^\top\beta)\,\beta_k
+\mathrm{logit}\,P(Y \le j \mid x) = \zeta_j - x^\top\beta
 $$
-where $f$ is the density: $\lambda$ in the logit, $\phi$ in the probit.
+so a positive $\beta$ lowers the probability of the low categories and raises that of the high ones.
 
-**Step 2.** In the logit the density has a closed form:
-$$
-\lambda(\eta) = \Lambda(\eta)\,[1 - \Lambda(\eta)] = p(1 - p) \;\Rightarrow\; \frac{\partial p}{\partial x_k} = p(1 - p)\,\beta_k
-$$
-**Step 3.** The density is largest at $\eta = 0$, where $p = 0.5$:
-$$
-\lambda(0) = 0.5 \times 0.5 = 0.25, \qquad \phi(0) = \frac{1}{\sqrt{2\pi}} \approx 0.4
-$$
-:::
+```{r}
+#| label: polr
+m <- polr(sat ~ training + senior + rural + wait, data = lc, Hess = TRUE)
+round(cbind(coef = coef(m), odds_ratio = exp(coef(m))), 3)
+m$zeta
+ojs_define(ord_js = list(z1 = unname(m$zeta[1]), z2 = unname(m$zeta[2]),
+                         eta = unname(sum(coef(m) * c(0, mean(lc$senior), mean(lc$rural), mean(lc$wait)))),
+                         b_training = unname(coef(m)["training"])))
+```
 
-::: idea
-The marginal effect is not constant. It is largest for observations near the decision threshold and almost zero at the extremes.
+Move the citizen along the latent scale and watch the three probabilities:
 
-Rule of thumb for the maximum marginal effect: multiply the coefficient by 0.25 in the logit and by 0.4 in the probit. The ratio of the marginal effects of two covariates, $\beta_k/\beta_j$, does not depend on the observation.
-:::
+```{ojs}
+//| echo: false
+viewof eta = Inputs.range([-3, 5], {value: +ord_js.eta.toFixed(2), step: 0.05, label: "Linear predictor x'β"})
+viewof trained = Inputs.toggle({label: "Add the Lenguaje Claro training", value: false})
+```
 
-::: {.gif}
-![The marginal effect of the logit, p(1 - p) times beta, is largest where the probability is 0.5.](gifs/s18-19_marginal_effect_logit.gif)
-:::
+```{ojs}
+//| echo: false
+lgt = z => 1 / (1 + Math.exp(-z))
+etaT = eta + (trained ? ord_js.b_training : 0)
+probs = [
+  {cat: "Not satisfied", p: lgt(ord_js.z1 - etaT)},
+  {cat: "Partially satisfied", p: lgt(ord_js.z2 - etaT) - lgt(ord_js.z1 - etaT)},
+  {cat: "Fully satisfied", p: 1 - lgt(ord_js.z2 - etaT)}
+]
+dens = d3.range(-6, 10.01, 0.05).map(y => ({y, f: Math.exp(-(y - etaT)) / (1 + Math.exp(-(y - etaT))) ** 2}))
+Plot.plot({
+  height: 220, marginLeft: 50,
+  x: {label: "Latent satisfaction y*"}, y: {label: "Density", ticks: 0},
+  marks: [
+    Plot.areaY(dens.filter(d => d.y <= ord_js.z1), {x: "y", y: "f", fill: "#E2504A", fillOpacity: 0.5}),
+    Plot.areaY(dens.filter(d => d.y > ord_js.z1 && d.y <= ord_js.z2), {x: "y", y: "f", fill: "#FAC228", fillOpacity: 0.6}),
+    Plot.areaY(dens.filter(d => d.y > ord_js.z2), {x: "y", y: "f", fill: "#800000", fillOpacity: 0.6}),
+    Plot.ruleX([ord_js.z1, ord_js.z2], {stroke: "#404040", strokeDasharray: "4,3"})
+  ]
+})
+```
 
-::: case
-**Example.** Admission to a postgraduate programme, regressed on GRE score, GPA and the prestige rank of the undergraduate institution (1 highest, 4 lowest). Data from the UCLA OARC logit example.
-
-**Log-odds.** $\hat\beta_{GRE} = 0.0023$, $\hat\beta_{GPA} = 0.804$, $\hat\beta_{rank2} = -0.675$, $\hat\beta_{rank4} = -1.551$.
-
-------------------------------------------------------------------------
-
-**Odds ratios.** $e^{0.0023} = 1.0023$: each GRE point raises the odds of admission by 0.23%. $e^{0.804} = 2.23$: each GPA point multiplies the odds by 2.23, an increase of 123%.
-
-**Probabilities, 0.25 rule.** One GPA point raises the probability of admission by up to $0.25 \times 0.804 = 0.20$, about 20 percentage points. Moving from rank 1 to rank 4 lowers it by up to $0.25 \times 1.551 = 0.39$, about 39 points. One GRE point adds about 0.06 points.
-:::
+```{ojs}
+//| echo: false
+Plot.plot({
+  height: 150, marginLeft: 140, marginRight: 50, x: {label: "Probability", domain: [0, 1]},
+  y: {label: null, domain: ["Not satisfied", "Partially satisfied", "Fully satisfied"]},
+  marks: [Plot.barX(probs, {y: "cat", x: "p", fill: d => d.cat === "Not satisfied" ? "#E2504A" : d.cat === "Fully satisfied" ? "#800000" : "#FAC228"}),
+          Plot.text(probs, {y: "cat", x: "p", text: d => (100 * d.p).toFixed(1) + "%", dx: 22})]
+})
+```
 
 ::: reading
-The model gives profiles, not only coefficients. With GPA fixed, a student from a low-ranked institution with a high GRE has a predicted admission probability of 37% (se 0.094); a student from a high-ranked institution with an average GRE, 44% (se 0.074). Institutional prestige weighs more than the test score.
+The dashed lines are the estimated cut-points, `r num(m$zeta[1], 2)` and `r num(m$zeta[2], 2)`. The training shifts the whole distribution to the right by $\hat\beta$ = `r num(coef(m)["training"], 2)`: the probability of "not satisfied" falls, "fully satisfied" rises, and "partially satisfied" can move either way depending on where the citizen starts. That is why the sign of the effect is unambiguous only for the first and the last category.
 :::
 
-## 6. Ordered outcomes and the latent variable
-
-Many outcomes have more than two ordered values: not, somewhat or very likely; low, medium or high trust. Treating them as continuous assumes equal distances between categories; treating them as nominal discards the order and estimates more parameters than needed. The ordered logit uses the order.
-
-::: steps
-**Step 1.** An unobserved, continuous latent variable drives the observed category:
-$$
-Y_i^{*} = x_i^\top\beta + \varepsilon_i
-$$
-$\varepsilon_i$ follows a standard logistic distribution (variance $\pi^2/3 \approx 3.29$) in the ordered logit, and a standard normal in the ordered probit.
-
-**Step 2.** The thresholds $\mu_1 < \mu_2 < \dots < \mu_{J-1}$, with $\mu_0 = -\infty$ and $\mu_J = +\infty$, give the observation rule:
-$$
-Y_i = j \quad \text{if} \quad \mu_{j-1} < Y_i^{*} \le \mu_j
-$$
-**Step 3.** Substitute the latent model. The category depends on where the error falls relative to the shifted thresholds:
-$$
-\mu_{j-1} - x_i^\top\beta < \varepsilon_i \le \mu_j - x_i^\top\beta
-$$
-**Step 4.** The probability of each category is a difference of CDFs:
-$$
-P(Y_i = j \mid x_i) = F(\mu_j - x_i^\top\beta) - F(\mu_{j-1} - x_i^\top\beta)
-$$
+::: {.callout-warning title="Common mistake"}
+Reading the sign with the wrong convention. In Stata, and in some texts, the model is written $\mathrm{logit}\,P(Y > j) = x^\top\beta - \zeta_j$; in `polr` it is $\mathrm{logit}\,P(Y \le j) = \zeta_j - x^\top\beta$. Both give the same $\beta$ and the same reading (positive means higher categories), but the cut-points and the cumulative odds are written the other way around. Check which one your software uses before interpreting the cumulative odds ratio.
 :::
+
+## 6. Is one β enough? Proportional odds
+
+The ordered logit assumes the same $\beta$ at every cut-point (slides 58 to 60). The direct check is to fit one binary logit per split of the outcome and compare the coefficients; the Brant test does it formally.
+
+```{r}
+#| label: prop-odds
+a1 <- glm(I(satisfaction > 1) ~ training + senior + rural + wait, family = binomial, data = lc)
+a2 <- glm(I(satisfaction > 2) ~ training + senior + rural + wait, family = binomial, data = lc)
+round(cbind(ordered = coef(m), split_1 = coef(a1)[-1], split_2 = coef(a2)[-1]), 3)
+```
 
 ::: reading
-With trust in the government as $Y^{*}$ and thresholds $\mu_1 = 5$ and $\mu_2 = 15$, a person with $Y^{*} \le 5$ reports low trust, between 5 and 15 medium trust, and above 15 high trust. A covariate with $\beta_k > 0$ shifts every threshold down by $\beta_k \Delta x_k$: the probability of the top category rises, the bottom one falls, and the middle categories can move either way. With $J$ categories, the sign of the effect is unambiguous only for the first and the last.
+If the split coefficients are close to each other and to the ordered one, a single $\beta$ is a fair summary. Where one variable has very different coefficients in the two splits, its effect differs at the bottom and at the top of the scale, and the ordered logit averages them. The [ordered logit lab, step 7](labs/W3_labs_ordered_logit.qmd) runs the Brant test, and its optional section fits the partial proportional odds model.
 :::
 
-::: {.gif}
-![Density, cumulative probabilities and marginal effects in the ordered model.](gifs/s20_ordered_pdf_cdf_me_summary_EN.gif)
-:::
+## 7. What a p-value can and cannot carry
 
-## 7. Proportional odds
+A p-value is the probability of data at least as extreme as ours if the null were true (slide 73). It is computed as if the analysis had been fixed in advance. When the analyst decides the sample size, the controls or the outcome after seeing results, that calculation no longer describes what was done.
 
-::: steps
-**Step 1.** With the logistic link, the cumulative probability of category $j$ or below is
-$$
-P(Y \le j \mid x) = \Lambda(\mu_j - x^\top\beta)
-$$
-**Step 2.** The lower cumulative odds and their logarithm:
-$$
-\frac{P(Y \le j \mid x)}{P(Y > j \mid x)} = e^{\mu_j - x^\top\beta}
-\;\Rightarrow\;
-\mathrm{logit}\,P(Y \le j \mid x) = \mu_j - x^\top\beta
-$$
-This is the parametrization of `MASS::polr()` in R.
-:::
+The simulation below reproduces the optional stopping of Simmons et al. (2011, slide 86): there is no effect, the analyst starts with 10 observations per group, tests after each new pair, and stops at the first p below 0.05 or at 50 per group.
 
-::: idea
-The same coefficient vector applies at every threshold. Only the cut-points $\mu_j$ change across categories.
-
-This is the proportional odds assumption. If the slopes differ across thresholds, the single $\beta$ is an average that fits badly at the ends of the scale. Check it with auxiliary binary logits for each split ($Y > 1$, $Y > 2$, ...) or a Brant test. If it fails: regroup the categories when theory allows, fit a multinomial logit, or fit a partial proportional odds model.
-:::
-
-::: case
-**Example.** Intention to apply to a postgraduate programme (not likely, somewhat likely, very likely), regressed on parents with higher education ($pared$), public university and GPA. Data from the UCLA OARC ordered logit example.
-
-**Estimates.** $\hat\beta_{pared} = 1.048$, $\hat\beta_{public} = -0.059$ (not significant), $\hat\beta_{GPA} = 0.616$. Cut-points $\hat\mu_1 = 2.2$ and $\hat\mu_2 = 4.3$ on the latent scale.
-
-------------------------------------------------------------------------
-
-**Odds ratios.** $e^{1.048} = 2.85$: students whose parents hold a degree have 2.85 times the odds of being in a higher category, about 185% more. Equivalently, their odds of being in a lower category are $1/2.85 = 0.35$, 65% lower. $e^{0.616} = 1.85$: each GPA point raises the odds of a higher category by 85%. For public universities $e^{-0.059} = 0.94$, with no evidence of an effect.
-:::
+```{r}
+#| label: optional-stopping
+set.seed(2026)
+stops <- replicate(2000, {
+  a <- rnorm(50); b <- rnorm(50)                 # no true difference
+  any(sapply(10:50, function(n) t.test(a[1:n], b[1:n])$p.value < 0.05))
+})
+c(false_positive_rate = mean(stops), nominal = 0.05)
+```
 
 ::: reading
-Profiles make the model concrete. With GPA fixed at 3.5, a student from a private university whose parents hold postgraduate degrees has a 73% predicted probability of being very likely to apply; a student from a public university whose parents hold no degree, 47%.
+With no true effect, `r pp(mean(stops))`% of these studies end with a significant result, against the 5% the threshold promises. Nothing in each single test is wrong; the problem is that the decision to stop used the data. The same inflation comes from trying several outcomes, adding a control, or dropping a condition.
 :::
 
-## 8. What a p-value says, and p-hacking
-
-The p-value is the probability of a result like the one observed, or more extreme, if the null hypothesis were true. A p-value of 0.01 does not mean a 1% probability that the result is due to chance.
-
-::: idea
-The 0.05 threshold is a convention, and it only controls false positives if the analysis is fixed in advance.
-
-The sample size, the hypotheses and the test, the control variables, and the rules for excluding cases and handling missing data must be set before looking at the data. Exploratory analyses need a stricter threshold.
+::: {.callout-warning title="Common mistake"}
+"p = 0.01 means a 1% probability that the result is due to chance." The p-value assumes the null is true and asks how surprising the data are. It does not give the probability that the null is true, nor that the effect is real.
 :::
 
-::: reading
-Simmons, Nelson and Simonsohn (2011) show how flexibility inflates false positives. A researcher who starts with 10 observations per group and tests after each new one finds a significant effect in 22% of cases when there is none. Reporting only one of two outcomes, adding observations after a non-significant result, adding a control or dropping one of three conditions each raise the false positive rate above the nominal 5%. Selecting the specification that crosses $p \le 0.05$ is p-hacking.
-:::
-
-The interactive tool shows how $\alpha$, $\beta$ and the sample size trade off: [alpha, beta and power](interactive_alpha_beta_tradeoff.html).
-
-## Check your reading
+## Practice
 
 ::: question
-1. The probability that a business survives is 0.75. What are the odds and the log-odds of survival?
-2. In a logit, $\hat\beta = -0.89$ for informal firms. What is the odds ratio, and how much do the odds of survival change?
-3. Use the 0.25 rule to bound the effect on the probability of a coefficient of 0.804.
-4. In the ordered logit, why can a positive $\beta_k$ lower the probability of a middle category?
-5. A coefficient has p = 0.04 after the analyst tried five sets of controls. Why is that p-value weaker evidence than it looks?
+1. In the linear probability model of section 1, why does $\mathrm{Var}(u \mid x)$ change with $x$ even if nothing else in the data does?
+2. A logit coefficient is 0.693. What is the odds ratio, and what is the new probability for a firm that started at 20%? And at 80%?
+3. Why are the APE and the PEA different in a logit but identical in a linear model?
+4. In `polr`, $\hat\beta_{training}$ is positive. Which category probabilities must rise, which must fall, and which is ambiguous?
+5. An analyst reports p = 0.03 for one of four outcomes measured, without saying the other three were tested. What would you ask for?
 :::
 
 ::: {.callout-tip collapse="true" title="Answers"}
-1. Odds $= 0.75/0.25 = 3$; log-odds $= \ln 3 = 1.10$.
-2. $e^{-0.89} = 0.41$: the odds of survival for informal firms are 0.41 times those of formal firms, a 59% reduction.
-3. At most $0.25 \times 0.804 = 0.20$, about 20 percentage points, reached where the predicted probability is 0.5.
-4. A positive $\beta_k$ moves probability mass up the scale. The middle category gains mass from below and loses it to the category above; the net change depends on the thresholds and on $x$.
-5. Each specification is another chance of a false positive. With five tries the probability of at least one $p \le 0.05$ when there is no effect is well above 5%, so the reported p-value overstates the evidence.
+1. Because the outcome is 0 or 1: for each $x$ the error is $1 - p(x)$ or $-p(x)$, and its variance is $p(x)[1 - p(x)]$, a function of $x$.
+2. $e^{0.693} = 2$. From 20% (odds 0.25) to odds 0.5, probability 33.3%. From 80% (odds 4) to odds 8, probability 88.9%.
+3. In a linear model the derivative is the same for every observation, so averaging and evaluating at the mean coincide. In a logit the derivative depends on $x$ through $\lambda(x^\top\beta)$, a nonlinear function, and the average of a nonlinear function is not the function of the average.
+4. "Fully satisfied" rises and "not satisfied" falls; "partially satisfied" is ambiguous.
+5. The results for all four outcomes and a correction for multiple testing, or a pre-registered primary outcome.
+:::
+
+## Going deeper {#going-deeper}
+
+These results are not in the deck. Each one is developed in the reading shown.
+
+::: {.callout-note collapse="true" title="1. Maximum likelihood and the score equations (Wooldridge 17-1b)"}
+For observation $i$ the probability of what we observed is $\Lambda(x_i^\top\beta)$ if $y_i = 1$ and $1 - \Lambda(x_i^\top\beta)$ if $y_i = 0$. Both cases in one expression:
+$$
+\ell_i(\beta) = y_i \log \Lambda(x_i^\top\beta) + (1 - y_i)\log[1 - \Lambda(x_i^\top\beta)]
+$$
+The estimator maximizes $\mathcal{L}(\beta) = \sum_i \ell_i(\beta)$. Using $\Lambda'(z) = \Lambda(z)[1 - \Lambda(z)]$:
+$$
+\frac{\partial \ell_i}{\partial \beta} = y_i \frac{\Lambda_i(1 - \Lambda_i)}{\Lambda_i}x_i - (1 - y_i)\frac{\Lambda_i(1 - \Lambda_i)}{1 - \Lambda_i}x_i = \big(y_i - \Lambda(x_i^\top\beta)\big)\,x_i
+$$
+The first-order conditions are
+$$
+\sum_{i=1}^{n}\big(y_i - \Lambda(x_i^\top\hat\beta)\big)\,x_i = 0
+$$
+the same form as the OLS normal equations, with the fitted probability in place of the fitted value. There is no closed form; `glm()` solves them by iteratively reweighted least squares. One consequence: with an intercept, the average fitted probability equals the sample share of ones.
+:::
+
+::: {.callout-note collapse="true" title="2. The likelihood ratio test (Wooldridge 17-1c)"}
+To test $q$ restrictions, fit the model with and without them and compare the maximized log-likelihoods:
+$$
+LR = 2\,(\mathcal{L}_{ur} - \mathcal{L}_r) \;\sim\; \chi^2_q \text{ under } H_0
+$$
+In R: `anova(restricted, unrestricted, test = "LRT")`. For one coefficient the LR test and the $z$ test of the output usually agree; for several at once, such as all the sector dummies, the LR test is the right tool.
+:::
+
+::: {.callout-note collapse="true" title="3. Standard error of a marginal effect: the delta method"}
+The PEA $g(\hat\beta) = \lambda(\bar x^\top\hat\beta)\,\hat\beta_k$ is a nonlinear function of the estimates. A first-order expansion around $\beta$ gives
+$$
+\mathrm{Var}\big(g(\hat\beta)\big) \approx \nabla g(\beta)^\top\,\mathrm{Var}(\hat\beta)\,\nabla g(\beta)
+$$
+where $\nabla g$ is the gradient of $g$ with respect to $\beta$ and $\mathrm{Var}(\hat\beta)$ is `vcov(logit)`. The same logic gives the standard error of the APE, averaging the gradients over the sample. The `marginaleffects` package computes them.
+:::
+
+::: {.callout-note collapse="true" title="4. The linear probability model with robust standard errors (Wooldridge 7-5 and 8-5)"}
+Since $\mathrm{Var}(u \mid x) = p(x)[1 - p(x)]$ is known in form, two fixes exist. Robust (White) standard errors keep OLS and correct the inference. Weighted least squares uses $\hat h_i = \hat y_i(1 - \hat y_i)$ as weights, but only works if every $\hat y_i$ is strictly between 0 and 1. Robust standard errors are the safe default.
+:::
+
+::: {.callout-note collapse="true" title="5. When proportional odds fails: partial proportional odds and multinomial logit"}
+The partial proportional odds model lets selected coefficients vary by cut-point:
+$$
+\mathrm{logit}\,P(Y \le j \mid x) = \zeta_j - x_1^\top\beta - x_2^\top\gamma_j
+$$
+$x_1$ keeps a common effect and $x_2$ gets one effect per threshold. In R, `VGAM::vglm(..., family = cumulative(parallel = FALSE ~ x2))`. If the order itself is doubtful, the multinomial logit drops it and estimates one coefficient vector per category against a base. See Cameron and Trivedi (2005), chapter 15, and Croissant (2024).
 :::
 
 ## Readings {#readings}
 
-- Croissant, Y. (2024). *Microeconometrics with R*. Chapman and Hall/CRC. Chapter on binomial models.
-- Cameron, A. C., and Trivedi, P. K. (2005). *Microeconometrics: Methods and applications*. Cambridge University Press. Chapters 14 and 15.
-- UCLA OARC. Logit regression and ordinal logistic regression, R data analysis examples.
-- Simmons, J. P., Nelson, L. D., and Simonsohn, U. (2011). False-positive psychology. *Psychological Science*, 22(11), 1359-1366.
-- Bruns, S. B., and Ioannidis, J. P. A. (2016). P-curve and p-hacking in observational research. *PLoS ONE*, 11(2), e0149144.
+| Reading | Sections | What to look for |
+|---|---|---|
+| Wooldridge (2018), *Introductory econometrics* | 7-5 | The linear probability model: interpretation and its two problems |
+| | 8-5 | The linear probability model with heteroskedasticity-robust inference and weighted least squares |
+| | 17-1a and 17-1b | The latent-variable derivation of logit and probit, and maximum likelihood |
+| | 17-1c and 17-1d | Likelihood ratio tests; partial effects at the average and average partial effects |
+| Croissant (2024), *Microeconometrics with R* | Binomial and ordered models | Links, marginal effects and their computation in R |
+| Cameron and Trivedi (2005), *Microeconometrics* | Chapters 14 and 15 | Binary outcome models; ordered and multinomial models |
+| UCLA OARC, R data analysis examples | Logit regression; ordinal logistic regression | The admission and intention-to-apply examples of the deck, with code |
+| Simmons, Nelson and Simonsohn (2011) | Whole paper | The four researcher degrees of freedom and their false positive rates |
+| Bruns and Ioannidis (2016) | Whole paper | P-hacking in observational research and the p-curve |

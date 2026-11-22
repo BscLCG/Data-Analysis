@@ -20,6 +20,41 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
 </style>
 
 
@@ -68,6 +103,14 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
+<script type="module" src="../../site_libs/quarto-ojs/quarto-ojs-runtime.js"></script>
+<link href="../../site_libs/quarto-ojs/quarto-ojs.css" rel="stylesheet">
+<script type="ojs-define">
+
+{"contents":[{"name":"ord_js","value":{"z1":-1.0502,"z2":1.0233,"eta":-0.7906,"b_training":0.6932}}]}
+
+</script>
+
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
   <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
@@ -195,15 +238,16 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#a-binary-outcome-has-one-parameter" id="toc-a-binary-outcome-has-one-parameter" class="nav-link active" data-scroll-target="#a-binary-outcome-has-one-parameter">1. A binary outcome has one parameter</a></li>
-  <li><a href="#an-index-and-a-link" id="toc-an-index-and-a-link" class="nav-link" data-scroll-target="#an-index-and-a-link">2. An index and a link</a></li>
-  <li><a href="#from-probability-to-odds-to-log-odds" id="toc-from-probability-to-odds-to-log-odds" class="nav-link" data-scroll-target="#from-probability-to-odds-to-log-odds">3. From probability to odds to log-odds</a></li>
-  <li><a href="#the-odds-ratio" id="toc-the-odds-ratio" class="nav-link" data-scroll-target="#the-odds-ratio">4. The odds ratio</a></li>
-  <li><a href="#marginal-effects-on-the-probability" id="toc-marginal-effects-on-the-probability" class="nav-link" data-scroll-target="#marginal-effects-on-the-probability">5. Marginal effects on the probability</a></li>
-  <li><a href="#ordered-outcomes-and-the-latent-variable" id="toc-ordered-outcomes-and-the-latent-variable" class="nav-link" data-scroll-target="#ordered-outcomes-and-the-latent-variable">6. Ordered outcomes and the latent variable</a></li>
-  <li><a href="#proportional-odds" id="toc-proportional-odds" class="nav-link" data-scroll-target="#proportional-odds">7. Proportional odds</a></li>
-  <li><a href="#what-a-p-value-says-and-p-hacking" id="toc-what-a-p-value-says-and-p-hacking" class="nav-link" data-scroll-target="#what-a-p-value-says-and-p-hacking">8. What a p-value says, and p-hacking</a></li>
-  <li><a href="#check-your-reading" id="toc-check-your-reading" class="nav-link" data-scroll-target="#check-your-reading">Check your reading</a></li>
+  <li><a href="#in-class-map-of-the-deck" id="toc-in-class-map-of-the-deck" class="nav-link active" data-scroll-target="#in-class-map-of-the-deck">In class: map of the deck</a></li>
+  <li><a href="#why-not-ols-for-a-01-outcome" id="toc-why-not-ols-for-a-01-outcome" class="nav-link" data-scroll-target="#why-not-ols-for-a-01-outcome">1. Why not OLS for a 0/1 outcome</a></li>
+  <li><a href="#the-logit-as-a-model-of-a-hidden-propensity" id="toc-the-logit-as-a-model-of-a-hidden-propensity" class="nav-link" data-scroll-target="#the-logit-as-a-model-of-a-hidden-propensity">2. The logit as a model of a hidden propensity</a></li>
+  <li><a href="#odds-ratios-are-about-odds-not-probabilities" id="toc-odds-ratios-are-about-odds-not-probabilities" class="nav-link" data-scroll-target="#odds-ratios-are-about-odds-not-probabilities">3. Odds ratios are about odds, not probabilities</a></li>
+  <li><a href="#which-marginal-effect-at-a-point-or-on-average" id="toc-which-marginal-effect-at-a-point-or-on-average" class="nav-link" data-scroll-target="#which-marginal-effect-at-a-point-or-on-average">4. Which marginal effect: at a point or on average</a></li>
+  <li><a href="#ordered-outcomes-one-latent-scale-several-cut-points" id="toc-ordered-outcomes-one-latent-scale-several-cut-points" class="nav-link" data-scroll-target="#ordered-outcomes-one-latent-scale-several-cut-points">5. Ordered outcomes: one latent scale, several cut-points</a></li>
+  <li><a href="#is-one-β-enough-proportional-odds" id="toc-is-one-β-enough-proportional-odds" class="nav-link" data-scroll-target="#is-one-β-enough-proportional-odds">6. Is one β enough? Proportional odds</a></li>
+  <li><a href="#what-a-p-value-can-and-cannot-carry" id="toc-what-a-p-value-can-and-cannot-carry" class="nav-link" data-scroll-target="#what-a-p-value-can-and-cannot-carry">7. What a p-value can and cannot carry</a></li>
+  <li><a href="#practice" id="toc-practice" class="nav-link" data-scroll-target="#practice">Practice</a></li>
+  <li><a href="#going-deeper" id="toc-going-deeper" class="nav-link" data-scroll-target="#going-deeper">Going deeper</a></li>
   <li><a href="#readings" id="toc-readings" class="nav-link" data-scroll-target="#readings">Readings</a></li>
   </ul>
 </nav>
@@ -233,26 +277,278 @@ window.Quarto = {
 
 <p><span class="pill-section">Logistic models</span> <span class="pill-amber">Week 3</span></p>
 <div class="materials">
-<p><a href="slides/W3_logistic_models.pdf">Slides (PDF)</a> <a href="../../03.topics/W3_Logistic_Models/labs/W3_labs_logit.html">Lab: logit models</a> <a href="../../03.topics/W3_Logistic_Models/labs/W3_labs_ordered_logit.html">Lab: ordered logit</a> <a href="interactive_alpha_beta_tradeoff.html">Interactive: alpha, beta and power</a> <a href="#readings">Readings</a></p>
+<p><a href="slides/W3_logistic_models.pdf">Slides (PDF)</a> <a href="../../03.topics/W3_Logistic_Models/labs/W3_labs_logit.html">Lab: logit models</a> <a href="../../03.topics/W3_Logistic_Models/labs/W3_labs_ordered_logit.html">Lab: ordered logit</a> <a href="interactive_alpha_beta_tradeoff.html">Interactive: alpha, beta and power</a> <a href="#going-deeper">Going deeper</a> <a href="#readings">Readings</a></p>
 </div>
 <div class="task">
-<p>You are tasked with evaluating a program whose result is binary, such as a business that survives or closes, or ordered, such as a citizen who is not, somewhat or very satisfied.</p>
+<p>You are tasked with evaluating a program whose result is a yes or no, such as a business that survives or closes, or an ordered category, such as a citizen who is not, partially or fully satisfied.</p>
 </div>
-<p>Linear regression modelled a continuous outcome. This week the outcome takes two values, or a few ordered values. This page follows the week 3 deck: the equations in full, a reading for each result and the animations used in class. The labs apply the models to the DNP micro-credit program and to the Lenguaje Claro training.</p>
-<section id="a-binary-outcome-has-one-parameter" class="level2">
-<h2 class="anchored" data-anchor-id="a-binary-outcome-has-one-parameter">1. A binary outcome has one parameter</h2>
-<p>A binary variable takes two mutually exclusive values, coded 1 (success) and 0 (failure). Its distribution is a Bernoulli with a single parameter, the probability of success: <span class="math display">\[
-\mu = P(Y = 1) = E(Y), \qquad \mathrm{Var}(Y) = \mu(1 - \mu)
-\]</span> The mean is the probability, and the variance depends on it.</p>
-<div class="reading">
-<p>The variance is largest at <span class="math inline">\(\mu = 0.5\)</span> and goes to zero as <span class="math inline">\(\mu\)</span> approaches 0 or 1. In a sample where almost everyone participates, or almost no one, there is little variation left to explain. We do not choose this distribution: the binary outcome defines it.</p>
+<p><strong>By the end of this page you can:</strong> say why OLS is a poor default for a 0/1 outcome; read a logit coefficient as log-odds, odds ratio and change in probability; tell the marginal effect at a point from the average marginal effect; read an ordered logit in the parametrization of R; check proportional odds; and explain why a p-value obtained after trying several analyses is weaker evidence than it looks.</p>
+<p>This page does not repeat the slides. It explains them with the cases of the labs: the DNP micro-credit program (survival of small enterprises) and the Lenguaje Claro training (citizen satisfaction). The derivations that go beyond the deck are at the end.</p>
+<section id="in-class-map-of-the-deck" class="level2">
+<h2 class="anchored" data-anchor-id="in-class-map-of-the-deck">In class: map of the deck</h2>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Block</th>
+<th>Slides</th>
+<th>What the deck does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Binary data</td>
+<td><a href="slides/W3_logistic_models.pdf#page=2">2 to 5</a></td>
+<td>Data types, the Bernoulli distribution, mean and variance</td>
+</tr>
+<tr class="even">
+<td>Index and link</td>
+<td><a href="slides/W3_logistic_models.pdf#page=6">6 to 9</a></td>
+<td>The linear predictor, the identity, logistic and normal links, the limits of the linear probability model</td>
+</tr>
+<tr class="odd">
+<td>Logit and probit</td>
+<td><a href="slides/W3_logistic_models.pdf#page=10">10 to 22</a></td>
+<td>CDFs and densities, heavier logistic tails, marginal effects and the 0.25 and 0.4 rules</td>
+</tr>
+<tr class="even">
+<td>The logit model</td>
+<td><a href="slides/W3_logistic_models.pdf#page=23">23 to 30</a></td>
+<td>From probability to odds to log-odds, the odds ratio</td>
+</tr>
+<tr class="odd">
+<td>Admission example</td>
+<td><a href="slides/W3_logistic_models.pdf#page=31">31 to 41</a></td>
+<td>GRE, GPA and rank: log-odds, odds ratios, probabilities, profiles</td>
+</tr>
+<tr class="even">
+<td>Ordered logit</td>
+<td><a href="slides/W3_logistic_models.pdf#page=42">42 to 60</a></td>
+<td>The latent variable, thresholds, category probabilities, proportional odds</td>
+</tr>
+<tr class="odd">
+<td>Intention-to-apply example</td>
+<td><a href="slides/W3_logistic_models.pdf#page=61">61 to 71</a></td>
+<td>Cut-points, odds ratios, auxiliary logits, profiles</td>
+</tr>
+<tr class="even">
+<td>P-values</td>
+<td><a href="slides/W3_logistic_models.pdf#page=72">72 to 88</a></td>
+<td>What a p-value is, Fisher and Neyman-Pearson, optional stopping, p-hacking</td>
+</tr>
+</tbody>
+</table>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Set-up: packages, data and the course theme</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(MASS)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>register <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"../../05.data/DataSet_microcredit_dnp.csv"</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)                                   <span class="co"># the same sample as the logit lab</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>firms <span class="ot">&lt;-</span> register[<span class="fu">sample</span>(<span class="fu">nrow</span>(register), <span class="dv">3200</span>), ]</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>firms<span class="sc">$</span>ln_revenue <span class="ot">&lt;-</span> <span class="fu">log</span>(firms<span class="sc">$</span>revenue)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>lc <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"../../05.data/DataSet_lenguaje_claro.csv"</span>)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>lc<span class="sc">$</span>sat <span class="ot">&lt;-</span> <span class="fu">factor</span>(lc<span class="sc">$</span>satisfaction, <span class="at">levels =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>,</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>                 <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"Not satisfied"</span>, <span class="st">"Partially satisfied"</span>, <span class="st">"Fully satisfied"</span>), <span class="at">ordered =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>maroon <span class="ot">&lt;-</span> <span class="st">"#800000"</span>; coral <span class="ot">&lt;-</span> <span class="st">"#E2504A"</span>; red <span class="ot">&lt;-</span> <span class="st">"#C00000"</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>amber  <span class="ot">&lt;-</span> <span class="st">"#FAC228"</span>; ink   <span class="ot">&lt;-</span> <span class="st">"#404040"</span>; grey <span class="ot">&lt;-</span> <span class="st">"#A6A6A6"</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>fonts <span class="ot">&lt;-</span> systemfonts<span class="sc">::</span><span class="fu">system_fonts</span>()<span class="sc">$</span>family</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>body_font <span class="ot">&lt;-</span> <span class="cf">if</span> (<span class="st">"Aptos"</span> <span class="sc">%in%</span> fonts) <span class="st">"Aptos"</span> <span class="cf">else</span> <span class="st">"sans"</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>theme_da <span class="ot">&lt;-</span> <span class="cf">function</span>() {</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">12</span>, <span class="at">base_family =</span> body_font) <span class="sc">+</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme</span>(<span class="at">panel.grid =</span> <span class="fu">element_blank</span>(),</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>          <span class="at">axis.line =</span> <span class="fu">element_line</span>(<span class="at">colour =</span> <span class="st">"#BFBFBF"</span>, <span class="at">linewidth =</span> <span class="fl">0.5</span>,</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>                                   <span class="at">arrow =</span> grid<span class="sc">::</span><span class="fu">arrow</span>(<span class="at">length =</span> <span class="fu">unit</span>(<span class="dv">2</span>, <span class="st">"mm"</span>), <span class="at">type =</span> <span class="st">"closed"</span>)),</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>          <span class="at">axis.ticks =</span> <span class="fu">element_line</span>(<span class="at">colour =</span> <span class="st">"#BFBFBF"</span>),</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>          <span class="at">axis.title =</span> <span class="fu">element_text</span>(<span class="at">colour =</span> maroon, <span class="at">face =</span> <span class="st">"bold"</span>),</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>          <span class="at">axis.text =</span> <span class="fu">element_text</span>(<span class="at">colour =</span> <span class="st">"#595959"</span>),</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>          <span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">colour =</span> maroon, <span class="at">face =</span> <span class="st">"bold"</span>, <span class="at">size =</span> <span class="dv">14</span>),</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>          <span class="at">legend.position =</span> <span class="st">"top"</span>, <span class="at">legend.title =</span> <span class="fu">element_blank</span>(),</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>          <span class="at">plot.background =</span> <span class="fu">element_rect</span>(<span class="at">fill =</span> <span class="st">"white"</span>, <span class="at">colour =</span> <span class="cn">NA</span>))</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a><span class="fu">theme_set</span>(<span class="fu">theme_da</span>())</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>num <span class="ot">&lt;-</span> <span class="cf">function</span>(x, <span class="at">d =</span> <span class="dv">2</span>) <span class="fu">formatC</span>(<span class="fu">unname</span>(x), <span class="at">format =</span> <span class="st">"f"</span>, <span class="at">digits =</span> d, <span class="at">big.mark =</span> <span class="st">","</span>)</span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>pp  <span class="ot">&lt;-</span> <span class="cf">function</span>(x, <span class="at">d =</span> <span class="dv">1</span>) <span class="fu">formatC</span>(<span class="dv">100</span> <span class="sc">*</span> <span class="fu">unname</span>(x), <span class="at">format =</span> <span class="st">"f"</span>, <span class="at">digits =</span> d)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
 </div>
 </section>
-<section id="an-index-and-a-link" class="level2">
-<h2 class="anchored" data-anchor-id="an-index-and-a-link">2. An index and a link</h2>
-<p>To build a regression for a binary outcome, first define the linear index of the covariates and then a link function <span class="math inline">\(F\)</span> that turns it into a probability: <span class="math display">\[
-\eta_n = \alpha + \beta^\top x_n, \qquad P(Y_n = 1 \mid x_n) = F(\eta_n)
-\]</span></p>
+<section id="why-not-ols-for-a-01-outcome" class="level2">
+<h2 class="anchored" data-anchor-id="why-not-ols-for-a-01-outcome">1. Why not OLS for a 0/1 outcome</h2>
+<p>OLS on a binary outcome is the linear probability model (slides 7 to 8). It is not wrong to start there: its coefficients are changes in probability, easy to read, and with a randomized program they often land close to the logit. The trouble is structural, and it comes from the outcome having only two values.</p>
+<p>For a given <span class="math inline">\(x\)</span>, the error can take only two values, <span class="math inline">\(1 - p(x)\)</span> or <span class="math inline">\(-p(x)\)</span>. Its variance is therefore fixed by the model itself: <span class="math display">\[
+\mathrm{Var}(u \mid x) = p(x)\,[1 - p(x)]
+\]</span> It changes with <span class="math inline">\(x\)</span>: the model is heteroskedastic by construction, so the usual standard errors are wrong. And nothing keeps <span class="math inline">\(\hat p(x) = x^\top\hat\beta\)</span> inside <span class="math inline">\([0, 1]\)</span>.</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>lpm <span class="ot">&lt;-</span> <span class="fu">lm</span>(survival <span class="sc">~</span> program <span class="sc">*</span> informal <span class="sc">+</span> ln_revenue, <span class="at">data =</span> firms)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>p_lpm <span class="ot">&lt;-</span> <span class="fu">fitted</span>(lpm)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">min_pred =</span> <span class="fu">min</span>(p_lpm), <span class="at">max_pred =</span> <span class="fu">max</span>(p_lpm), <span class="at">share_outside =</span> <span class="fu">mean</span>(p_lpm <span class="sc">&lt;</span> <span class="dv">0</span> <span class="sc">|</span> p_lpm <span class="sc">&gt;</span> <span class="dv">1</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>     min_pred      max_pred share_outside 
+   -0.2556634     1.1190637     0.0128125 </code></pre>
+</div>
+</div>
+<div class="reading">
+<p>In the evaluation sample the linear probability model predicts survival between -25.6% and 111.9%. 1.3% of the predictions fall outside [0, 1]. The heteroskedasticity is there either way. The <a href="../../03.topics/W3_Logistic_Models/labs/W3_labs_logit.html">logit lab, step 2</a> fits this model and compares it with the logit.</p>
+</div>
+<div class="callout callout-style-default callout-warning callout-titled" title="Common mistake">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Common mistake
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>“The linear probability model is wrong, so its numbers are useless.” For the average effect of a randomized program it is often a good first estimate, provided the standard errors are robust. Its problems are the predictions at the extremes and the constant marginal effect, not the sign or the order of magnitude near the mean.</p>
+</div>
+</div>
+</section>
+<section id="the-logit-as-a-model-of-a-hidden-propensity" class="level2">
+<h2 class="anchored" data-anchor-id="the-logit-as-a-model-of-a-hidden-propensity">2. The logit as a model of a hidden propensity</h2>
+<p>The deck introduces the latent variable for the ordered model (slide 46). It also explains where the binary logit comes from, and that is the best way to understand both.</p>
+<div class="steps">
+<p><strong>Step 1.</strong> Each business has an unobserved propensity to survive, linear in its characteristics plus a random shock: <span class="math display">\[
+y^{*} = x^\top\beta + \varepsilon
+\]</span> <strong>Step 2.</strong> We observe survival when the propensity is positive: <span class="math inline">\(y = 1\)</span> if <span class="math inline">\(y^{*} &gt; 0\)</span>.</p>
+<p><strong>Step 3.</strong> The probability of survival is the probability that the shock does not pull the propensity below zero: <span class="math display">\[
+P(y = 1 \mid x) = P(\varepsilon &gt; -x^\top\beta) = 1 - F(-x^\top\beta) = F(x^\top\beta)
+\]</span> The last step uses the symmetry of <span class="math inline">\(\varepsilon\)</span> around zero.</p>
+<p><strong>Step 4.</strong> If <span class="math inline">\(\varepsilon\)</span> is logistic, <span class="math inline">\(F = \Lambda\)</span> and the model is the logit. If <span class="math inline">\(\varepsilon\)</span> is standard normal, <span class="math inline">\(F = \Phi\)</span> and the model is the probit.</p>
+</div>
+<p>Three consequences follow. The coefficients move the propensity, not the probability, which is why they are read on the log-odds scale. The scale of <span class="math inline">\(\beta\)</span> is fixed by the variance of <span class="math inline">\(\varepsilon\)</span> (<span class="math inline">\(\pi^2/3\)</span> in the logit, 1 in the probit), which is why logit coefficients are about 1.6 to 1.8 times the probit ones. And the ordered logit of section 5 is the same idea with more than one threshold.</p>
+<div class="gif">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="gifs/s10_logit_vs_probit_comparison.gif" class="img-fluid figure-img"></p>
+<figcaption>The logistic and the normal CDF: two choices for the distribution of the hidden shock.</figcaption>
+</figure>
+</div>
+</div>
+</section>
+<section id="odds-ratios-are-about-odds-not-probabilities" class="level2">
+<h2 class="anchored" data-anchor-id="odds-ratios-are-about-odds-not-probabilities">3. Odds ratios are about odds, not probabilities</h2>
+<p>The deck derives the odds ratio (slides 24 to 30): one more unit of <span class="math inline">\(x_j\)</span> multiplies the odds <span class="math inline">\(p/(1 - p)\)</span> by <span class="math inline">\(e^{\beta_j}\)</span>. What students need to see is how differently that multiplier moves the probability depending on where it starts. <span class="math display">\[
+p_{\text{new}} = \frac{OR \cdot \dfrac{p_0}{1 - p_0}}{1 + OR \cdot \dfrac{p_0}{1 - p_0}}
+\]</span> The new probability depends on the odds ratio and on the starting probability.</p>
+<div class="cell">
+<details class="code-fold hidden">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb4" data-startfrom="150" data-source-offset="-0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 149;"><span id="cb4-150"><a href="#cb4-150" aria-hidden="true" tabindex="-1"></a>viewof p0 <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">range</span>([<span class="fl">0.01</span><span class="op">,</span> <span class="fl">0.99</span>]<span class="op">,</span> {<span class="dt">value</span><span class="op">:</span> <span class="fl">0.4</span><span class="op">,</span> <span class="dt">step</span><span class="op">:</span> <span class="fl">0.01</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Starting probability p₀"</span>})</span>
+<span id="cb4-151"><a href="#cb4-151" aria-hidden="true" tabindex="-1"></a>viewof OR <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">range</span>([<span class="fl">0.1</span><span class="op">,</span> <span class="dv">5</span>]<span class="op">,</span> {<span class="dt">value</span><span class="op">:</span> <span class="dv">2</span><span class="op">,</span> <span class="dt">step</span><span class="op">:</span> <span class="fl">0.05</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Odds ratio"</span>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-1-1" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-1-2" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+</div>
+<div class="cell">
+<details class="code-fold hidden">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb5" data-startfrom="156" data-source-offset="-0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 155;"><span id="cb5-156"><a href="#cb5-156" aria-hidden="true" tabindex="-1"></a>pnew <span class="op">=</span> p <span class="kw">=&gt;</span> OR <span class="op">*</span> p <span class="op">/</span> (<span class="dv">1</span> <span class="op">-</span> p) <span class="op">/</span> (<span class="dv">1</span> <span class="op">+</span> OR <span class="op">*</span> p <span class="op">/</span> (<span class="dv">1</span> <span class="op">-</span> p))</span>
+<span id="cb5-157"><a href="#cb5-157" aria-hidden="true" tabindex="-1"></a>line <span class="op">=</span> d3<span class="op">.</span><span class="fu">range</span>(<span class="fl">0.005</span><span class="op">,</span> <span class="fl">0.996</span><span class="op">,</span> <span class="fl">0.005</span>)<span class="op">.</span><span class="fu">map</span>(p <span class="kw">=&gt;</span> ({p<span class="op">,</span> <span class="dt">change</span><span class="op">:</span> <span class="fu">pnew</span>(p) <span class="op">-</span> p}))</span>
+<span id="cb5-158"><a href="#cb5-158" aria-hidden="true" tabindex="-1"></a>Plot<span class="op">.</span><span class="fu">plot</span>({</span>
+<span id="cb5-159"><a href="#cb5-159" aria-hidden="true" tabindex="-1"></a>  <span class="dt">height</span><span class="op">:</span> <span class="dv">260</span><span class="op">,</span> <span class="dt">marginLeft</span><span class="op">:</span> <span class="dv">60</span><span class="op">,</span></span>
+<span id="cb5-160"><a href="#cb5-160" aria-hidden="true" tabindex="-1"></a>  <span class="dt">x</span><span class="op">:</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"Starting probability"</span><span class="op">,</span> <span class="dt">domain</span><span class="op">:</span> [<span class="dv">0</span><span class="op">,</span> <span class="dv">1</span>]}<span class="op">,</span></span>
+<span id="cb5-161"><a href="#cb5-161" aria-hidden="true" tabindex="-1"></a>  <span class="dt">y</span><span class="op">:</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"Change in probability"</span><span class="op">,</span> <span class="dt">grid</span><span class="op">:</span> <span class="kw">false</span>}<span class="op">,</span></span>
+<span id="cb5-162"><a href="#cb5-162" aria-hidden="true" tabindex="-1"></a>  <span class="dt">marks</span><span class="op">:</span> [</span>
+<span id="cb5-163"><a href="#cb5-163" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">ruleY</span>([<span class="dv">0</span>]<span class="op">,</span> {<span class="dt">stroke</span><span class="op">:</span> <span class="st">"#BFBFBF"</span>})<span class="op">,</span></span>
+<span id="cb5-164"><a href="#cb5-164" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">line</span>(line<span class="op">,</span> {<span class="dt">x</span><span class="op">:</span> <span class="st">"p"</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="st">"change"</span><span class="op">,</span> <span class="dt">stroke</span><span class="op">:</span> <span class="st">"#800000"</span><span class="op">,</span> <span class="dt">strokeWidth</span><span class="op">:</span> <span class="fl">2.5</span>})<span class="op">,</span></span>
+<span id="cb5-165"><a href="#cb5-165" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">dot</span>([{<span class="dt">p</span><span class="op">:</span> p0<span class="op">,</span> <span class="dt">change</span><span class="op">:</span> <span class="fu">pnew</span>(p0) <span class="op">-</span> p0}]<span class="op">,</span> {<span class="dt">x</span><span class="op">:</span> <span class="st">"p"</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="st">"change"</span><span class="op">,</span> <span class="dt">r</span><span class="op">:</span> <span class="dv">6</span><span class="op">,</span> <span class="dt">fill</span><span class="op">:</span> <span class="st">"#FAC228"</span><span class="op">,</span> <span class="dt">stroke</span><span class="op">:</span> <span class="st">"#800000"</span>})</span>
+<span id="cb5-166"><a href="#cb5-166" aria-hidden="true" tabindex="-1"></a>  ]</span>
+<span id="cb5-167"><a href="#cb5-167" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-2-1" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-2-2" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-2-3" data-nodetype="expression">
+
+</div>
+</div>
+</div>
+</div>
+<div class="cell">
+<details class="code-fold hidden">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb6" data-startfrom="171" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 170;"><span id="cb6-171"><a href="#cb6-171" aria-hidden="true" tabindex="-1"></a><span class="fu">html</span><span class="vs">`&lt;div class="reading"&gt;With an odds ratio of </span><span class="sc">${</span>OR<span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">2</span>)<span class="sc">}</span><span class="vs">, a probability of </span><span class="sc">${</span>(<span class="dv">100</span> <span class="op">*</span> p0)<span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">0</span>)<span class="sc">}</span><span class="vs">% becomes &lt;span class="key"&gt;</span><span class="sc">${</span>(<span class="dv">100</span> <span class="op">*</span> <span class="fu">pnew</span>(p0))<span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">1</span>)<span class="sc">}</span><span class="vs">%&lt;/span&gt;, a change of </span><span class="sc">${</span>(<span class="dv">100</span> <span class="op">*</span> (<span class="fu">pnew</span>(p0) <span class="op">-</span> p0))<span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">1</span>)<span class="sc">}</span><span class="vs"> percentage points. The same odds ratio moves the probability most in the middle of the range and very little near 0 or 1.&lt;/div&gt;`</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="ojs-cell-3" data-nodetype="expression">
+
+</div>
+</div>
+</div>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>logit <span class="ot">&lt;-</span> <span class="fu">glm</span>(survival <span class="sc">~</span> program <span class="sc">*</span> informal <span class="sc">+</span> ln_revenue, <span class="at">family =</span> binomial, <span class="at">data =</span> firms)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">cbind</span>(<span class="at">log_odds =</span> <span class="fu">coef</span>(logit), <span class="at">odds_ratio =</span> <span class="fu">exp</span>(<span class="fu">coef</span>(logit))), <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>                 log_odds odds_ratio
+(Intercept)        -6.372      0.002
+program             0.693      2.001
+informal           -0.753      0.471
+ln_revenue          0.766      2.151
+program:informal   -0.356      0.700</code></pre>
+</div>
+</div>
+<div class="reading">
+<p>For formal firms the program multiplies the odds of survival by 2.00. For informal firms the multiplier is 1.40, the product of the program and interaction odds ratios. The <a href="../../03.topics/W3_Logistic_Models/labs/W3_labs_logit.html">logit lab, steps 3 and 4</a> reads every coefficient in log-odds and as an odds ratio, with intervals.</p>
+</div>
+<div class="callout callout-style-default callout-warning callout-titled" title="Common mistake">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Common mistake
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>“An odds ratio of 2 doubles the probability.” It doubles the odds. From 40% the probability goes to 57%, not 80%; from 90% it goes to 95%.</p>
+</div>
+</div>
+<div class="gif">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="gifs/s29_code_generated_image_2.gif" class="img-fluid figure-img"></p>
+<figcaption>From a coefficient on the log-odds scale to an odds ratio.</figcaption>
+</figure>
+</div>
+</div>
+</section>
+<section id="which-marginal-effect-at-a-point-or-on-average" class="level2">
+<h2 class="anchored" data-anchor-id="which-marginal-effect-at-a-point-or-on-average">4. Which marginal effect: at a point or on average</h2>
+<p>In the logit the effect of a continuous <span class="math inline">\(x_k\)</span> on the probability is <span class="math inline">\(\lambda(x^\top\beta)\,\beta_k = p(1 - p)\,\beta_k\)</span> (slides 17 to 20). It differs for every observation, so a single number needs a choice of where to evaluate it.</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -261,204 +557,293 @@ window.Quarto = {
 </colgroup>
 <thead>
 <tr class="header">
-<th>Model</th>
-<th>Link <span class="math inline">\(F\)</span></th>
-<th>What it guarantees</th>
+<th>Summary</th>
+<th>Formula</th>
+<th>What it answers</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>Linear probability model</td>
-<td>Identity: <span class="math inline">\(F(\eta) = \eta\)</span></td>
-<td>Simple, estimated by OLS; predictions can fall outside <span class="math inline">\([0, 1]\)</span></td>
+<td>Upper bound (0.25 rule)</td>
+<td><span class="math inline">\(0.25\,\beta_k\)</span></td>
+<td>The largest possible effect, at <span class="math inline">\(p = 0.5\)</span></td>
 </tr>
 <tr class="even">
-<td>Logit</td>
-<td>Logistic CDF: <span class="math inline">\(\Lambda(\eta) = \dfrac{e^{\eta}}{1 + e^{\eta}}\)</span></td>
-<td>Probabilities always between 0 and 1</td>
+<td>Partial effect at the average (PEA)</td>
+<td><span class="math inline">\(\lambda(\bar x^\top\hat\beta)\,\hat\beta_k\)</span></td>
+<td>The effect for a fictional firm with average characteristics</td>
 </tr>
 <tr class="odd">
-<td>Probit</td>
-<td>Standard normal CDF: <span class="math inline">\(\Phi(\eta) = \displaystyle\int_{-\infty}^{\eta} \tfrac{1}{\sqrt{2\pi}} e^{-t^2/2}\,dt\)</span></td>
-<td>Probabilities always between 0 and 1</td>
+<td>Average partial effect (APE)</td>
+<td><span class="math inline">\(\dfrac{1}{n}\sum_i \lambda(x_i^\top\hat\beta)\,\hat\beta_k\)</span></td>
+<td>The average of the effect over the firms in the sample</td>
 </tr>
 </tbody>
 </table>
-<div class="idea">
-<p>The linear probability model is a useful first look, but it breaks in two places.</p>
-<p>With <span class="math inline">\(y \in \{0, 1\}\)</span> the error takes only two values for each <span class="math inline">\(x\)</span>, so its variance is <span class="math inline">\(\mathrm{Var}(u \mid x) = p(x)\,[1 - p(x)]\)</span>: heteroskedastic by construction, and the usual standard errors are wrong unless corrected. And the identity link can predict probabilities below 0 or above 1.</p>
+<p>For a binary regressor such as the program, the effect is a difference of probabilities, not a derivative: predict each firm with and without the program and average the gap.</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>b  <span class="ot">&lt;-</span> <span class="fu">coef</span>(logit)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>phat <span class="ot">&lt;-</span> <span class="fu">fitted</span>(logit)</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>ape_rev  <span class="ot">&lt;-</span> <span class="fu">mean</span>(phat <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> phat)) <span class="sc">*</span> b[<span class="st">"ln_revenue"</span>]</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>pea_rev  <span class="ot">&lt;-</span> <span class="fu">dlogis</span>(<span class="fu">sum</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="fu">mean</span>(firms<span class="sc">$</span>program), <span class="fu">mean</span>(firms<span class="sc">$</span>informal), <span class="fu">mean</span>(firms<span class="sc">$</span>ln_revenue),</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>                         <span class="fu">mean</span>(firms<span class="sc">$</span>program <span class="sc">*</span> firms<span class="sc">$</span>informal)) <span class="sc">*</span> b)) <span class="sc">*</span> b[<span class="st">"ln_revenue"</span>]</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>with_p    <span class="ot">&lt;-</span> <span class="fu">transform</span>(firms, <span class="at">program =</span> <span class="dv">1</span>)</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>without_p <span class="ot">&lt;-</span> <span class="fu">transform</span>(firms, <span class="at">program =</span> <span class="dv">0</span>)</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>gap <span class="ot">&lt;-</span> <span class="fu">predict</span>(logit, with_p, <span class="at">type =</span> <span class="st">"response"</span>) <span class="sc">-</span> <span class="fu">predict</span>(logit, without_p, <span class="at">type =</span> <span class="st">"response"</span>)</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">rule_025 =</span> <span class="fl">0.25</span> <span class="sc">*</span> b[[<span class="st">"ln_revenue"</span>]], <span class="at">PEA =</span> pea_rev, <span class="at">APE =</span> ape_rev,</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">program_formal =</span> <span class="fu">mean</span>(gap[firms<span class="sc">$</span>informal <span class="sc">==</span> <span class="dv">0</span>]), <span class="at">program_informal =</span> <span class="fu">mean</span>(gap[firms<span class="sc">$</span>informal <span class="sc">==</span> <span class="dv">1</span>]))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>        rule_025   PEA.ln_revenue   APE.ln_revenue   program_formal 
+      0.19146169       0.18680907       0.15325077       0.14862922 
+program_informal 
+      0.06470951 </code></pre>
 </div>
-<p>A good link is increasing in <span class="math inline">\(\eta\)</span>, approaches 0 when <span class="math inline">\(\eta\)</span> is very negative and approaches 1 when <span class="math inline">\(\eta\)</span> is very large, never crossing either bound. The logistic and normal CDFs satisfy all three.</p>
-<div class="gif">
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="gifs/s10_logit_vs_probit_comparison.gif" class="img-fluid figure-img"></p>
-<figcaption>The logistic and the normal CDF. The logistic density has heavier tails, so it gives more probability to extreme values of the index.</figcaption>
-</figure>
 </div>
-</div>
-</section>
-<section id="from-probability-to-odds-to-log-odds" class="level2">
-<h2 class="anchored" data-anchor-id="from-probability-to-odds-to-log-odds">3. From probability to odds to log-odds</h2>
-<div class="steps">
-<p><strong>Step 1.</strong> The logit model: <span class="math display">\[
-p = P(Y = 1 \mid x) = \frac{e^{x^\top\beta}}{1 + e^{x^\top\beta}}
-\]</span> <strong>Step 2.</strong> The probability of failure: <span class="math display">\[
-1 - p = \frac{1 + e^{x^\top\beta} - e^{x^\top\beta}}{1 + e^{x^\top\beta}} = \frac{1}{1 + e^{x^\top\beta}}
-\]</span> <strong>Step 3.</strong> Divide the two. The odds of success are the exponential of the index: <span class="math display">\[
-\frac{p}{1 - p} = \frac{e^{x^\top\beta}}{1 + e^{x^\top\beta}} \cdot \frac{1 + e^{x^\top\beta}}{1} = e^{x^\top\beta}
-\]</span> <strong>Step 4.</strong> Take the natural logarithm. The log-odds are linear in the covariates: <span class="math display">\[
-\mathrm{logit}(p) = \ln\!\left(\frac{p}{1 - p}\right) = x^\top\beta
-\]</span></p>
-</div>
-<p>Each transformation is increasing. Probability lives in <span class="math inline">\([0, 1]\)</span>, odds in <span class="math inline">\([0, \infty)\)</span> and log-odds in <span class="math inline">\((-\infty, \infty)\)</span>, which is why the model is written on the log-odds scale.</p>
 <div class="reading">
-<p>If the probability of success is 0.8, the probability of failure is 0.2 and the odds are <span class="math inline">\(0.8/0.2 = 4\)</span>: four successes for each failure. The log-odds are <span class="math inline">\(\ln 4 = 1.39\)</span>. On the log-odds scale <span class="math inline">\(\beta_k\)</span> is a constant, additive effect; on the probability scale the effect changes from point to point.</p>
+<p>A 1% higher baseline revenue raises the probability of survival by about 0.153 percentage points on average (APE = 0.153 per unit of log revenue); the 0.25 rule caps it at 0.191. The program raises survival by 14.9 points among formal firms and 6.5 points among informal ones. Those two numbers, in percentage points, are the ones a ministry can use. The <a href="../../03.topics/W3_Logistic_Models/labs/W3_labs_logit.html">logit lab, step 6</a> computes the marginal effects at named profiles.</p>
 </div>
-<div class="gif">
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="gifs/s27_code_generated_image_1.gif" class="img-fluid figure-img"></p>
-<figcaption>On the log-odds scale the slope is constant; on the probability scale the same coefficient gives a marginal effect that changes along the curve.</figcaption>
-</figure>
+<div class="callout callout-style-default callout-warning callout-titled" title="Common mistake">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
 </div>
-</div>
-</section>
-<section id="the-odds-ratio" class="level2">
-<h2 class="anchored" data-anchor-id="the-odds-ratio">4. The odds ratio</h2>
-<div class="steps">
-<p><strong>Step 1.</strong> Raise covariate <span class="math inline">\(x_j\)</span> by one unit. The index moves from <span class="math inline">\(x^\top\beta\)</span> to <span class="math inline">\(x^\top\beta + \beta_j\)</span>.</p>
-<p><strong>Step 2.</strong> The new odds: <span class="math display">\[
-\frac{p'}{1 - p'} = e^{x^\top\beta + \beta_j} = e^{x^\top\beta}\, e^{\beta_j} = \frac{p}{1 - p}\, e^{\beta_j}
-\]</span> <strong>Step 3.</strong> The ratio of new to old odds is the odds ratio: <span class="math display">\[
-OR_j = e^{\beta_j}
-\]</span></p>
-</div>
-<p>The odds ratio is a constant multiplicative effect on the odds. <span class="math inline">\(OR &gt; 1\)</span> raises the odds, <span class="math inline">\(OR &lt; 1\)</span> lowers them, <span class="math inline">\(OR = 1\)</span> is no effect.</p>
-<div class="reading">
-<p>With <span class="math inline">\(\beta_j = 0.1\)</span>, one more unit multiplies the odds by <span class="math inline">\(e^{0.1} = 1.105\)</span>, a 10.5% increase in the odds. The probability does not rise by 10.5%: starting from <span class="math inline">\(p = 0.5\)</span> (odds of 1), the new odds are 1.105 and the new probability is <span class="math inline">\(1.105/2.105 = 0.524\)</span>. The multiplier always applies to the odds; its effect on <span class="math inline">\(p\)</span> depends on where you start.</p>
-</div>
-<div class="gif">
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="gifs/s29_code_generated_image_2.gif" class="img-fluid figure-img"></p>
-<figcaption>From a coefficient on the log-odds scale to an odds ratio. A coefficient of -0.89 gives an odds ratio of 0.41, a 59% reduction in the odds.</figcaption>
-</figure>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Common mistake
 </div>
 </div>
-</section>
-<section id="marginal-effects-on-the-probability" class="level2">
-<h2 class="anchored" data-anchor-id="marginal-effects-on-the-probability">5. Marginal effects on the probability</h2>
-<div class="steps">
-<p><strong>Step 1.</strong> The marginal effect of <span class="math inline">\(x_k\)</span> is the derivative of the probability. By the chain rule: <span class="math display">\[
-\frac{\partial P(Y = 1 \mid x)}{\partial x_k} = \frac{\partial F(x^\top\beta)}{\partial x_k} = f(x^\top\beta)\,\beta_k
-\]</span> where <span class="math inline">\(f\)</span> is the density: <span class="math inline">\(\lambda\)</span> in the logit, <span class="math inline">\(\phi\)</span> in the probit.</p>
-<p><strong>Step 2.</strong> In the logit the density has a closed form: <span class="math display">\[
-\lambda(\eta) = \Lambda(\eta)\,[1 - \Lambda(\eta)] = p(1 - p) \;\Rightarrow\; \frac{\partial p}{\partial x_k} = p(1 - p)\,\beta_k
-\]</span> <strong>Step 3.</strong> The density is largest at <span class="math inline">\(\eta = 0\)</span>, where <span class="math inline">\(p = 0.5\)</span>: <span class="math display">\[
-\lambda(0) = 0.5 \times 0.5 = 0.25, \qquad \phi(0) = \frac{1}{\sqrt{2\pi}} \approx 0.4
-\]</span></p>
+<div class="callout-body-container callout-body">
+<p>Reading a logit coefficient as percentage points. <span class="math inline">\(\hat\beta = 0.8\)</span> is not “80 points more likely” nor “0.8 points”: it is 0.8 on the log-odds scale. Convert it to an odds ratio or to a change in probability before writing the conclusion.</p>
 </div>
-<div class="idea">
-<p>The marginal effect is not constant. It is largest for observations near the decision threshold and almost zero at the extremes.</p>
-<p>Rule of thumb for the maximum marginal effect: multiply the coefficient by 0.25 in the logit and by 0.4 in the probit. The ratio of the marginal effects of two covariates, <span class="math inline">\(\beta_k/\beta_j\)</span>, does not depend on the observation.</p>
 </div>
 <div class="gif">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="gifs/s18-19_marginal_effect_logit.gif" class="img-fluid figure-img"></p>
-<figcaption>The marginal effect of the logit, p(1 - p) times beta, is largest where the probability is 0.5.</figcaption>
-</figure>
-</div>
-</div>
-<div class="case">
-<p><strong>Example.</strong> Admission to a postgraduate programme, regressed on GRE score, GPA and the prestige rank of the undergraduate institution (1 highest, 4 lowest). Data from the UCLA OARC logit example.</p>
-<p><strong>Log-odds.</strong> <span class="math inline">\(\hat\beta_{GRE} = 0.0023\)</span>, <span class="math inline">\(\hat\beta_{GPA} = 0.804\)</span>, <span class="math inline">\(\hat\beta_{rank2} = -0.675\)</span>, <span class="math inline">\(\hat\beta_{rank4} = -1.551\)</span>.</p>
-<hr>
-<p><strong>Odds ratios.</strong> <span class="math inline">\(e^{0.0023} = 1.0023\)</span>: each GRE point raises the odds of admission by 0.23%. <span class="math inline">\(e^{0.804} = 2.23\)</span>: each GPA point multiplies the odds by 2.23, an increase of 123%.</p>
-<p><strong>Probabilities, 0.25 rule.</strong> One GPA point raises the probability of admission by up to <span class="math inline">\(0.25 \times 0.804 = 0.20\)</span>, about 20 percentage points. Moving from rank 1 to rank 4 lowers it by up to <span class="math inline">\(0.25 \times 1.551 = 0.39\)</span>, about 39 points. One GRE point adds about 0.06 points.</p>
-</div>
-<div class="reading">
-<p>The model gives profiles, not only coefficients. With GPA fixed, a student from a low-ranked institution with a high GRE has a predicted admission probability of 37% (se 0.094); a student from a high-ranked institution with an average GRE, 44% (se 0.074). Institutional prestige weighs more than the test score.</p>
-</div>
-</section>
-<section id="ordered-outcomes-and-the-latent-variable" class="level2">
-<h2 class="anchored" data-anchor-id="ordered-outcomes-and-the-latent-variable">6. Ordered outcomes and the latent variable</h2>
-<p>Many outcomes have more than two ordered values: not, somewhat or very likely; low, medium or high trust. Treating them as continuous assumes equal distances between categories; treating them as nominal discards the order and estimates more parameters than needed. The ordered logit uses the order.</p>
-<div class="steps">
-<p><strong>Step 1.</strong> An unobserved, continuous latent variable drives the observed category: <span class="math display">\[
-Y_i^{*} = x_i^\top\beta + \varepsilon_i
-\]</span> <span class="math inline">\(\varepsilon_i\)</span> follows a standard logistic distribution (variance <span class="math inline">\(\pi^2/3 \approx 3.29\)</span>) in the ordered logit, and a standard normal in the ordered probit.</p>
-<p><strong>Step 2.</strong> The thresholds <span class="math inline">\(\mu_1 &lt; \mu_2 &lt; \dots &lt; \mu_{J-1}\)</span>, with <span class="math inline">\(\mu_0 = -\infty\)</span> and <span class="math inline">\(\mu_J = +\infty\)</span>, give the observation rule: <span class="math display">\[
-Y_i = j \quad \text{if} \quad \mu_{j-1} &lt; Y_i^{*} \le \mu_j
-\]</span> <strong>Step 3.</strong> Substitute the latent model. The category depends on where the error falls relative to the shifted thresholds: <span class="math display">\[
-\mu_{j-1} - x_i^\top\beta &lt; \varepsilon_i \le \mu_j - x_i^\top\beta
-\]</span> <strong>Step 4.</strong> The probability of each category is a difference of CDFs: <span class="math display">\[
-P(Y_i = j \mid x_i) = F(\mu_j - x_i^\top\beta) - F(\mu_{j-1} - x_i^\top\beta)
-\]</span></p>
-</div>
-<div class="reading">
-<p>With trust in the government as <span class="math inline">\(Y^{*}\)</span> and thresholds <span class="math inline">\(\mu_1 = 5\)</span> and <span class="math inline">\(\mu_2 = 15\)</span>, a person with <span class="math inline">\(Y^{*} \le 5\)</span> reports low trust, between 5 and 15 medium trust, and above 15 high trust. A covariate with <span class="math inline">\(\beta_k &gt; 0\)</span> shifts every threshold down by <span class="math inline">\(\beta_k \Delta x_k\)</span>: the probability of the top category rises, the bottom one falls, and the middle categories can move either way. With <span class="math inline">\(J\)</span> categories, the sign of the effect is unambiguous only for the first and the last.</p>
-</div>
-<div class="gif">
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="gifs/s20_ordered_pdf_cdf_me_summary_EN.gif" class="img-fluid figure-img"></p>
-<figcaption>Density, cumulative probabilities and marginal effects in the ordered model.</figcaption>
+<figcaption>The logit marginal effect, p(1 - p) times beta, is largest where the probability is 0.5.</figcaption>
 </figure>
 </div>
 </div>
 </section>
-<section id="proportional-odds" class="level2">
-<h2 class="anchored" data-anchor-id="proportional-odds">7. Proportional odds</h2>
-<div class="steps">
-<p><strong>Step 1.</strong> With the logistic link, the cumulative probability of category <span class="math inline">\(j\)</span> or below is <span class="math display">\[
-P(Y \le j \mid x) = \Lambda(\mu_j - x^\top\beta)
-\]</span> <strong>Step 2.</strong> The lower cumulative odds and their logarithm: <span class="math display">\[
-\frac{P(Y \le j \mid x)}{P(Y &gt; j \mid x)} = e^{\mu_j - x^\top\beta}
-\;\Rightarrow\;
-\mathrm{logit}\,P(Y \le j \mid x) = \mu_j - x^\top\beta
-\]</span> This is the parametrization of <code>MASS::polr()</code> in R.</p>
+<section id="ordered-outcomes-one-latent-scale-several-cut-points" class="level2">
+<h2 class="anchored" data-anchor-id="ordered-outcomes-one-latent-scale-several-cut-points">5. Ordered outcomes: one latent scale, several cut-points</h2>
+<p>The ordered logit (slides 46 to 57) is section 2 with more thresholds. The citizen has a latent satisfaction <span class="math inline">\(y^{*} = x^\top\beta + \varepsilon\)</span>; the cut-points <span class="math inline">\(\zeta_1 &lt; \zeta_2\)</span> split it into three reported categories. In R, <code>MASS::polr()</code> writes the model as <span class="math display">\[
+\mathrm{logit}\,P(Y \le j \mid x) = \zeta_j - x^\top\beta
+\]</span> so a positive <span class="math inline">\(\beta\)</span> lowers the probability of the low categories and raises that of the high ones.</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">polr</span>(sat <span class="sc">~</span> training <span class="sc">+</span> senior <span class="sc">+</span> rural <span class="sc">+</span> wait, <span class="at">data =</span> lc, <span class="at">Hess =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">cbind</span>(<span class="at">coef =</span> <span class="fu">coef</span>(m), <span class="at">odds_ratio =</span> <span class="fu">exp</span>(<span class="fu">coef</span>(m))), <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>           coef odds_ratio
+training  0.693      2.000
+senior   -0.462      0.630
+rural    -0.238      0.788
+wait     -0.024      0.976</code></pre>
 </div>
-<div class="idea">
-<p>The same coefficient vector applies at every threshold. Only the cut-points <span class="math inline">\(\mu_j\)</span> change across categories.</p>
-<p>This is the proportional odds assumption. If the slopes differ across thresholds, the single <span class="math inline">\(\beta\)</span> is an average that fits badly at the ends of the scale. Check it with auxiliary binary logits for each split (<span class="math inline">\(Y &gt; 1\)</span>, <span class="math inline">\(Y &gt; 2\)</span>, …) or a Brant test. If it fails: regroup the categories when theory allows, fit a multinomial logit, or fit a partial proportional odds model.</p>
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>m<span class="sc">$</span>zeta</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>  Not satisfied|Partially satisfied Partially satisfied|Fully satisfied 
+                           -1.05018                             1.02330 </code></pre>
 </div>
-<div class="case">
-<p><strong>Example.</strong> Intention to apply to a postgraduate programme (not likely, somewhat likely, very likely), regressed on parents with higher education (<span class="math inline">\(pared\)</span>), public university and GPA. Data from the UCLA OARC ordered logit example.</p>
-<p><strong>Estimates.</strong> <span class="math inline">\(\hat\beta_{pared} = 1.048\)</span>, <span class="math inline">\(\hat\beta_{public} = -0.059\)</span> (not significant), <span class="math inline">\(\hat\beta_{GPA} = 0.616\)</span>. Cut-points <span class="math inline">\(\hat\mu_1 = 2.2\)</span> and <span class="math inline">\(\hat\mu_2 = 4.3\)</span> on the latent scale.</p>
-<hr>
-<p><strong>Odds ratios.</strong> <span class="math inline">\(e^{1.048} = 2.85\)</span>: students whose parents hold a degree have 2.85 times the odds of being in a higher category, about 185% more. Equivalently, their odds of being in a lower category are <span class="math inline">\(1/2.85 = 0.35\)</span>, 65% lower. <span class="math inline">\(e^{0.616} = 1.85\)</span>: each GPA point raises the odds of a higher category by 85%. For public universities <span class="math inline">\(e^{-0.059} = 0.94\)</span>, with no evidence of an effect.</p>
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ojs_define</span>(<span class="at">ord_js =</span> <span class="fu">list</span>(<span class="at">z1 =</span> <span class="fu">unname</span>(m<span class="sc">$</span>zeta[<span class="dv">1</span>]), <span class="at">z2 =</span> <span class="fu">unname</span>(m<span class="sc">$</span>zeta[<span class="dv">2</span>]),</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>                         <span class="at">eta =</span> <span class="fu">unname</span>(<span class="fu">sum</span>(<span class="fu">coef</span>(m) <span class="sc">*</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fu">mean</span>(lc<span class="sc">$</span>senior), <span class="fu">mean</span>(lc<span class="sc">$</span>rural), <span class="fu">mean</span>(lc<span class="sc">$</span>wait)))),</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>                         <span class="at">b_training =</span> <span class="fu">unname</span>(<span class="fu">coef</span>(m)[<span class="st">"training"</span>])))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>Move the citizen along the latent scale and watch the three probabilities:</p>
+<div class="cell">
+<details class="code-fold hidden">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb16" data-startfrom="253" data-source-offset="-0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 252;"><span id="cb16-253"><a href="#cb16-253" aria-hidden="true" tabindex="-1"></a>viewof eta <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">range</span>([<span class="op">-</span><span class="dv">3</span><span class="op">,</span> <span class="dv">5</span>]<span class="op">,</span> {<span class="dt">value</span><span class="op">:</span> <span class="op">+</span>ord_js<span class="op">.</span><span class="at">eta</span><span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">2</span>)<span class="op">,</span> <span class="dt">step</span><span class="op">:</span> <span class="fl">0.05</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Linear predictor x'β"</span>})</span>
+<span id="cb16-254"><a href="#cb16-254" aria-hidden="true" tabindex="-1"></a>viewof trained <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">toggle</span>({<span class="dt">label</span><span class="op">:</span> <span class="st">"Add the Lenguaje Claro training"</span><span class="op">,</span> <span class="dt">value</span><span class="op">:</span> <span class="kw">false</span>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-4-1" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-4-2" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+</div>
+<div class="cell">
+<details class="code-fold hidden">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb17" data-startfrom="259" data-source-offset="-0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 258;"><span id="cb17-259"><a href="#cb17-259" aria-hidden="true" tabindex="-1"></a>lgt <span class="op">=</span> z <span class="kw">=&gt;</span> <span class="dv">1</span> <span class="op">/</span> (<span class="dv">1</span> <span class="op">+</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">exp</span>(<span class="op">-</span>z))</span>
+<span id="cb17-260"><a href="#cb17-260" aria-hidden="true" tabindex="-1"></a>etaT <span class="op">=</span> eta <span class="op">+</span> (trained <span class="op">?</span> ord_js<span class="op">.</span><span class="at">b_training</span> <span class="op">:</span> <span class="dv">0</span>)</span>
+<span id="cb17-261"><a href="#cb17-261" aria-hidden="true" tabindex="-1"></a>probs <span class="op">=</span> [</span>
+<span id="cb17-262"><a href="#cb17-262" aria-hidden="true" tabindex="-1"></a>  {<span class="dt">cat</span><span class="op">:</span> <span class="st">"Not satisfied"</span><span class="op">,</span> <span class="dt">p</span><span class="op">:</span> <span class="fu">lgt</span>(ord_js<span class="op">.</span><span class="at">z1</span> <span class="op">-</span> etaT)}<span class="op">,</span></span>
+<span id="cb17-263"><a href="#cb17-263" aria-hidden="true" tabindex="-1"></a>  {<span class="dt">cat</span><span class="op">:</span> <span class="st">"Partially satisfied"</span><span class="op">,</span> <span class="dt">p</span><span class="op">:</span> <span class="fu">lgt</span>(ord_js<span class="op">.</span><span class="at">z2</span> <span class="op">-</span> etaT) <span class="op">-</span> <span class="fu">lgt</span>(ord_js<span class="op">.</span><span class="at">z1</span> <span class="op">-</span> etaT)}<span class="op">,</span></span>
+<span id="cb17-264"><a href="#cb17-264" aria-hidden="true" tabindex="-1"></a>  {<span class="dt">cat</span><span class="op">:</span> <span class="st">"Fully satisfied"</span><span class="op">,</span> <span class="dt">p</span><span class="op">:</span> <span class="dv">1</span> <span class="op">-</span> <span class="fu">lgt</span>(ord_js<span class="op">.</span><span class="at">z2</span> <span class="op">-</span> etaT)}</span>
+<span id="cb17-265"><a href="#cb17-265" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb17-266"><a href="#cb17-266" aria-hidden="true" tabindex="-1"></a>dens <span class="op">=</span> d3<span class="op">.</span><span class="fu">range</span>(<span class="op">-</span><span class="dv">6</span><span class="op">,</span> <span class="fl">10.01</span><span class="op">,</span> <span class="fl">0.05</span>)<span class="op">.</span><span class="fu">map</span>(y <span class="kw">=&gt;</span> ({y<span class="op">,</span> <span class="dt">f</span><span class="op">:</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">exp</span>(<span class="op">-</span>(y <span class="op">-</span> etaT)) <span class="op">/</span> (<span class="dv">1</span> <span class="op">+</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">exp</span>(<span class="op">-</span>(y <span class="op">-</span> etaT))) <span class="op">**</span> <span class="dv">2</span>}))</span>
+<span id="cb17-267"><a href="#cb17-267" aria-hidden="true" tabindex="-1"></a>Plot<span class="op">.</span><span class="fu">plot</span>({</span>
+<span id="cb17-268"><a href="#cb17-268" aria-hidden="true" tabindex="-1"></a>  <span class="dt">height</span><span class="op">:</span> <span class="dv">220</span><span class="op">,</span> <span class="dt">marginLeft</span><span class="op">:</span> <span class="dv">50</span><span class="op">,</span></span>
+<span id="cb17-269"><a href="#cb17-269" aria-hidden="true" tabindex="-1"></a>  <span class="dt">x</span><span class="op">:</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"Latent satisfaction y*"</span>}<span class="op">,</span> <span class="dt">y</span><span class="op">:</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"Density"</span><span class="op">,</span> <span class="dt">ticks</span><span class="op">:</span> <span class="dv">0</span>}<span class="op">,</span></span>
+<span id="cb17-270"><a href="#cb17-270" aria-hidden="true" tabindex="-1"></a>  <span class="dt">marks</span><span class="op">:</span> [</span>
+<span id="cb17-271"><a href="#cb17-271" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">areaY</span>(dens<span class="op">.</span><span class="fu">filter</span>(d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">y</span> <span class="op">&lt;=</span> ord_js<span class="op">.</span><span class="at">z1</span>)<span class="op">,</span> {<span class="dt">x</span><span class="op">:</span> <span class="st">"y"</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="st">"f"</span><span class="op">,</span> <span class="dt">fill</span><span class="op">:</span> <span class="st">"#E2504A"</span><span class="op">,</span> <span class="dt">fillOpacity</span><span class="op">:</span> <span class="fl">0.5</span>})<span class="op">,</span></span>
+<span id="cb17-272"><a href="#cb17-272" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">areaY</span>(dens<span class="op">.</span><span class="fu">filter</span>(d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">y</span> <span class="op">&gt;</span> ord_js<span class="op">.</span><span class="at">z1</span> <span class="op">&amp;&amp;</span> d<span class="op">.</span><span class="at">y</span> <span class="op">&lt;=</span> ord_js<span class="op">.</span><span class="at">z2</span>)<span class="op">,</span> {<span class="dt">x</span><span class="op">:</span> <span class="st">"y"</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="st">"f"</span><span class="op">,</span> <span class="dt">fill</span><span class="op">:</span> <span class="st">"#FAC228"</span><span class="op">,</span> <span class="dt">fillOpacity</span><span class="op">:</span> <span class="fl">0.6</span>})<span class="op">,</span></span>
+<span id="cb17-273"><a href="#cb17-273" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">areaY</span>(dens<span class="op">.</span><span class="fu">filter</span>(d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">y</span> <span class="op">&gt;</span> ord_js<span class="op">.</span><span class="at">z2</span>)<span class="op">,</span> {<span class="dt">x</span><span class="op">:</span> <span class="st">"y"</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="st">"f"</span><span class="op">,</span> <span class="dt">fill</span><span class="op">:</span> <span class="st">"#800000"</span><span class="op">,</span> <span class="dt">fillOpacity</span><span class="op">:</span> <span class="fl">0.6</span>})<span class="op">,</span></span>
+<span id="cb17-274"><a href="#cb17-274" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">ruleX</span>([ord_js<span class="op">.</span><span class="at">z1</span><span class="op">,</span> ord_js<span class="op">.</span><span class="at">z2</span>]<span class="op">,</span> {<span class="dt">stroke</span><span class="op">:</span> <span class="st">"#404040"</span><span class="op">,</span> <span class="dt">strokeDasharray</span><span class="op">:</span> <span class="st">"4,3"</span>})</span>
+<span id="cb17-275"><a href="#cb17-275" aria-hidden="true" tabindex="-1"></a>  ]</span>
+<span id="cb17-276"><a href="#cb17-276" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-5-1" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-5-2" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-5-3" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-5-4" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-5-5" data-nodetype="expression">
+
+</div>
+</div>
+</div>
+</div>
+<div class="cell">
+<details class="code-fold hidden">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb18" data-startfrom="280" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 279;"><span id="cb18-280"><a href="#cb18-280" aria-hidden="true" tabindex="-1"></a>Plot<span class="op">.</span><span class="fu">plot</span>({</span>
+<span id="cb18-281"><a href="#cb18-281" aria-hidden="true" tabindex="-1"></a>  <span class="dt">height</span><span class="op">:</span> <span class="dv">150</span><span class="op">,</span> <span class="dt">marginLeft</span><span class="op">:</span> <span class="dv">140</span><span class="op">,</span> <span class="dt">marginRight</span><span class="op">:</span> <span class="dv">50</span><span class="op">,</span> <span class="dt">x</span><span class="op">:</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"Probability"</span><span class="op">,</span> <span class="dt">domain</span><span class="op">:</span> [<span class="dv">0</span><span class="op">,</span> <span class="dv">1</span>]}<span class="op">,</span></span>
+<span id="cb18-282"><a href="#cb18-282" aria-hidden="true" tabindex="-1"></a>  <span class="dt">y</span><span class="op">:</span> {<span class="dt">label</span><span class="op">:</span> <span class="kw">null</span><span class="op">,</span> <span class="dt">domain</span><span class="op">:</span> [<span class="st">"Not satisfied"</span><span class="op">,</span> <span class="st">"Partially satisfied"</span><span class="op">,</span> <span class="st">"Fully satisfied"</span>]}<span class="op">,</span></span>
+<span id="cb18-283"><a href="#cb18-283" aria-hidden="true" tabindex="-1"></a>  <span class="dt">marks</span><span class="op">:</span> [Plot<span class="op">.</span><span class="fu">barX</span>(probs<span class="op">,</span> {<span class="dt">y</span><span class="op">:</span> <span class="st">"cat"</span><span class="op">,</span> <span class="dt">x</span><span class="op">:</span> <span class="st">"p"</span><span class="op">,</span> <span class="dt">fill</span><span class="op">:</span> d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">cat</span> <span class="op">===</span> <span class="st">"Not satisfied"</span> <span class="op">?</span> <span class="st">"#E2504A"</span> <span class="op">:</span> d<span class="op">.</span><span class="at">cat</span> <span class="op">===</span> <span class="st">"Fully satisfied"</span> <span class="op">?</span> <span class="st">"#800000"</span> <span class="op">:</span> <span class="st">"#FAC228"</span>})<span class="op">,</span></span>
+<span id="cb18-284"><a href="#cb18-284" aria-hidden="true" tabindex="-1"></a>          Plot<span class="op">.</span><span class="fu">text</span>(probs<span class="op">,</span> {<span class="dt">y</span><span class="op">:</span> <span class="st">"cat"</span><span class="op">,</span> <span class="dt">x</span><span class="op">:</span> <span class="st">"p"</span><span class="op">,</span> <span class="dt">text</span><span class="op">:</span> d <span class="kw">=&gt;</span> (<span class="dv">100</span> <span class="op">*</span> d<span class="op">.</span><span class="at">p</span>)<span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">1</span>) <span class="op">+</span> <span class="st">"%"</span><span class="op">,</span> <span class="dt">dx</span><span class="op">:</span> <span class="dv">22</span>})]</span>
+<span id="cb18-285"><a href="#cb18-285" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="ojs-cell-6" data-nodetype="expression">
+
+</div>
+</div>
 </div>
 <div class="reading">
-<p>Profiles make the model concrete. With GPA fixed at 3.5, a student from a private university whose parents hold postgraduate degrees has a 73% predicted probability of being very likely to apply; a student from a public university whose parents hold no degree, 47%.</p>
+<p>The dashed lines are the estimated cut-points, -1.05 and 1.02. The training shifts the whole distribution to the right by <span class="math inline">\(\hat\beta\)</span> = 0.69: the probability of “not satisfied” falls, “fully satisfied” rises, and “partially satisfied” can move either way depending on where the citizen starts. That is why the sign of the effect is unambiguous only for the first and the last category.</p>
+</div>
+<div class="callout callout-style-default callout-warning callout-titled" title="Common mistake">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Common mistake
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Reading the sign with the wrong convention. In Stata, and in some texts, the model is written <span class="math inline">\(\mathrm{logit}\,P(Y &gt; j) = x^\top\beta - \zeta_j\)</span>; in <code>polr</code> it is <span class="math inline">\(\mathrm{logit}\,P(Y \le j) = \zeta_j - x^\top\beta\)</span>. Both give the same <span class="math inline">\(\beta\)</span> and the same reading (positive means higher categories), but the cut-points and the cumulative odds are written the other way around. Check which one your software uses before interpreting the cumulative odds ratio.</p>
+</div>
 </div>
 </section>
-<section id="what-a-p-value-says-and-p-hacking" class="level2">
-<h2 class="anchored" data-anchor-id="what-a-p-value-says-and-p-hacking">8. What a p-value says, and p-hacking</h2>
-<p>The p-value is the probability of a result like the one observed, or more extreme, if the null hypothesis were true. A p-value of 0.01 does not mean a 1% probability that the result is due to chance.</p>
-<div class="idea">
-<p>The 0.05 threshold is a convention, and it only controls false positives if the analysis is fixed in advance.</p>
-<p>The sample size, the hypotheses and the test, the control variables, and the rules for excluding cases and handling missing data must be set before looking at the data. Exploratory analyses need a stricter threshold.</p>
+<section id="is-one-β-enough-proportional-odds" class="level2">
+<h2 class="anchored" data-anchor-id="is-one-β-enough-proportional-odds">6. Is one β enough? Proportional odds</h2>
+<p>The ordered logit assumes the same <span class="math inline">\(\beta\)</span> at every cut-point (slides 58 to 60). The direct check is to fit one binary logit per split of the outcome and compare the coefficients; the Brant test does it formally.</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>a1 <span class="ot">&lt;-</span> <span class="fu">glm</span>(<span class="fu">I</span>(satisfaction <span class="sc">&gt;</span> <span class="dv">1</span>) <span class="sc">~</span> training <span class="sc">+</span> senior <span class="sc">+</span> rural <span class="sc">+</span> wait, <span class="at">family =</span> binomial, <span class="at">data =</span> lc)</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>a2 <span class="ot">&lt;-</span> <span class="fu">glm</span>(<span class="fu">I</span>(satisfaction <span class="sc">&gt;</span> <span class="dv">2</span>) <span class="sc">~</span> training <span class="sc">+</span> senior <span class="sc">+</span> rural <span class="sc">+</span> wait, <span class="at">family =</span> binomial, <span class="at">data =</span> lc)</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">cbind</span>(<span class="at">ordered =</span> <span class="fu">coef</span>(m), <span class="at">split_1 =</span> <span class="fu">coef</span>(a1)[<span class="sc">-</span><span class="dv">1</span>], <span class="at">split_2 =</span> <span class="fu">coef</span>(a2)[<span class="sc">-</span><span class="dv">1</span>]), <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>         ordered split_1 split_2
+training   0.693   1.007   0.170
+senior    -0.462  -0.451  -0.529
+rural     -0.238  -0.224  -0.269
+wait      -0.024  -0.024  -0.028</code></pre>
+</div>
 </div>
 <div class="reading">
-<p>Simmons, Nelson and Simonsohn (2011) show how flexibility inflates false positives. A researcher who starts with 10 observations per group and tests after each new one finds a significant effect in 22% of cases when there is none. Reporting only one of two outcomes, adding observations after a non-significant result, adding a control or dropping one of three conditions each raise the false positive rate above the nominal 5%. Selecting the specification that crosses <span class="math inline">\(p \le 0.05\)</span> is p-hacking.</p>
+<p>If the split coefficients are close to each other and to the ordered one, a single <span class="math inline">\(\beta\)</span> is a fair summary. Where one variable has very different coefficients in the two splits, its effect differs at the bottom and at the top of the scale, and the ordered logit averages them. The <a href="../../03.topics/W3_Logistic_Models/labs/W3_labs_ordered_logit.html">ordered logit lab, step 7</a> runs the Brant test, and its optional section fits the partial proportional odds model.</p>
 </div>
-<p>The interactive tool shows how <span class="math inline">\(\alpha\)</span>, <span class="math inline">\(\beta\)</span> and the sample size trade off: <a href="interactive_alpha_beta_tradeoff.html">alpha, beta and power</a>.</p>
 </section>
-<section id="check-your-reading" class="level2">
-<h2 class="anchored" data-anchor-id="check-your-reading">Check your reading</h2>
+<section id="what-a-p-value-can-and-cannot-carry" class="level2">
+<h2 class="anchored" data-anchor-id="what-a-p-value-can-and-cannot-carry">7. What a p-value can and cannot carry</h2>
+<p>A p-value is the probability of data at least as extreme as ours if the null were true (slide 73). It is computed as if the analysis had been fixed in advance. When the analyst decides the sample size, the controls or the outcome after seeing results, that calculation no longer describes what was done.</p>
+<p>The simulation below reproduces the optional stopping of Simmons et al.&nbsp;(2011, slide 86): there is no effect, the analyst starts with 10 observations per group, tests after each new pair, and stops at the first p below 0.05 or at 50 per group.</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>stops <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">2000</span>, {</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>  a <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(<span class="dv">50</span>); b <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(<span class="dv">50</span>)                 <span class="co"># no true difference</span></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">any</span>(<span class="fu">sapply</span>(<span class="dv">10</span><span class="sc">:</span><span class="dv">50</span>, <span class="cf">function</span>(n) <span class="fu">t.test</span>(a[<span class="dv">1</span><span class="sc">:</span>n], b[<span class="dv">1</span><span class="sc">:</span>n])<span class="sc">$</span>p.value <span class="sc">&lt;</span> <span class="fl">0.05</span>))</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">false_positive_rate =</span> <span class="fu">mean</span>(stops), <span class="at">nominal =</span> <span class="fl">0.05</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>false_positive_rate             nominal 
+              0.228               0.050 </code></pre>
+</div>
+</div>
+<div class="reading">
+<p>With no true effect, 22.8% of these studies end with a significant result, against the 5% the threshold promises. Nothing in each single test is wrong; the problem is that the decision to stop used the data. The same inflation comes from trying several outcomes, adding a control, or dropping a condition.</p>
+</div>
+<div class="callout callout-style-default callout-warning callout-titled" title="Common mistake">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Common mistake
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>“p = 0.01 means a 1% probability that the result is due to chance.” The p-value assumes the null is true and asks how surprising the data are. It does not give the probability that the null is true, nor that the effect is real.</p>
+</div>
+</div>
+</section>
+<section id="practice" class="level2">
+<h2 class="anchored" data-anchor-id="practice">Practice</h2>
 <div class="question">
 <ol type="1">
-<li>The probability that a business survives is 0.75. What are the odds and the log-odds of survival?</li>
-<li>In a logit, <span class="math inline">\(\hat\beta = -0.89\)</span> for informal firms. What is the odds ratio, and how much do the odds of survival change?</li>
-<li>Use the 0.25 rule to bound the effect on the probability of a coefficient of 0.804.</li>
-<li>In the ordered logit, why can a positive <span class="math inline">\(\beta_k\)</span> lower the probability of a middle category?</li>
-<li>A coefficient has p = 0.04 after the analyst tried five sets of controls. Why is that p-value weaker evidence than it looks?</li>
+<li>In the linear probability model of section 1, why does <span class="math inline">\(\mathrm{Var}(u \mid x)\)</span> change with <span class="math inline">\(x\)</span> even if nothing else in the data does?</li>
+<li>A logit coefficient is 0.693. What is the odds ratio, and what is the new probability for a firm that started at 20%? And at 80%?</li>
+<li>Why are the APE and the PEA different in a logit but identical in a linear model?</li>
+<li>In <code>polr</code>, <span class="math inline">\(\hat\beta_{training}\)</span> is positive. Which category probabilities must rise, which must fall, and which is ambiguous?</li>
+<li>An analyst reports p = 0.03 for one of four outcomes measured, without saying the other three were tested. What would you ask for?</li>
 </ol>
 </div>
 <div class="callout callout-style-default callout-tip callout-titled" title="Answers">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -467,33 +852,194 @@ P(Y \le j \mid x) = \Lambda(\mu_j - x^\top\beta)
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <ol type="1">
-<li>Odds <span class="math inline">\(= 0.75/0.25 = 3\)</span>; log-odds <span class="math inline">\(= \ln 3 = 1.10\)</span>.</li>
-<li><span class="math inline">\(e^{-0.89} = 0.41\)</span>: the odds of survival for informal firms are 0.41 times those of formal firms, a 59% reduction.</li>
-<li>At most <span class="math inline">\(0.25 \times 0.804 = 0.20\)</span>, about 20 percentage points, reached where the predicted probability is 0.5.</li>
-<li>A positive <span class="math inline">\(\beta_k\)</span> moves probability mass up the scale. The middle category gains mass from below and loses it to the category above; the net change depends on the thresholds and on <span class="math inline">\(x\)</span>.</li>
-<li>Each specification is another chance of a false positive. With five tries the probability of at least one <span class="math inline">\(p \le 0.05\)</span> when there is no effect is well above 5%, so the reported p-value overstates the evidence.</li>
+<li>Because the outcome is 0 or 1: for each <span class="math inline">\(x\)</span> the error is <span class="math inline">\(1 - p(x)\)</span> or <span class="math inline">\(-p(x)\)</span>, and its variance is <span class="math inline">\(p(x)[1 - p(x)]\)</span>, a function of <span class="math inline">\(x\)</span>.</li>
+<li><span class="math inline">\(e^{0.693} = 2\)</span>. From 20% (odds 0.25) to odds 0.5, probability 33.3%. From 80% (odds 4) to odds 8, probability 88.9%.</li>
+<li>In a linear model the derivative is the same for every observation, so averaging and evaluating at the mean coincide. In a logit the derivative depends on <span class="math inline">\(x\)</span> through <span class="math inline">\(\lambda(x^\top\beta)\)</span>, a nonlinear function, and the average of a nonlinear function is not the function of the average.</li>
+<li>“Fully satisfied” rises and “not satisfied” falls; “partially satisfied” is ambiguous.</li>
+<li>The results for all four outcomes and a correction for multiple testing, or a pre-registered primary outcome.</li>
 </ol>
+</div>
+</div>
+</div>
+</section>
+<section id="going-deeper" class="level2">
+<h2 class="anchored" data-anchor-id="going-deeper">Going deeper</h2>
+<p>These results are not in the deck. Each one is developed in the reading shown.</p>
+<div class="callout callout-style-default callout-note callout-titled" title="1. Maximum likelihood and the score equations (Wooldridge 17-1b)">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Maximum likelihood and the score equations (Wooldridge 17-1b)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>For observation <span class="math inline">\(i\)</span> the probability of what we observed is <span class="math inline">\(\Lambda(x_i^\top\beta)\)</span> if <span class="math inline">\(y_i = 1\)</span> and <span class="math inline">\(1 - \Lambda(x_i^\top\beta)\)</span> if <span class="math inline">\(y_i = 0\)</span>. Both cases in one expression: <span class="math display">\[
+\ell_i(\beta) = y_i \log \Lambda(x_i^\top\beta) + (1 - y_i)\log[1 - \Lambda(x_i^\top\beta)]
+\]</span> The estimator maximizes <span class="math inline">\(\mathcal{L}(\beta) = \sum_i \ell_i(\beta)\)</span>. Using <span class="math inline">\(\Lambda'(z) = \Lambda(z)[1 - \Lambda(z)]\)</span>: <span class="math display">\[
+\frac{\partial \ell_i}{\partial \beta} = y_i \frac{\Lambda_i(1 - \Lambda_i)}{\Lambda_i}x_i - (1 - y_i)\frac{\Lambda_i(1 - \Lambda_i)}{1 - \Lambda_i}x_i = \big(y_i - \Lambda(x_i^\top\beta)\big)\,x_i
+\]</span> The first-order conditions are <span class="math display">\[
+\sum_{i=1}^{n}\big(y_i - \Lambda(x_i^\top\hat\beta)\big)\,x_i = 0
+\]</span> the same form as the OLS normal equations, with the fitted probability in place of the fitted value. There is no closed form; <code>glm()</code> solves them by iteratively reweighted least squares. One consequence: with an intercept, the average fitted probability equals the sample share of ones.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled" title="2. The likelihood ratio test (Wooldridge 17-1c)">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>The likelihood ratio test (Wooldridge 17-1c)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-8" class="callout-8-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>To test <span class="math inline">\(q\)</span> restrictions, fit the model with and without them and compare the maximized log-likelihoods: <span class="math display">\[
+LR = 2\,(\mathcal{L}_{ur} - \mathcal{L}_r) \;\sim\; \chi^2_q \text{ under } H_0
+\]</span> In R: <code>anova(restricted, unrestricted, test = "LRT")</code>. For one coefficient the LR test and the <span class="math inline">\(z\)</span> test of the output usually agree; for several at once, such as all the sector dummies, the LR test is the right tool.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled" title="3. Standard error of a marginal effect: the delta method">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Standard error of a marginal effect: the delta method
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-9" class="callout-9-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The PEA <span class="math inline">\(g(\hat\beta) = \lambda(\bar x^\top\hat\beta)\,\hat\beta_k\)</span> is a nonlinear function of the estimates. A first-order expansion around <span class="math inline">\(\beta\)</span> gives <span class="math display">\[
+\mathrm{Var}\big(g(\hat\beta)\big) \approx \nabla g(\beta)^\top\,\mathrm{Var}(\hat\beta)\,\nabla g(\beta)
+\]</span> where <span class="math inline">\(\nabla g\)</span> is the gradient of <span class="math inline">\(g\)</span> with respect to <span class="math inline">\(\beta\)</span> and <span class="math inline">\(\mathrm{Var}(\hat\beta)\)</span> is <code>vcov(logit)</code>. The same logic gives the standard error of the APE, averaging the gradients over the sample. The <code>marginaleffects</code> package computes them.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled" title="4. The linear probability model with robust standard errors (Wooldridge 7-5 and 8-5)">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>The linear probability model with robust standard errors (Wooldridge 7-5 and 8-5)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-10" class="callout-10-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Since <span class="math inline">\(\mathrm{Var}(u \mid x) = p(x)[1 - p(x)]\)</span> is known in form, two fixes exist. Robust (White) standard errors keep OLS and correct the inference. Weighted least squares uses <span class="math inline">\(\hat h_i = \hat y_i(1 - \hat y_i)\)</span> as weights, but only works if every <span class="math inline">\(\hat y_i\)</span> is strictly between 0 and 1. Robust standard errors are the safe default.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled" title="5. When proportional odds fails: partial proportional odds and multinomial logit">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-11-contents" aria-controls="callout-11" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>When proportional odds fails: partial proportional odds and multinomial logit
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-11" class="callout-11-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The partial proportional odds model lets selected coefficients vary by cut-point: <span class="math display">\[
+\mathrm{logit}\,P(Y \le j \mid x) = \zeta_j - x_1^\top\beta - x_2^\top\gamma_j
+\]</span> <span class="math inline">\(x_1\)</span> keeps a common effect and <span class="math inline">\(x_2\)</span> gets one effect per threshold. In R, <code>VGAM::vglm(..., family = cumulative(parallel = FALSE ~ x2))</code>. If the order itself is doubtful, the multinomial logit drops it and estimates one coefficient vector per category against a base. See Cameron and Trivedi (2005), chapter 15, and Croissant (2024).</p>
 </div>
 </div>
 </div>
 </section>
 <section id="readings" class="level2">
 <h2 class="anchored" data-anchor-id="readings">Readings</h2>
-<ul>
-<li>Croissant, Y. (2024). <em>Microeconometrics with R</em>. Chapman and Hall/CRC. Chapter on binomial models.</li>
-<li>Cameron, A. C., and Trivedi, P. K. (2005). <em>Microeconometrics: Methods and applications</em>. Cambridge University Press. Chapters 14 and 15.</li>
-<li>UCLA OARC. Logit regression and ordinal logistic regression, R data analysis examples.</li>
-<li>Simmons, J. P., Nelson, L. D., and Simonsohn, U. (2011). False-positive psychology. <em>Psychological Science</em>, 22(11), 1359-1366.</li>
-<li>Bruns, S. B., and Ioannidis, J. P. A. (2016). P-curve and p-hacking in observational research. <em>PLoS ONE</em>, 11(2), e0149144.</li>
-</ul>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Reading</th>
+<th>Sections</th>
+<th>What to look for</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Wooldridge (2018), <em>Introductory econometrics</em></td>
+<td>7-5</td>
+<td>The linear probability model: interpretation and its two problems</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>8-5</td>
+<td>The linear probability model with heteroskedasticity-robust inference and weighted least squares</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>17-1a and 17-1b</td>
+<td>The latent-variable derivation of logit and probit, and maximum likelihood</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>17-1c and 17-1d</td>
+<td>Likelihood ratio tests; partial effects at the average and average partial effects</td>
+</tr>
+<tr class="odd">
+<td>Croissant (2024), <em>Microeconometrics with R</em></td>
+<td>Binomial and ordered models</td>
+<td>Links, marginal effects and their computation in R</td>
+</tr>
+<tr class="even">
+<td>Cameron and Trivedi (2005), <em>Microeconometrics</em></td>
+<td>Chapters 14 and 15</td>
+<td>Binary outcome models; ordered and multinomial models</td>
+</tr>
+<tr class="odd">
+<td>UCLA OARC, R data analysis examples</td>
+<td>Logit regression; ordinal logistic regression</td>
+<td>The admission and intention-to-apply examples of the deck, with code</td>
+</tr>
+<tr class="even">
+<td>Simmons, Nelson and Simonsohn (2011)</td>
+<td>Whole paper</td>
+<td>The four researcher degrees of freedom and their false positive rates</td>
+</tr>
+<tr class="odd">
+<td>Bruns and Ioannidis (2016)</td>
+<td>Whole paper</td>
+<td>P-hacking in observational research and the p-curve</td>
+</tr>
+</tbody>
+</table>
 
 
 </section>
 
 </main> <!-- /main -->
+<script type="ojs-module-contents">
+eyJjb250ZW50cyI6W3sibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtMSIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6InZpZXdvZiBwMCA9IElucHV0cy5yYW5nZShbMC4wMSwgMC45OV0sIHt2YWx1ZTogMC40LCBzdGVwOiAwLjAxLCBsYWJlbDogXCJTdGFydGluZyBwcm9iYWJpbGl0eSBw4oKAXCJ9KVxudmlld29mIE9SID0gSW5wdXRzLnJhbmdlKFswLjEsIDVdLCB7dmFsdWU6IDIsIHN0ZXA6IDAuMDUsIGxhYmVsOiBcIk9kZHMgcmF0aW9cIn0pXG4ifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJjZWxsTmFtZSI6Im9qcy1jZWxsLTIiLCJpbmxpbmUiOmZhbHNlLCJzb3VyY2UiOiJwbmV3ID0gcCA9PiBPUiAqIHAgLyAoMSAtIHApIC8gKDEgKyBPUiAqIHAgLyAoMSAtIHApKVxubGluZSA9IGQzLnJhbmdlKDAuMDA1LCAwLjk5NiwgMC4wMDUpLm1hcChwID0+ICh7cCwgY2hhbmdlOiBwbmV3KHApIC0gcH0pKVxuUGxvdC5wbG90KHtcbiAgaGVpZ2h0OiAyNjAsIG1hcmdpbkxlZnQ6IDYwLFxuICB4OiB7bGFiZWw6IFwiU3RhcnRpbmcgcHJvYmFiaWxpdHlcIiwgZG9tYWluOiBbMCwgMV19LFxuICB5OiB7bGFiZWw6IFwiQ2hhbmdlIGluIHByb2JhYmlsaXR5XCIsIGdyaWQ6IGZhbHNlfSxcbiAgbWFya3M6IFtcbiAgICBQbG90LnJ1bGVZKFswXSwge3N0cm9rZTogXCIjQkZCRkJGXCJ9KSxcbiAgICBQbG90LmxpbmUobGluZSwge3g6IFwicFwiLCB5OiBcImNoYW5nZVwiLCBzdHJva2U6IFwiIzgwMDAwMFwiLCBzdHJva2VXaWR0aDogMi41fSksXG4gICAgUGxvdC5kb3QoW3twOiBwMCwgY2hhbmdlOiBwbmV3KHAwKSAtIHAwfV0sIHt4OiBcInBcIiwgeTogXCJjaGFuZ2VcIiwgcjogNiwgZmlsbDogXCIjRkFDMjI4XCIsIHN0cm9rZTogXCIjODAwMDAwXCJ9KVxuICBdXG59KVxuIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0IiwiY2VsbE5hbWUiOiJvanMtY2VsbC0zIiwiaW5saW5lIjpmYWxzZSwic291cmNlIjoiaHRtbGA8ZGl2IGNsYXNzPVwicmVhZGluZ1wiPldpdGggYW4gb2RkcyByYXRpbyBvZiAke09SLnRvRml4ZWQoMil9LCBhIHByb2JhYmlsaXR5IG9mICR7KDEwMCAqIHAwKS50b0ZpeGVkKDApfSUgYmVjb21lcyA8c3BhbiBjbGFzcz1cImtleVwiPiR7KDEwMCAqIHBuZXcocDApKS50b0ZpeGVkKDEpfSU8L3NwYW4+LCBhIGNoYW5nZSBvZiAkeygxMDAgKiAocG5ldyhwMCkgLSBwMCkpLnRvRml4ZWQoMSl9IHBlcmNlbnRhZ2UgcG9pbnRzLiBUaGUgc2FtZSBvZGRzIHJhdGlvIG1vdmVzIHRoZSBwcm9iYWJpbGl0eSBtb3N0IGluIHRoZSBtaWRkbGUgb2YgdGhlIHJhbmdlIGFuZCB2ZXJ5IGxpdHRsZSBuZWFyIDAgb3IgMS48L2Rpdj5gXG4ifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJjZWxsTmFtZSI6Im9qcy1jZWxsLTQiLCJpbmxpbmUiOmZhbHNlLCJzb3VyY2UiOiJ2aWV3b2YgZXRhID0gSW5wdXRzLnJhbmdlKFstMywgNV0sIHt2YWx1ZTogK29yZF9qcy5ldGEudG9GaXhlZCgyKSwgc3RlcDogMC4wNSwgbGFiZWw6IFwiTGluZWFyIHByZWRpY3RvciB4J86yXCJ9KVxudmlld29mIHRyYWluZWQgPSBJbnB1dHMudG9nZ2xlKHtsYWJlbDogXCJBZGQgdGhlIExlbmd1YWplIENsYXJvIHRyYWluaW5nXCIsIHZhbHVlOiBmYWxzZX0pXG4ifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJjZWxsTmFtZSI6Im9qcy1jZWxsLTUiLCJpbmxpbmUiOmZhbHNlLCJzb3VyY2UiOiJsZ3QgPSB6ID0+IDEgLyAoMSArIE1hdGguZXhwKC16KSlcbmV0YVQgPSBldGEgKyAodHJhaW5lZCA/IG9yZF9qcy5iX3RyYWluaW5nIDogMClcbnByb2JzID0gW1xuICB7Y2F0OiBcIk5vdCBzYXRpc2ZpZWRcIiwgcDogbGd0KG9yZF9qcy56MSAtIGV0YVQpfSxcbiAge2NhdDogXCJQYXJ0aWFsbHkgc2F0aXNmaWVkXCIsIHA6IGxndChvcmRfanMuejIgLSBldGFUKSAtIGxndChvcmRfanMuejEgLSBldGFUKX0sXG4gIHtjYXQ6IFwiRnVsbHkgc2F0aXNmaWVkXCIsIHA6IDEgLSBsZ3Qob3JkX2pzLnoyIC0gZXRhVCl9XG5dXG5kZW5zID0gZDMucmFuZ2UoLTYsIDEwLjAxLCAwLjA1KS5tYXAoeSA9PiAoe3ksIGY6IE1hdGguZXhwKC0oeSAtIGV0YVQpKSAvICgxICsgTWF0aC5leHAoLSh5IC0gZXRhVCkpKSAqKiAyfSkpXG5QbG90LnBsb3Qoe1xuICBoZWlnaHQ6IDIyMCwgbWFyZ2luTGVmdDogNTAsXG4gIHg6IHtsYWJlbDogXCJMYXRlbnQgc2F0aXNmYWN0aW9uIHkqXCJ9LCB5OiB7bGFiZWw6IFwiRGVuc2l0eVwiLCB0aWNrczogMH0sXG4gIG1hcmtzOiBbXG4gICAgUGxvdC5hcmVhWShkZW5zLmZpbHRlcihkID0+IGQueSA8PSBvcmRfanMuejEpLCB7eDogXCJ5XCIsIHk6IFwiZlwiLCBmaWxsOiBcIiNFMjUwNEFcIiwgZmlsbE9wYWNpdHk6IDAuNX0pLFxuICAgIFBsb3QuYXJlYVkoZGVucy5maWx0ZXIoZCA9PiBkLnkgPiBvcmRfanMuejEgJiYgZC55IDw9IG9yZF9qcy56MiksIHt4OiBcInlcIiwgeTogXCJmXCIsIGZpbGw6IFwiI0ZBQzIyOFwiLCBmaWxsT3BhY2l0eTogMC42fSksXG4gICAgUGxvdC5hcmVhWShkZW5zLmZpbHRlcihkID0+IGQueSA+IG9yZF9qcy56MiksIHt4OiBcInlcIiwgeTogXCJmXCIsIGZpbGw6IFwiIzgwMDAwMFwiLCBmaWxsT3BhY2l0eTogMC42fSksXG4gICAgUGxvdC5ydWxlWChbb3JkX2pzLnoxLCBvcmRfanMuejJdLCB7c3Ryb2tlOiBcIiM0MDQwNDBcIiwgc3Ryb2tlRGFzaGFycmF5OiBcIjQsM1wifSlcbiAgXVxufSlcbiJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtNiIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6IlBsb3QucGxvdCh7XG4gIGhlaWdodDogMTUwLCBtYXJnaW5MZWZ0OiAxNDAsIG1hcmdpblJpZ2h0OiA1MCwgeDoge2xhYmVsOiBcIlByb2JhYmlsaXR5XCIsIGRvbWFpbjogWzAsIDFdfSxcbiAgeToge2xhYmVsOiBudWxsLCBkb21haW46IFtcIk5vdCBzYXRpc2ZpZWRcIiwgXCJQYXJ0aWFsbHkgc2F0aXNmaWVkXCIsIFwiRnVsbHkgc2F0aXNmaWVkXCJdfSxcbiAgbWFya3M6IFtQbG90LmJhclgocHJvYnMsIHt5OiBcImNhdFwiLCB4OiBcInBcIiwgZmlsbDogZCA9PiBkLmNhdCA9PT0gXCJOb3Qgc2F0aXNmaWVkXCIgPyBcIiNFMjUwNEFcIiA6IGQuY2F0ID09PSBcIkZ1bGx5IHNhdGlzZmllZFwiID8gXCIjODAwMDAwXCIgOiBcIiNGQUMyMjhcIn0pLFxuICAgICAgICAgIFBsb3QudGV4dChwcm9icywge3k6IFwiY2F0XCIsIHg6IFwicFwiLCB0ZXh0OiBkID0+ICgxMDAgKiBkLnApLnRvRml4ZWQoMSkgKyBcIiVcIiwgZHg6IDIyfSldXG59KVxuIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJzaGlueUlucHV0KCdwMCcpIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJzaGlueUlucHV0KCdPUicpIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJzaGlueUlucHV0KCdldGEnKSJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoic2hpbnlJbnB1dCgndHJhaW5lZCcpIn1dfQ==
+</script>
+<script type="module">
+if (window.location.protocol === "file:") { alert("The OJS runtime does not work with file:// URLs. Please use a web server to view this document."); }
+window._ojs.paths.runtimeToDoc = "../../03.topics/W3_Logistic_Models";
+window._ojs.paths.runtimeToRoot = "../..";
+window._ojs.paths.docToRoot = "../..";
+window._ojs.selfContained = false;
+window._ojs.runtime.interpretFromScriptTags();
+</script>
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";
