@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Hypothesis Testing Trade-offs</title>
+    <script src="https://cdn.plot.ly/plotly-2.24.1.min.js"></script>
+    <script>
+      MathJax = {
+        tex: {
+          inlineMath: [['$', '$'], ['\\(', '\\)']]
+        }
+      };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f8f9fa; margin: 0; padding: 15px; color: #333; }
+        .main-container { max-width: 1400px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .top-section { display: flex; gap: 20px; align-items: stretch; margin-bottom: 15px;}
+        .plot-container { flex: 2.2; background: #fff; display: flex; flex-direction: column;}
+        .controls-container { flex: 1; display: flex; flex-direction: column; gap: 12px; }
+
+        .view-btn { padding: 5px 14px; margin: 0 4px; border: 1px solid #ced4da; background: #f8f9fa; cursor: pointer; border-radius: 4px; font-size: 0.85em; font-weight: bold; color: #495057; transition: 0.2s;}
+        .view-btn:hover { background: #e2e6ea; }
+        .view-btn.active { background: #2c3e50; color: white; border-color: #2c3e50; }
+
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+        .stat-box { padding: 10px; border-radius: 6px; text-align: center; font-weight: bold; font-size: 0.85em; color: white; box-shadow: 0 2px 4px rgba(0,0,0,0.1);}
+        .stat-val { display: block; font-size: 1.5em; margin-top: 4px; font-weight: 800; }
+        .alpha-box { background: #3498db; }
+        .beta-box { background: #e74c3c; }
+        .power-box { background: #2ecc71; }
+
+        .panel { background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 6px; padding: 12px; }
+        .slider-row { margin-bottom: 10px; }
+        .slider-label { display: flex; justify-content: space-between; font-weight: bold; font-size: 0.85em; margin-bottom: 4px; }
+        .slider { width: 100%; cursor: pointer; }
+
+        .definitions-box { background: #f1f3f5; padding: 15px; border-radius: 6px; border-left: 4px solid #6c757d; }
+        .definitions-box h3 { margin-top: 0; margin-bottom: 10px; color: #343a40; border-bottom: 2px solid #dee2e6; padding-bottom: 5px; font-size: 1.05em;}
+        .def-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; font-size: 0.85em; line-height: 1.4;}
+        .def-column p { margin: 3px 0 6px 0; color: #495057;}
+        .def-column h4 { margin: 0 0 5px 0; color: #212529; font-size: 1em;}
+        .math-def { background: white; padding: 6px; border-radius: 4px; font-size: 0.92em; border: 1px solid #dee2e6; text-align: center; margin-bottom: 8px; overflow-x: auto;}
+
+        .cases-box { background: #fff3cd; padding: 15px; border-radius: 6px; border-left: 4px solid #ffc107; }
+        .cases-box h3 { margin-top: 0; margin-bottom: 8px; color: #856404; border-bottom: 2px solid #ffeeba; padding-bottom: 5px; font-size: 1.05em;}
+        .case-btn { background: #495057; color: white; border: none; padding: 5px 12px; border-radius: 4px; cursor: pointer; font-size: 0.82em; font-weight: bold; }
+        .case-btn:hover { background: #343a40; }
+        .verdict-reject { color: #27ae60; font-weight: bold; }
+        .verdict-fail { color: #8e44ad; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="main-container">
+    <div class="top-section">
+        <div class="plot-container">
+            <h2 style="text-align: center; margin-top: 0; margin-bottom: 4px; color: #2c3e50; font-size: 1.2em;">Interactive Trade-off: Alpha, Beta & Power</h2>
+            <div style="text-align: center; margin-bottom: 4px;">
+                <button id="btn-view-alphabeta" class="view-btn active" onclick="setViewMode('alphabeta')">Alpha & Beta Areas</button>
+                <button id="btn-view-pvalue" class="view-btn" onclick="setViewMode('pvalue')">P-Value Area</button>
+            </div>
+            <div id="plot" style="height: 520px; width: 100%;"></div>
+        </div>
+
+        <div class="controls-container">
+            <div class="stats-grid">
+                <div class="stat-box alpha-box">
+                    Type I ($\alpha$)
+                    <span class="stat-val" id="alpha-val">0.050</span>
+                </div>
+                <div class="stat-box beta-box">
+                    Type II ($\beta$)
+                    <span class="stat-val" id="beta-val">0.000</span>
+                </div>
+                <div class="stat-box power-box">
+                    Power ($1-\beta$)
+                    <span class="stat-val" id="power-val">1.000</span>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="slider-row">
+                    <div class="slider-label"><span>Decision Threshold ($Z_{crit}$):</span> <span id="crit-display">1.64</span></div>
+                    <input type="range" class="slider" id="crit-slider" min="-3" max="7" step="0.05" value="1.64">
+                </div>
+                <div class="slider-row">
+                    <div class="slider-label"><span>Observed Mean ($\bar{X}$):</span> <span id="obs-display">1.73</span></div>
+                    <input type="range" class="slider" id="obs-slider" min="-2" max="6" step="0.05" value="1.73">
+                </div>
+                <div class="slider-row" style="margin-bottom: 0;">
+                    <div class="slider-label"><span>Sample Size ($n$):</span> <span id="n-display">30</span></div>
+                    <input type="range" class="slider" id="n-slider" min="5" max="500" step="1" value="30">
+                </div>
+            </div>
+
+            <!-- Live Math Breakdown -->
+            <div class="panel" style="background: #fff3cd; border-color: #ffc107; font-size: 0.85em;">
+                <strong>Live calculation:</strong>
+                <div style="font-family: 'Courier New', monospace; margin-top: 4px; line-height: 1.6;">
+                    SE = 5 / &radic;<span id="live-n">30</span> = <strong><span id="live-se">0.913</span></strong><br>
+                    Z<sub>obs</sub> = (<span id="live-xbar">1.73</span> - 0) / <span id="live-se2">0.913</span> = <strong><span id="live-z">1.90</span></strong><br>
+                    p-value = P(Z &ge; Z<sub>obs</sub>) = <strong><span id="live-p" style="color: #27ae60;">0.029</span></strong><br>
+                    p (<span id="live-p2">0.029</span>) vs &alpha; (<span id="live-alpha">0.050</span>) &rArr; <strong id="live-decision" style="color: #27ae60;">Reject H0</strong>
+                </div>
+            </div>
+
+            <!-- Preset Buttons -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+                <button class="case-btn" onclick="applyCase(60, 1.64, 1.06)">Case 1a: Marginal + &alpha;=0.05</button>
+                <button class="case-btn" onclick="applyCase(60, 2.33, 1.06)">Case 1b: Marginal + &alpha;=0.01</button>
+                <button class="case-btn" onclick="applyCase(60, 1.64, 2.50)">Case 2a: Strong + &alpha;=0.05</button>
+                <button class="case-btn" onclick="applyCase(60, 2.33, 2.50)">Case 2b: Strong + &alpha;=0.01</button>
+            </div>
+        </div>
+    </div>
+
+    <div style="display: flex; gap: 15px;">
+        <!-- Glossary -->
+        <div class="definitions-box" style="flex: 1;">
+            <h3>Glossary & math definitions</h3>
+            <p style="font-size: 0.82em; color: #6c757d; margin: 0 0 10px 0; line-height: 1.3;">The two curves in the graph represent the <strong>sampling distribution of the mean</strong> ($\bar{X}$), not individual observations. By the Central Limit Theorem, $\bar{X} \sim N(\mu,\; \sigma^2/n)$ regardless of the population shape, provided $n$ is large enough.</p>
+            <div class="def-grid">
+                <div class="def-column">
+                    <h4>Errors & power</h4>
+                    <p><strong>Significance level ($\alpha$):</strong> probability of rejecting $H_0$ when it is true (false positive).</p>
+                    <div class="math-def">$$ \alpha = P(\text{Reject } H_0 \mid H_0 \text{ true}) = \int_{Z_{crit}}^{\infty} f(x \mid \mu_0)\, dx $$</div>
+
+                    <p><strong>Type II error ($\beta$):</strong> probability of failing to reject $H_0$ when $H_A$ is true (false negative). Caution: "Fail to Reject" does <em>not</em> mean $H_0$ is true. It means the data lack sufficient evidence to discard it. Absence of evidence is not evidence of absence.</p>
+                    <div class="math-def">$$ \beta = P(\text{Fail to Reject} \mid H_A \text{ true}) = \int_{-\infty}^{Z_{crit}} f(x \mid \mu_A)\, dx $$</div>
+
+                    <p><strong>Statistical power ($1-\beta$):</strong> probability of correctly rejecting $H_0$ when $H_A$ is true.</p>
+                    <div class="math-def">$$ \text{Power} = 1 - \beta = \int_{Z_{crit}}^{\infty} f(x \mid \mu_A)\, dx $$</div>
+                </div>
+
+                <div class="def-column">
+                    <h4>Critical value ($Z_{crit}$)</h4>
+                    <p>The boundary that splits the $H_0$ distribution into a non-rejection zone (left) and a rejection zone (right). For a right-tailed test:</p>
+                    <div class="math-def">$$ Z_{crit} = \Phi^{-1}(1 - \alpha) $$</div>
+                    <p>$\Phi^{-1}$ is the inverse of the standard normal CDF: "at what Z-score does the upper tail contain exactly $\alpha$ probability?" Common values: $\alpha = 0.05 \Rightarrow 1.645$; $\alpha = 0.01 \Rightarrow 2.326$. A stricter $\alpha$ pushes $Z_{crit}$ right, shrinking the blue area but expanding the red.</p>
+
+                    <h4 style="margin-top: 10px;">Test statistic ($Z_{obs}$)</h4>
+                    <p>Measures how many standard errors the observed sample mean ($\bar{X}$) falls from the null mean ($\mu_0$):</p>
+                    <div class="math-def">$$ Z_{obs} = \frac{\bar{X} - \mu_0}{SE} = \frac{\bar{X} - \mu_0}{\sigma / \sqrt{n}} $$</div>
+                    <p>If $Z_{obs} > Z_{crit}$, the sample falls in the rejection region. For a fixed $\bar{X}$, increasing $n$ reduces $SE$, which inflates $Z_{obs}$ and shrinks the p-value. This is why the same raw effect can be "non-significant" with $n=30$ but "highly significant" with $n=200$.</p>
+                </div>
+            </div>
+
+            <!-- Full-width: P-value -->
+            <h4 style="margin: 12px 0 4px 0;">P-value ($p$)</h4>
+            <p style="font-size: 0.85em; line-height: 1.4; margin: 0 0 6px 0;">The p-value answers: "If $H_0$ were true, how likely is it to observe a sample mean at least as extreme as the one we got?" A <strong>small p-value</strong> (e.g. $p = 0.003$) means the observed sample would be very unlikely under $H_0$, so the data contradict it. A <strong>large p-value</strong> (e.g. $p = 0.42$) means the sample is compatible with $H_0$: no grounds to reject. The p-value is <em>not</em> the probability that $H_0$ is true; it is the probability of the data (or more extreme) under $H_0$. Switch to "P-Value Area" to see this area in green.</p>
+            <div class="math-def" style="margin-bottom: 0;">$$ p = P(Z \geq Z_{obs} \mid H_0) = \int_{Z_{obs}}^{\infty} f(x \mid \mu_0)\, dx $$</div>
+
+            <!-- Full-width: Sample size & Effect size -->
+            <h4 style="margin: 10px 0 4px 0; color: #c0392b;">Role of sample size ($n$) and effect size ($d$)</h4>
+            <p style="font-size: 0.85em; line-height: 1.4; margin: 0 0 6px 0;">$n$ controls $SE = \sigma / \sqrt{n}$. Larger $n$ compresses both curves, producing two simultaneous effects: (1) the $\alpha$ tail becomes thinner at the same $Z_{crit}$, and (2) the $\beta$ overlap shrinks because the $H_A$ curve separates from $H_0$. With fixed $n$, lowering $\alpha$ forces $\beta$ to grow (zero-sum). Increasing $n$ breaks this constraint: both errors can decrease at once.</p>
+            <p style="font-size: 0.85em; line-height: 1.4; margin: 0 0 6px 0;">The <strong>standardized effect size</strong> (Cohen's $d$) quantifies the separation between $H_0$ and $H_A$ in units of $\sigma$: $d = (\mu_A - \mu_0)/\sigma$. In this tool, $d = (2 - 0)/5 = 0.4$ (a "small-to-medium" effect). Power depends on $d \times \sqrt{n}$: a small effect ($d = 0.1$) needs a very large sample to be detectable; a large effect ($d = 0.8$) can be detected with a small sample.</p>
+            <p style="font-size: 0.85em; line-height: 1.4; margin: 0; color: #856404;"><strong>Statistical significance $\neq$ practical significance.</strong> With $n$ large enough, even a trivial effect (e.g. $\bar{X} = 0.10$) yields $p < 0.05$. A statistically significant result only confirms the effect is non-zero; whether it matters in practice requires evaluating the effect size and the domain context. Try it: set $\bar{X} = 0.10$ and increase $n$ to 500.</p>
+        </div>
+
+        <!-- Cases interpretation -->
+        <div class="cases-box" style="flex: 0.85;">
+            <h3>Preset scenario details (n=60, &sigma;=5)</h3>
+            <div style="font-size: 0.85em; line-height: 1.5;">
+                <p style="margin-top: 0;"><strong>Setup:</strong> $H_0: \mu \leq 0$ vs $H_A: \mu > 0$. With $n=60$: $SE = 5/\sqrt{60} \approx 0.645$.</p>
+
+                <h4 style="margin: 8px 0 3px 0; color: #856404;">Case 1: Marginal evidence ($\bar{X} = 1.06$)</h4>
+                <p style="margin: 0;">$Z_{obs} = 1.06 / 0.645 \approx 1.64$, so $p \approx 0.051$.</p>
+                <ul style="margin: 3px 0; padding-left: 18px;">
+                    <li><strong>1a</strong> ($\alpha=0.05$, $Z_{crit}=1.64$): $p \approx \alpha$ &rArr; <span class="verdict-fail">borderline, Fail to Reject</span></li>
+                    <li><strong>1b</strong> ($\alpha=0.01$, $Z_{crit}=2.33$): $p > \alpha$ &rArr; <span class="verdict-fail">Fail to Reject</span></li>
+                </ul>
+                <p style="font-size: 0.9em; color: #495057; margin: 3px 0 4px 0;">
+                    <strong>What the p-value tells us:</strong> $p \approx 0.051$ means that if $H_0$ were true (the real mean is zero), roughly 5 out of 100 random samples of size 60 would produce a mean as large as 1.06 or larger. The data sit right on the boundary: the evidence against $H_0$ exists, but it is not strong enough to cross the conventional threshold.
+                </p>
+                <p style="font-size: 0.9em; color: #495057; margin: 0 0 4px 0;">
+                    <strong>Alpha/Beta trade-off:</strong> In Case 1a, $\alpha=0.05$ places the critical value at $Z_{crit}=1.64$, which lands exactly on top of our observation. In Case 1b, tightening to $\alpha=0.01$ pushes $Z_{crit}$ to 2.33, well past our sample. The consequence: we avoid false positives but dramatically increase $\beta$ (the probability of missing the real effect). With $n=60$, this trade-off is harsh. Click the "P-Value Area" button to see how the green area (p-value) barely exceeds the blue area ($\alpha$ threshold).
+                </p>
+                <p style="font-size: 0.9em; color: #856404; margin: 0 0 10px 0;">
+                    <strong>Remember:</strong> "Fail to Reject" does not mean the effect is zero. It means our sample, at this sample size, did not generate enough evidence to rule out chance. With $n = 200$ instead of 60, the same $\bar{X} = 1.06$ would yield $Z_{obs} \approx 3.0$ and $p < 0.002$.
+                </p>
+
+                <h4 style="margin: 8px 0 3px 0; color: #856404;">Case 2: Strong evidence ($\bar{X} = 2.50$)</h4>
+                <p style="margin: 0;">$Z_{obs} = 2.50 / 0.645 \approx 3.87$, so $p < 0.001$.</p>
+                <ul style="margin: 3px 0; padding-left: 18px;">
+                    <li><strong>2a</strong> ($\alpha=0.05$, $Z_{crit}=1.64$): $p \ll \alpha$ &rArr; <span class="verdict-reject">Reject $H_0$</span></li>
+                    <li><strong>2b</strong> ($\alpha=0.01$, $Z_{crit}=2.33$): $p < \alpha$ &rArr; <span class="verdict-reject">Reject $H_0$</span></li>
+                </ul>
+                <p style="font-size: 0.9em; color: #495057; margin: 3px 0 4px 0;">
+                    <strong>What the p-value tells us:</strong> $p < 0.001$ means that fewer than 1 in 1,000 random samples of size 60 would produce a mean of 2.50 or higher under $H_0$. The data are deeply incompatible with the null hypothesis.
+                </p>
+                <p style="font-size: 0.9em; color: #495057; margin: 0 0 4px 0;">
+                    <strong>Alpha/Beta trade-off:</strong> Moving from $\alpha=0.05$ (Case 2a) to $\alpha=0.01$ (Case 2b) still pushes $Z_{crit}$ to the right and mechanically increases $\beta$, but the observed sample landed so far into the rejection zone that the decision is unchanged. The p-value is orders of magnitude below both thresholds. In the "P-Value Area" view, the green sliver is almost invisible compared to the blue $\alpha$ area, confirming the strength of the evidence.
+                </p>
+                <p style="font-size: 0.9em; color: #856404; margin: 0;">
+                    <strong>Practical check:</strong> Rejecting $H_0$ confirms the effect is non-zero, but does not tell us if it matters. Here $\bar{X} = 2.50$ with $\sigma = 5$ gives a Cohen's $d = 0.50$ (medium effect). Whether that magnitude is relevant depends on the domain: a 2.5-point difference on a 100-point scale may be negligible, but on a 5-point scale it would be transformative.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let is_simulating = false;
+    let view_mode = 'alphabeta';
+
+    function applyCase(n, crit, x_bar) {
+        document.getElementById('n-slider').value = n;
+        document.getElementById('crit-slider').value = crit;
+        document.getElementById('obs-slider').value = x_bar;
+        is_simulating = true;
+        updatePlot();
+    }
+
+    function setViewMode(mode) {
+        view_mode = mode;
+        document.getElementById('btn-view-alphabeta').classList.toggle('active', mode === 'alphabeta');
+        document.getElementById('btn-view-pvalue').classList.toggle('active', mode === 'pvalue');
+        updatePlot();
+    }
+
+    function normalPDF(x, mu, sigma) {
+        return (1 / (sigma * Math.sqrt(2 * Math.PI))) * Math.exp(-0.5 * Math.pow((x - mu) / sigma, 2));
+    }
+    function normalCDF(x, mu, sigma) {
+        let z = (x - mu) / (sigma * Math.sqrt(2));
+        let t = 1 / (1 + 0.3275911 * Math.abs(z));
+        let a1 =  0.254829592, a2 = -0.284496736, a3 =  1.421413741;
+        let a4 = -1.453152027, a5 =  1.061405429;
+        let erf = 1 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * Math.exp(-z * z);
+        let sign = z < 0 ? -1 : 1;
+        return 0.5 * (1 + sign * erf);
+    }
+
+    const mu0 = 0;
+    const muA = 2;
+    const pop_sigma = 5;
+
+    const x_vals = [];
+    for (let i = -6; i <= 8; i += 0.05) { x_vals.push(i); }
+
+    function updatePlot() {
+        const crit_z = parseFloat(document.getElementById('crit-slider').value);
+        const n = parseInt(document.getElementById('n-slider').value);
+        const obs_mean = parseFloat(document.getElementById('obs-slider').value);
+        const se = pop_sigma / Math.sqrt(n);
+
+        const raw_crit = mu0 + crit_z * se;
+        const raw_obs = obs_mean;
+        const obs_z = (obs_mean - mu0) / se;
+
+        document.getElementById('crit-display').innerText = crit_z.toFixed(2);
+        document.getElementById('n-display').innerText = n;
+        document.getElementById('obs-display').innerText = obs_mean.toFixed(2);
+
+        const alpha = 1 - normalCDF(raw_crit, mu0, se);
+        const beta = normalCDF(raw_crit, muA, se);
+        const power = 1 - beta;
+
+        document.getElementById('alpha-val').innerText = alpha.toFixed(3);
+        document.getElementById('beta-val').innerText = beta.toFixed(3);
+        document.getElementById('power-val').innerText = power.toFixed(3);
+
+        // Live math panel
+        const p_value = 1 - normalCDF(raw_obs, mu0, se);
+        const p_display = p_value < 0.001 ? '< 0.001' : p_value.toFixed(3);
+
+        document.getElementById('live-n').innerText = n;
+        document.getElementById('live-se').innerText = se.toFixed(3);
+        document.getElementById('live-se2').innerText = se.toFixed(3);
+        document.getElementById('live-xbar').innerText = obs_mean.toFixed(2);
+        document.getElementById('live-z').innerText = obs_z.toFixed(2);
+        document.getElementById('live-p').innerText = p_display;
+        document.getElementById('live-p2').innerText = p_display;
+        document.getElementById('live-alpha').innerText = alpha.toFixed(3);
+
+        const live_dec = document.getElementById('live-decision');
+        if (p_value <= alpha) {
+            live_dec.innerText = 'Reject H0';
+            live_dec.style.color = '#27ae60';
+        } else {
+            live_dec.innerText = 'Fail to Reject';
+            live_dec.style.color = '#8e44ad';
+        }
+
+        // Plotly traces
+        const y0 = x_vals.map(x => normalPDF(x, mu0, se));
+        const yA = x_vals.map(x => normalPDF(x, muA, se));
+
+        const trace_H0 = { x: x_vals, y: y0, type: 'scatter', mode: 'lines', line: {color: '#3498db', width: 3}, name: 'H0 (Null)' };
+        const trace_HA = { x: x_vals, y: yA, type: 'scatter', mode: 'lines', line: {color: '#e74c3c', width: 3}, name: 'HA (True Effect)' };
+
+        let obs_color = obs_z > crit_z ? '#27ae60' : '#8e44ad';
+        let obs_text = obs_z > crit_z ? 'Reject H0' : 'Fail to Reject';
+
+        const layout = {
+            title: '',
+            xaxis: {title: 'Sample Distribution (raw scale)', range: [-4, 6]},
+            yaxis: {title: 'Density', range: [0, 1.6]},
+            shapes: [
+                { type: 'line', x0: raw_crit, y0: 0, x1: raw_crit, y1: 1.55, line: {color: '#2c3e50', width: 2, dash: 'dash'} },
+                { type: 'line', x0: raw_obs, y0: 0, x1: raw_obs, y1: 1.3, line: {color: obs_color, width: 3} }
+            ],
+            annotations: [
+                { x: raw_crit, y: 1.52, xref: 'x', yref: 'y', text: 'Critical Value', showarrow: false, xanchor: 'right', xshift: -8, font: {color: '#2c3e50', size: 12, weight: 'bold'} },
+                { x: raw_obs, y: 1.42, xref: 'x', yref: 'y',
+                  text: `Z_obs = ${obs_z.toFixed(2)}<br>p = ${p_display}<br>(${obs_text})`,
+                  showarrow: true, arrowhead: 2, ax: 65, ay: -35,
+                  font: {color: obs_color, size: 12, weight: 'bold'},
+                  bordercolor: obs_color, borderwidth: 1, borderpad: 4, bgcolor: 'white' }
+            ],
+            margin: { t: 20, l: 40, r: 10, b: 60 },
+            hovermode: 'x unified',
+            legend: { orientation: 'h', y: -0.2, x: 0.5, xanchor: 'center' }
+        };
+
+        let plot_traces = [trace_H0];
+
+        if (view_mode === 'alphabeta') {
+            plot_traces.push(trace_HA);
+
+            const alpha_x = x_vals.filter(x => x >= raw_crit);
+            const alpha_y = alpha_x.map(x => normalPDF(x, mu0, se));
+            alpha_x.unshift(raw_crit); alpha_y.unshift(0);
+            alpha_x.push(8); alpha_y.push(0);
+
+            const beta_x = x_vals.filter(x => x <= raw_crit);
+            const beta_y = beta_x.map(x => normalPDF(x, muA, se));
+            beta_x.unshift(-6); beta_y.unshift(0);
+            beta_x.push(raw_crit); beta_y.push(0);
+
+            plot_traces.push({ x: alpha_x, y: alpha_y, type: 'scatter', mode: 'lines', fill: 'toself', fillcolor: 'rgba(52,152,219,0.4)', line: {color: 'transparent'}, name: 'Type I Error (alpha)', hoverinfo: 'none' });
+            plot_traces.push({ x: beta_x, y: beta_y, type: 'scatter', mode: 'lines', fill: 'toself', fillcolor: 'rgba(231,76,60,0.4)', line: {color: 'transparent'}, name: 'Type II Error (beta)', hoverinfo: 'none' });
+
+            layout.annotations.push(
+                { x: raw_crit + 0.3*se, y: 0.03, xref:'x', yref:'y', text:'alpha Area', showarrow:true, arrowhead:2, ax:40, ay:-40, font:{size:13, color:'#2980b9', weight:'bold'} },
+                { x: raw_crit - 0.3*se, y: 0.03, xref:'x', yref:'y', text:'beta Area', showarrow:true, arrowhead:2, ax:-40, ay:-40, font:{size:13, color:'#c0392b', weight:'bold'} }
+            );
+        } else if (view_mode === 'pvalue') {
+            const faded_HA = Object.assign({}, trace_HA, {line: {color: 'rgba(231,76,60,0.2)', width: 2, dash: 'dash'}, name: 'HA (faded)'});
+            plot_traces.push(faded_HA);
+
+            const pval_x = x_vals.filter(x => x >= raw_obs);
+            const pval_y = pval_x.map(x => normalPDF(x, mu0, se));
+            pval_x.unshift(raw_obs); pval_y.unshift(0);
+            pval_x.push(8); pval_y.push(0);
+
+            plot_traces.push({ x: pval_x, y: pval_y, type: 'scatter', mode: 'lines', fill: 'toself', fillcolor: 'rgba(46,204,113,0.5)', line: {color: 'transparent'}, name: 'p-value Area', hoverinfo: 'none' });
+
+            // Also show alpha threshold area for comparison
+            const alpha_x = x_vals.filter(x => x >= raw_crit);
+            const alpha_y = alpha_x.map(x => normalPDF(x, mu0, se));
+            alpha_x.unshift(raw_crit); alpha_y.unshift(0);
+            alpha_x.push(8); alpha_y.push(0);
+            plot_traces.push({ x: alpha_x, y: alpha_y, type: 'scatter', mode: 'lines', fill: 'toself', fillcolor: 'rgba(52,152,219,0.15)', line: {color: 'rgba(52,152,219,0.4)', width: 1, dash: 'dot'}, name: 'alpha threshold', hoverinfo: 'none' });
+
+            layout.annotations.push(
+                { x: raw_obs + 0.15*se, y: 0.015, xref:'x', yref:'y', text:'p-value', showarrow:true, arrowhead:2, ax:45, ay:-45, font:{size:13, color:'#27ae60', weight:'bold'} },
+                { x: raw_crit + 0.15*se, y: 0.008, xref:'x', yref:'y', text:'alpha', showarrow:true, arrowhead:2, ax:45, ay:-25, font:{size:12, color:'#2980b9', weight:'bold'} }
+            );
+        }
+
+        Plotly.react('plot', plot_traces, layout, {displayModeBar: false, responsive: true});
+    }
+
+    document.getElementById('crit-slider').addEventListener('input', updatePlot);
+    document.getElementById('obs-slider').addEventListener('input', updatePlot);
+    document.getElementById('n-slider').addEventListener('input', updatePlot);
+
+    updatePlot();
+</script>
+</body>
+</html>

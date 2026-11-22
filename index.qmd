@@ -1,9 +1,94 @@
 ---
-title: "Data analysis"
-subtitle: "R labs. Universidad Externado de Colombia, 2026-II"
+pagetitle: "Data analysis"
+page-layout: full
+toc: false
 ---
 
-Slides, readings and evaluations are shared through the course folder. This site holds the R labs. Each lab has its Quarto source, this web page and an R script.
+::: hero
+# Data analysis
+
+[Universidad Externado de Colombia · Faculty of Finance, Government and International Relations · 2026-II]{.hero-sub}
+
+Research design and data analysis for public policy. Each method answers a question a public agency would ask, and the course project applies them to English self-efficacy in FIGRI. This site is the companion to the class: the ideas of each week with their equations in full, the animations used in the slides, the R labs and the interactive tools.
+:::
+
+## Topics
+
+::: topic-grid
+::: topic-card
+[Week 1]{.week}
+
+### Research approaches and questions
+
+From a problem to a research question and a design. The Design of Analysis (DOA) of the course project.
+
+[Slides in the course folder]{.soon}
+:::
+
+::: topic-card
+[Week 2]{.week}
+
+### EDA and multiple regression
+
+Exploring the data before modelling, and holding other factors fixed. Literature review.
+
+[Lab](03.topics/W2_EDA_and_Linear_Regression/labs/W2_labs_eda_regression.qmd)
+:::
+
+::: topic-card
+[Week 3]{.week}
+
+### Logit and ordered logit
+
+Binary and ordered outcomes: odds, odds ratios, marginal effects and proportional odds.
+
+[Topic page](03.topics/W3_Logistic_Models/index.qmd) · [Logit lab](03.topics/W3_Logistic_Models/labs/W3_labs_logit.qmd) · [Ordered logit lab](03.topics/W3_Logistic_Models/labs/W3_labs_ordered_logit.qmd)
+:::
+
+::: topic-card
+[Week 3]{.week}
+
+### Use of theory
+
+Mediation and moderation: through which channel, and for whom, a program works.
+
+[Lab](03.topics/W3_Use_of_Theory/labs/W3_labs_mediation_moderation.qmd)
+:::
+
+::: topic-card
+[Week 4]{.week}
+
+### Mixed methods
+
+Integrating a survey and interviews: designs and joint displays.
+
+[Lab](03.topics/W4_Mixed_Methods/labs/W4_labs_joint_display.qmd)
+:::
+
+::: topic-card
+[Week 5]{.week}
+
+### Sampling and data collection
+
+Instruments, reliability, sample size and power.
+
+[Instruments lab](03.topics/W5_Sampling_and_Data_Collection/labs/W5_labs_instruments.qmd) · [Sample size lab](03.topics/W5_Sampling_and_Data_Collection/labs/W5_labs_sample_size.qmd)
+:::
+:::
+
+## How to use this site
+
+::: idea
+Before class, read the topic page. After class, do the lab.
+
+Each topic page follows the order of the slides. The equations are written in full, step by step, and each one is translated into words. The boxes headed "How to read it" give the reading for policy.
+:::
+
+::: idea
+Each lab has three files: the Quarto source, the web page and an R script.
+
+Download the repository and keep its folders: the labs read the data from `05.data/` with relative paths. The data of the cases are simulated with a fixed seed and say so.
+:::
 
 ## Labs
 

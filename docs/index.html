@@ -40,13 +40,13 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-587c61ba64f3a5504c4d52d930310e48.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-a35d343c8bdbcb87d3b82ed68e48a46c.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-f3df77c56fa4742c8ef496cd9ec7bf24.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
-  "location": "sidebar",
+  "location": "navbar",
   "copy-button": false,
   "collapse-after": 3,
-  "panel-placement": "start",
-  "type": "textbox",
+  "panel-placement": "end",
+  "type": "overlay",
   "limit": 50,
   "keyboard-shortcut": [
     "f",
@@ -72,137 +72,171 @@ ul.task-list li input[type="checkbox"] {
 
 </head>
 
-<body class="nav-sidebar docked quarto-light">
+<body class="nav-fixed quarto-light">
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
-  <nav class="quarto-secondary-nav">
-    <div class="container-fluid d-flex">
-      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
-        <i class="bi bi-layout-text-sidebar-reverse"></i>
-      </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./index.html">Home</a></li></ol></nav>
-        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
-        </a>
-      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
-        <i class="bi bi-search"></i>
-      </button>
-    </div>
-  </nav>
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">Data analysis</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link active" href="./index.html" aria-current="page"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-topics" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Topics</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-topics">    
+        <li>
+    <a class="dropdown-item" href="./03.topics/W3_Logistic_Models/index.html">
+ <span class="dropdown-text">W3. Logit and ordered logit</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-labs" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Labs</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-labs">    
+        <li>
+    <a class="dropdown-item" href="./03.topics/W2_EDA_and_Linear_Regression/labs/W2_labs_eda_regression.html">
+ <span class="dropdown-text">W2. EDA and multiple regression</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./03.topics/W3_Logistic_Models/labs/W3_labs_logit.html">
+ <span class="dropdown-text">W3. Logit models</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./03.topics/W3_Logistic_Models/labs/W3_labs_ordered_logit.html">
+ <span class="dropdown-text">W3. Ordered logit</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./03.topics/W3_Use_of_Theory/labs/W3_labs_mediation_moderation.html">
+ <span class="dropdown-text">W3. Mediation and moderation</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./03.topics/W4_Mixed_Methods/labs/W4_labs_joint_display.html">
+ <span class="dropdown-text">W4. Joint displays</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./03.topics/W5_Sampling_and_Data_Collection/labs/W5_labs_instruments.html">
+ <span class="dropdown-text">W5. Survey instruments</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./03.topics/W5_Sampling_and_Data_Collection/labs/W5_labs_sample_size.html">
+ <span class="dropdown-text">W5. Sample size and power</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-interactive" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Interactive</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-interactive">    
+        <li>
+    <a class="dropdown-item" href="./03.topics/W3_Logistic_Models/interactive_alpha_beta_tradeoff.html">
+ <span class="dropdown-text">W3. Alpha, beta and power</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
 </header>
 <!-- content -->
-<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full page-navbar">
 <!-- sidebar -->
-  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
-    <div class="pt-lg-2 mt-2 text-left sidebar-header">
-    <div class="sidebar-title mb-0 py-0">
-      <a href="./">Data analysis</a> 
-    </div>
-      </div>
-        <div class="mt-2 flex-shrink-0 align-items-center">
-        <div class="sidebar-search">
-        <div id="quarto-search" class="" title="Search"></div>
-        </div>
-        </div>
-    <div class="sidebar-menu-container"> 
-    <ul class="list-unstyled mt-1">
-        <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./index.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text">Home</span></a>
-  </div>
-</li>
-        <li class="sidebar-item sidebar-item-section">
-      <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
- <span class="menu-text">Labs</span></a>
-          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
-            <i class="bi bi-chevron-right ms-2"></i>
-          </a> 
-      </div>
-      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./03.topics/W2_EDA_and_Linear_Regression/labs/W2_labs_eda_regression.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">W2. EDA and multiple regression</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./03.topics/W3_Logistic_Models/labs/W3_labs_logit.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">W3. Logit models</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./03.topics/W3_Logistic_Models/labs/W3_labs_ordered_logit.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">W3. Ordered logit</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./03.topics/W3_Use_of_Theory/labs/W3_labs_mediation_moderation.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">W3. Mediation and moderation</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./03.topics/W4_Mixed_Methods/labs/W4_labs_joint_display.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">W4. Joint displays</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./03.topics/W5_Sampling_and_Data_Collection/labs/W5_labs_instruments.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">W5. Survey instruments</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./03.topics/W5_Sampling_and_Data_Collection/labs/W5_labs_sample_size.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">W5. Sample size and power</span></a>
-  </div>
-</li>
-      </ul>
-  </li>
-    </ul>
-    </div>
-</nav>
-<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
-        <nav id="TOC" role="doc-toc" class="toc-active">
-    <h2 id="toc-title">On this page</h2>
-   
-  <ul>
-  <li><a href="#labs" id="toc-labs" class="nav-link active" data-scroll-target="#labs">Labs</a></li>
-  </ul>
-</nav>
-    </div>
+    
 <!-- main -->
-<main class="content" id="quarto-document-content">
+<main class="content column-page" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block"></header>
 
-<header id="title-block-header" class="quarto-title-block default">
-<div class="quarto-title">
-<h1 class="title">Data analysis</h1>
-<p class="subtitle lead">R labs. Universidad Externado de Colombia, 2026-II</p>
+
+
+
+<section id="data-analysis" class="level1 hero">
+<h1>Data analysis</h1>
+<p><span class="hero-sub">Universidad Externado de Colombia · Faculty of Finance, Government and International Relations · 2026-II</span></p>
+<p>Research design and data analysis for public policy. Each method answers a question a public agency would ask, and the course project applies them to English self-efficacy in FIGRI. This site is the companion to the class: the ideas of each week with their equations in full, the animations used in the slides, the R labs and the interactive tools.</p>
+</section>
+<section id="topics" class="level2">
+<h2 class="anchored" data-anchor-id="topics">Topics</h2>
+<div class="topic-grid">
+<div class="topic-card">
+<p><span class="week">Week 1</span></p>
+<section id="research-approaches-and-questions" class="level3">
+<h3 class="anchored" data-anchor-id="research-approaches-and-questions">Research approaches and questions</h3>
+<p>From a problem to a research question and a design. The Design of Analysis (DOA) of the course project.</p>
+<p><span class="soon">Slides in the course folder</span></p>
+</section>
 </div>
-
-
-
-<div class="quarto-title-meta">
-
-    
-  
-    
-  </div>
-  
-
-
-</header>
-
-
-<p>Slides, readings and evaluations are shared through the course folder. This site holds the R labs. Each lab has its Quarto source, this web page and an R script.</p>
+<div class="topic-card">
+<p><span class="week">Week 2</span></p>
+<section id="eda-and-multiple-regression" class="level3">
+<h3 class="anchored" data-anchor-id="eda-and-multiple-regression">EDA and multiple regression</h3>
+<p>Exploring the data before modelling, and holding other factors fixed. Literature review.</p>
+<p><a href="./03.topics/W2_EDA_and_Linear_Regression/labs/W2_labs_eda_regression.html">Lab</a></p>
+</section>
+</div>
+<div class="topic-card">
+<p><span class="week">Week 3</span></p>
+<section id="logit-and-ordered-logit" class="level3">
+<h3 class="anchored" data-anchor-id="logit-and-ordered-logit">Logit and ordered logit</h3>
+<p>Binary and ordered outcomes: odds, odds ratios, marginal effects and proportional odds.</p>
+<p><a href="./03.topics/W3_Logistic_Models/index.html">Topic page</a> · <a href="./03.topics/W3_Logistic_Models/labs/W3_labs_logit.html">Logit lab</a> · <a href="./03.topics/W3_Logistic_Models/labs/W3_labs_ordered_logit.html">Ordered logit lab</a></p>
+</section>
+</div>
+<div class="topic-card">
+<p><span class="week">Week 3</span></p>
+<section id="use-of-theory" class="level3">
+<h3 class="anchored" data-anchor-id="use-of-theory">Use of theory</h3>
+<p>Mediation and moderation: through which channel, and for whom, a program works.</p>
+<p><a href="./03.topics/W3_Use_of_Theory/labs/W3_labs_mediation_moderation.html">Lab</a></p>
+</section>
+</div>
+<div class="topic-card">
+<p><span class="week">Week 4</span></p>
+<section id="mixed-methods" class="level3">
+<h3 class="anchored" data-anchor-id="mixed-methods">Mixed methods</h3>
+<p>Integrating a survey and interviews: designs and joint displays.</p>
+<p><a href="./03.topics/W4_Mixed_Methods/labs/W4_labs_joint_display.html">Lab</a></p>
+</section>
+</div>
+<div class="topic-card">
+<p><span class="week">Week 5</span></p>
+<section id="sampling-and-data-collection" class="level3">
+<h3 class="anchored" data-anchor-id="sampling-and-data-collection">Sampling and data collection</h3>
+<p>Instruments, reliability, sample size and power.</p>
+<p><a href="./03.topics/W5_Sampling_and_Data_Collection/labs/W5_labs_instruments.html">Instruments lab</a> · <a href="./03.topics/W5_Sampling_and_Data_Collection/labs/W5_labs_sample_size.html">Sample size lab</a></p>
+</section>
+</div>
+</div>
+</section>
+<section id="how-to-use-this-site" class="level2">
+<h2 class="anchored" data-anchor-id="how-to-use-this-site">How to use this site</h2>
+<div class="idea">
+<p>Before class, read the topic page. After class, do the lab.</p>
+<p>Each topic page follows the order of the slides. The equations are written in full, step by step, and each one is translated into words. The boxes headed “How to read it” give the reading for policy.</p>
+</div>
+<div class="idea">
+<p>Each lab has three files: the Quarto source, the web page and an R script.</p>
+<p>Download the repository and keep its folders: the labs read the data from <code>05.data/</code> with relative paths. The data of the cases are simulated with a fixed seed and say so.</p>
+</div>
+</section>
 <section id="labs" class="level2">
 <h2 class="anchored" data-anchor-id="labs">Labs</h2>
 <table class="caption-top table">
@@ -329,7 +363,7 @@ ul.task-list li input[type="checkbox"] {
     }
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
-        var filterRegex = new RegExp('/' + window.location.host + '/');
+        var filterRegex = new RegExp("https:\/\/bsclcg\.github\.io\/Data-Analysis\/");
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
@@ -657,6 +691,19 @@ ul.task-list li input[type="checkbox"] {
   });
   </script>
 </div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>Data analysis · Universidad Externado de Colombia</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Luis Carlos Guevara · 2026-II</p>
+</div>
+  </div>
+</footer>
 
 
 

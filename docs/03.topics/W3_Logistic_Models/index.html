@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.8.26">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>W3. Logit and ordered logit models – Data analysis</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/axe/axe-check.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-587c61ba64f3a5504c4d52d930310e48.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-f3df77c56fa4742c8ef496cd9ec7bf24.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">Data analysis</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-topics" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Topics</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-topics">    
+        <li>
+    <a class="dropdown-item" href="../../03.topics/W3_Logistic_Models/index.html">
+ <span class="dropdown-text">W3. Logit and ordered logit</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-labs" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Labs</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-labs">    
+        <li>
+    <a class="dropdown-item" href="../../03.topics/W2_EDA_and_Linear_Regression/labs/W2_labs_eda_regression.html">
+ <span class="dropdown-text">W2. EDA and multiple regression</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../03.topics/W3_Logistic_Models/labs/W3_labs_logit.html">
+ <span class="dropdown-text">W3. Logit models</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../03.topics/W3_Logistic_Models/labs/W3_labs_ordered_logit.html">
+ <span class="dropdown-text">W3. Ordered logit</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../03.topics/W3_Use_of_Theory/labs/W3_labs_mediation_moderation.html">
+ <span class="dropdown-text">W3. Mediation and moderation</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../03.topics/W4_Mixed_Methods/labs/W4_labs_joint_display.html">
+ <span class="dropdown-text">W4. Joint displays</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../03.topics/W5_Sampling_and_Data_Collection/labs/W5_labs_instruments.html">
+ <span class="dropdown-text">W5. Survey instruments</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../03.topics/W5_Sampling_and_Data_Collection/labs/W5_labs_sample_size.html">
+ <span class="dropdown-text">W5. Sample size and power</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-interactive" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Interactive</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-interactive">    
+        <li>
+    <a class="dropdown-item" href="../../03.topics/W3_Logistic_Models/interactive_alpha_beta_tradeoff.html">
+ <span class="dropdown-text">W3. Alpha, beta and power</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#a-binary-outcome-has-one-parameter" id="toc-a-binary-outcome-has-one-parameter" class="nav-link active" data-scroll-target="#a-binary-outcome-has-one-parameter">1. A binary outcome has one parameter</a></li>
+  <li><a href="#an-index-and-a-link" id="toc-an-index-and-a-link" class="nav-link" data-scroll-target="#an-index-and-a-link">2. An index and a link</a></li>
+  <li><a href="#from-probability-to-odds-to-log-odds" id="toc-from-probability-to-odds-to-log-odds" class="nav-link" data-scroll-target="#from-probability-to-odds-to-log-odds">3. From probability to odds to log-odds</a></li>
+  <li><a href="#the-odds-ratio" id="toc-the-odds-ratio" class="nav-link" data-scroll-target="#the-odds-ratio">4. The odds ratio</a></li>
+  <li><a href="#marginal-effects-on-the-probability" id="toc-marginal-effects-on-the-probability" class="nav-link" data-scroll-target="#marginal-effects-on-the-probability">5. Marginal effects on the probability</a></li>
+  <li><a href="#ordered-outcomes-and-the-latent-variable" id="toc-ordered-outcomes-and-the-latent-variable" class="nav-link" data-scroll-target="#ordered-outcomes-and-the-latent-variable">6. Ordered outcomes and the latent variable</a></li>
+  <li><a href="#proportional-odds" id="toc-proportional-odds" class="nav-link" data-scroll-target="#proportional-odds">7. Proportional odds</a></li>
+  <li><a href="#what-a-p-value-says-and-p-hacking" id="toc-what-a-p-value-says-and-p-hacking" class="nav-link" data-scroll-target="#what-a-p-value-says-and-p-hacking">8. What a p-value says, and p-hacking</a></li>
+  <li><a href="#check-your-reading" id="toc-check-your-reading" class="nav-link" data-scroll-target="#check-your-reading">Check your reading</a></li>
+  <li><a href="#readings" id="toc-readings" class="nav-link" data-scroll-target="#readings">Readings</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">W3. Logit and ordered logit models</h1>
+<p class="subtitle lead">When the outcome is a yes or no, or an ordered category</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><span class="pill-section">Logistic models</span> <span class="pill-amber">Week 3</span></p>
+<div class="materials">
+<p><a href="slides/W3_logistic_models.pdf">Slides (PDF)</a> <a href="../../03.topics/W3_Logistic_Models/labs/W3_labs_logit.html">Lab: logit models</a> <a href="../../03.topics/W3_Logistic_Models/labs/W3_labs_ordered_logit.html">Lab: ordered logit</a> <a href="interactive_alpha_beta_tradeoff.html">Interactive: alpha, beta and power</a> <a href="#readings">Readings</a></p>
+</div>
+<div class="task">
+<p>You are tasked with evaluating a program whose result is binary, such as a business that survives or closes, or ordered, such as a citizen who is not, somewhat or very satisfied.</p>
+</div>
+<p>Linear regression modelled a continuous outcome. This week the outcome takes two values, or a few ordered values. This page follows the week 3 deck: the equations in full, a reading for each result and the animations used in class. The labs apply the models to the DNP micro-credit program and to the Lenguaje Claro training.</p>
+<section id="a-binary-outcome-has-one-parameter" class="level2">
+<h2 class="anchored" data-anchor-id="a-binary-outcome-has-one-parameter">1. A binary outcome has one parameter</h2>
+<p>A binary variable takes two mutually exclusive values, coded 1 (success) and 0 (failure). Its distribution is a Bernoulli with a single parameter, the probability of success: <span class="math display">\[
+\mu = P(Y = 1) = E(Y), \qquad \mathrm{Var}(Y) = \mu(1 - \mu)
+\]</span> The mean is the probability, and the variance depends on it.</p>
+<div class="reading">
+<p>The variance is largest at <span class="math inline">\(\mu = 0.5\)</span> and goes to zero as <span class="math inline">\(\mu\)</span> approaches 0 or 1. In a sample where almost everyone participates, or almost no one, there is little variation left to explain. We do not choose this distribution: the binary outcome defines it.</p>
+</div>
+</section>
+<section id="an-index-and-a-link" class="level2">
+<h2 class="anchored" data-anchor-id="an-index-and-a-link">2. An index and a link</h2>
+<p>To build a regression for a binary outcome, first define the linear index of the covariates and then a link function <span class="math inline">\(F\)</span> that turns it into a probability: <span class="math display">\[
+\eta_n = \alpha + \beta^\top x_n, \qquad P(Y_n = 1 \mid x_n) = F(\eta_n)
+\]</span></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Model</th>
+<th>Link <span class="math inline">\(F\)</span></th>
+<th>What it guarantees</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Linear probability model</td>
+<td>Identity: <span class="math inline">\(F(\eta) = \eta\)</span></td>
+<td>Simple, estimated by OLS; predictions can fall outside <span class="math inline">\([0, 1]\)</span></td>
+</tr>
+<tr class="even">
+<td>Logit</td>
+<td>Logistic CDF: <span class="math inline">\(\Lambda(\eta) = \dfrac{e^{\eta}}{1 + e^{\eta}}\)</span></td>
+<td>Probabilities always between 0 and 1</td>
+</tr>
+<tr class="odd">
+<td>Probit</td>
+<td>Standard normal CDF: <span class="math inline">\(\Phi(\eta) = \displaystyle\int_{-\infty}^{\eta} \tfrac{1}{\sqrt{2\pi}} e^{-t^2/2}\,dt\)</span></td>
+<td>Probabilities always between 0 and 1</td>
+</tr>
+</tbody>
+</table>
+<div class="idea">
+<p>The linear probability model is a useful first look, but it breaks in two places.</p>
+<p>With <span class="math inline">\(y \in \{0, 1\}\)</span> the error takes only two values for each <span class="math inline">\(x\)</span>, so its variance is <span class="math inline">\(\mathrm{Var}(u \mid x) = p(x)\,[1 - p(x)]\)</span>: heteroskedastic by construction, and the usual standard errors are wrong unless corrected. And the identity link can predict probabilities below 0 or above 1.</p>
+</div>
+<p>A good link is increasing in <span class="math inline">\(\eta\)</span>, approaches 0 when <span class="math inline">\(\eta\)</span> is very negative and approaches 1 when <span class="math inline">\(\eta\)</span> is very large, never crossing either bound. The logistic and normal CDFs satisfy all three.</p>
+<div class="gif">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="gifs/s10_logit_vs_probit_comparison.gif" class="img-fluid figure-img"></p>
+<figcaption>The logistic and the normal CDF. The logistic density has heavier tails, so it gives more probability to extreme values of the index.</figcaption>
+</figure>
+</div>
+</div>
+</section>
+<section id="from-probability-to-odds-to-log-odds" class="level2">
+<h2 class="anchored" data-anchor-id="from-probability-to-odds-to-log-odds">3. From probability to odds to log-odds</h2>
+<div class="steps">
+<p><strong>Step 1.</strong> The logit model: <span class="math display">\[
+p = P(Y = 1 \mid x) = \frac{e^{x^\top\beta}}{1 + e^{x^\top\beta}}
+\]</span> <strong>Step 2.</strong> The probability of failure: <span class="math display">\[
+1 - p = \frac{1 + e^{x^\top\beta} - e^{x^\top\beta}}{1 + e^{x^\top\beta}} = \frac{1}{1 + e^{x^\top\beta}}
+\]</span> <strong>Step 3.</strong> Divide the two. The odds of success are the exponential of the index: <span class="math display">\[
+\frac{p}{1 - p} = \frac{e^{x^\top\beta}}{1 + e^{x^\top\beta}} \cdot \frac{1 + e^{x^\top\beta}}{1} = e^{x^\top\beta}
+\]</span> <strong>Step 4.</strong> Take the natural logarithm. The log-odds are linear in the covariates: <span class="math display">\[
+\mathrm{logit}(p) = \ln\!\left(\frac{p}{1 - p}\right) = x^\top\beta
+\]</span></p>
+</div>
+<p>Each transformation is increasing. Probability lives in <span class="math inline">\([0, 1]\)</span>, odds in <span class="math inline">\([0, \infty)\)</span> and log-odds in <span class="math inline">\((-\infty, \infty)\)</span>, which is why the model is written on the log-odds scale.</p>
+<div class="reading">
+<p>If the probability of success is 0.8, the probability of failure is 0.2 and the odds are <span class="math inline">\(0.8/0.2 = 4\)</span>: four successes for each failure. The log-odds are <span class="math inline">\(\ln 4 = 1.39\)</span>. On the log-odds scale <span class="math inline">\(\beta_k\)</span> is a constant, additive effect; on the probability scale the effect changes from point to point.</p>
+</div>
+<div class="gif">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="gifs/s27_code_generated_image_1.gif" class="img-fluid figure-img"></p>
+<figcaption>On the log-odds scale the slope is constant; on the probability scale the same coefficient gives a marginal effect that changes along the curve.</figcaption>
+</figure>
+</div>
+</div>
+</section>
+<section id="the-odds-ratio" class="level2">
+<h2 class="anchored" data-anchor-id="the-odds-ratio">4. The odds ratio</h2>
+<div class="steps">
+<p><strong>Step 1.</strong> Raise covariate <span class="math inline">\(x_j\)</span> by one unit. The index moves from <span class="math inline">\(x^\top\beta\)</span> to <span class="math inline">\(x^\top\beta + \beta_j\)</span>.</p>
+<p><strong>Step 2.</strong> The new odds: <span class="math display">\[
+\frac{p'}{1 - p'} = e^{x^\top\beta + \beta_j} = e^{x^\top\beta}\, e^{\beta_j} = \frac{p}{1 - p}\, e^{\beta_j}
+\]</span> <strong>Step 3.</strong> The ratio of new to old odds is the odds ratio: <span class="math display">\[
+OR_j = e^{\beta_j}
+\]</span></p>
+</div>
+<p>The odds ratio is a constant multiplicative effect on the odds. <span class="math inline">\(OR &gt; 1\)</span> raises the odds, <span class="math inline">\(OR &lt; 1\)</span> lowers them, <span class="math inline">\(OR = 1\)</span> is no effect.</p>
+<div class="reading">
+<p>With <span class="math inline">\(\beta_j = 0.1\)</span>, one more unit multiplies the odds by <span class="math inline">\(e^{0.1} = 1.105\)</span>, a 10.5% increase in the odds. The probability does not rise by 10.5%: starting from <span class="math inline">\(p = 0.5\)</span> (odds of 1), the new odds are 1.105 and the new probability is <span class="math inline">\(1.105/2.105 = 0.524\)</span>. The multiplier always applies to the odds; its effect on <span class="math inline">\(p\)</span> depends on where you start.</p>
+</div>
+<div class="gif">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="gifs/s29_code_generated_image_2.gif" class="img-fluid figure-img"></p>
+<figcaption>From a coefficient on the log-odds scale to an odds ratio. A coefficient of -0.89 gives an odds ratio of 0.41, a 59% reduction in the odds.</figcaption>
+</figure>
+</div>
+</div>
+</section>
+<section id="marginal-effects-on-the-probability" class="level2">
+<h2 class="anchored" data-anchor-id="marginal-effects-on-the-probability">5. Marginal effects on the probability</h2>
+<div class="steps">
+<p><strong>Step 1.</strong> The marginal effect of <span class="math inline">\(x_k\)</span> is the derivative of the probability. By the chain rule: <span class="math display">\[
+\frac{\partial P(Y = 1 \mid x)}{\partial x_k} = \frac{\partial F(x^\top\beta)}{\partial x_k} = f(x^\top\beta)\,\beta_k
+\]</span> where <span class="math inline">\(f\)</span> is the density: <span class="math inline">\(\lambda\)</span> in the logit, <span class="math inline">\(\phi\)</span> in the probit.</p>
+<p><strong>Step 2.</strong> In the logit the density has a closed form: <span class="math display">\[
+\lambda(\eta) = \Lambda(\eta)\,[1 - \Lambda(\eta)] = p(1 - p) \;\Rightarrow\; \frac{\partial p}{\partial x_k} = p(1 - p)\,\beta_k
+\]</span> <strong>Step 3.</strong> The density is largest at <span class="math inline">\(\eta = 0\)</span>, where <span class="math inline">\(p = 0.5\)</span>: <span class="math display">\[
+\lambda(0) = 0.5 \times 0.5 = 0.25, \qquad \phi(0) = \frac{1}{\sqrt{2\pi}} \approx 0.4
+\]</span></p>
+</div>
+<div class="idea">
+<p>The marginal effect is not constant. It is largest for observations near the decision threshold and almost zero at the extremes.</p>
+<p>Rule of thumb for the maximum marginal effect: multiply the coefficient by 0.25 in the logit and by 0.4 in the probit. The ratio of the marginal effects of two covariates, <span class="math inline">\(\beta_k/\beta_j\)</span>, does not depend on the observation.</p>
+</div>
+<div class="gif">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="gifs/s18-19_marginal_effect_logit.gif" class="img-fluid figure-img"></p>
+<figcaption>The marginal effect of the logit, p(1 - p) times beta, is largest where the probability is 0.5.</figcaption>
+</figure>
+</div>
+</div>
+<div class="case">
+<p><strong>Example.</strong> Admission to a postgraduate programme, regressed on GRE score, GPA and the prestige rank of the undergraduate institution (1 highest, 4 lowest). Data from the UCLA OARC logit example.</p>
+<p><strong>Log-odds.</strong> <span class="math inline">\(\hat\beta_{GRE} = 0.0023\)</span>, <span class="math inline">\(\hat\beta_{GPA} = 0.804\)</span>, <span class="math inline">\(\hat\beta_{rank2} = -0.675\)</span>, <span class="math inline">\(\hat\beta_{rank4} = -1.551\)</span>.</p>
+<hr>
+<p><strong>Odds ratios.</strong> <span class="math inline">\(e^{0.0023} = 1.0023\)</span>: each GRE point raises the odds of admission by 0.23%. <span class="math inline">\(e^{0.804} = 2.23\)</span>: each GPA point multiplies the odds by 2.23, an increase of 123%.</p>
+<p><strong>Probabilities, 0.25 rule.</strong> One GPA point raises the probability of admission by up to <span class="math inline">\(0.25 \times 0.804 = 0.20\)</span>, about 20 percentage points. Moving from rank 1 to rank 4 lowers it by up to <span class="math inline">\(0.25 \times 1.551 = 0.39\)</span>, about 39 points. One GRE point adds about 0.06 points.</p>
+</div>
+<div class="reading">
+<p>The model gives profiles, not only coefficients. With GPA fixed, a student from a low-ranked institution with a high GRE has a predicted admission probability of 37% (se 0.094); a student from a high-ranked institution with an average GRE, 44% (se 0.074). Institutional prestige weighs more than the test score.</p>
+</div>
+</section>
+<section id="ordered-outcomes-and-the-latent-variable" class="level2">
+<h2 class="anchored" data-anchor-id="ordered-outcomes-and-the-latent-variable">6. Ordered outcomes and the latent variable</h2>
+<p>Many outcomes have more than two ordered values: not, somewhat or very likely; low, medium or high trust. Treating them as continuous assumes equal distances between categories; treating them as nominal discards the order and estimates more parameters than needed. The ordered logit uses the order.</p>
+<div class="steps">
+<p><strong>Step 1.</strong> An unobserved, continuous latent variable drives the observed category: <span class="math display">\[
+Y_i^{*} = x_i^\top\beta + \varepsilon_i
+\]</span> <span class="math inline">\(\varepsilon_i\)</span> follows a standard logistic distribution (variance <span class="math inline">\(\pi^2/3 \approx 3.29\)</span>) in the ordered logit, and a standard normal in the ordered probit.</p>
+<p><strong>Step 2.</strong> The thresholds <span class="math inline">\(\mu_1 &lt; \mu_2 &lt; \dots &lt; \mu_{J-1}\)</span>, with <span class="math inline">\(\mu_0 = -\infty\)</span> and <span class="math inline">\(\mu_J = +\infty\)</span>, give the observation rule: <span class="math display">\[
+Y_i = j \quad \text{if} \quad \mu_{j-1} &lt; Y_i^{*} \le \mu_j
+\]</span> <strong>Step 3.</strong> Substitute the latent model. The category depends on where the error falls relative to the shifted thresholds: <span class="math display">\[
+\mu_{j-1} - x_i^\top\beta &lt; \varepsilon_i \le \mu_j - x_i^\top\beta
+\]</span> <strong>Step 4.</strong> The probability of each category is a difference of CDFs: <span class="math display">\[
+P(Y_i = j \mid x_i) = F(\mu_j - x_i^\top\beta) - F(\mu_{j-1} - x_i^\top\beta)
+\]</span></p>
+</div>
+<div class="reading">
+<p>With trust in the government as <span class="math inline">\(Y^{*}\)</span> and thresholds <span class="math inline">\(\mu_1 = 5\)</span> and <span class="math inline">\(\mu_2 = 15\)</span>, a person with <span class="math inline">\(Y^{*} \le 5\)</span> reports low trust, between 5 and 15 medium trust, and above 15 high trust. A covariate with <span class="math inline">\(\beta_k &gt; 0\)</span> shifts every threshold down by <span class="math inline">\(\beta_k \Delta x_k\)</span>: the probability of the top category rises, the bottom one falls, and the middle categories can move either way. With <span class="math inline">\(J\)</span> categories, the sign of the effect is unambiguous only for the first and the last.</p>
+</div>
+<div class="gif">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="gifs/s20_ordered_pdf_cdf_me_summary_EN.gif" class="img-fluid figure-img"></p>
+<figcaption>Density, cumulative probabilities and marginal effects in the ordered model.</figcaption>
+</figure>
+</div>
+</div>
+</section>
+<section id="proportional-odds" class="level2">
+<h2 class="anchored" data-anchor-id="proportional-odds">7. Proportional odds</h2>
+<div class="steps">
+<p><strong>Step 1.</strong> With the logistic link, the cumulative probability of category <span class="math inline">\(j\)</span> or below is <span class="math display">\[
+P(Y \le j \mid x) = \Lambda(\mu_j - x^\top\beta)
+\]</span> <strong>Step 2.</strong> The lower cumulative odds and their logarithm: <span class="math display">\[
+\frac{P(Y \le j \mid x)}{P(Y &gt; j \mid x)} = e^{\mu_j - x^\top\beta}
+\;\Rightarrow\;
+\mathrm{logit}\,P(Y \le j \mid x) = \mu_j - x^\top\beta
+\]</span> This is the parametrization of <code>MASS::polr()</code> in R.</p>
+</div>
+<div class="idea">
+<p>The same coefficient vector applies at every threshold. Only the cut-points <span class="math inline">\(\mu_j\)</span> change across categories.</p>
+<p>This is the proportional odds assumption. If the slopes differ across thresholds, the single <span class="math inline">\(\beta\)</span> is an average that fits badly at the ends of the scale. Check it with auxiliary binary logits for each split (<span class="math inline">\(Y &gt; 1\)</span>, <span class="math inline">\(Y &gt; 2\)</span>, …) or a Brant test. If it fails: regroup the categories when theory allows, fit a multinomial logit, or fit a partial proportional odds model.</p>
+</div>
+<div class="case">
+<p><strong>Example.</strong> Intention to apply to a postgraduate programme (not likely, somewhat likely, very likely), regressed on parents with higher education (<span class="math inline">\(pared\)</span>), public university and GPA. Data from the UCLA OARC ordered logit example.</p>
+<p><strong>Estimates.</strong> <span class="math inline">\(\hat\beta_{pared} = 1.048\)</span>, <span class="math inline">\(\hat\beta_{public} = -0.059\)</span> (not significant), <span class="math inline">\(\hat\beta_{GPA} = 0.616\)</span>. Cut-points <span class="math inline">\(\hat\mu_1 = 2.2\)</span> and <span class="math inline">\(\hat\mu_2 = 4.3\)</span> on the latent scale.</p>
+<hr>
+<p><strong>Odds ratios.</strong> <span class="math inline">\(e^{1.048} = 2.85\)</span>: students whose parents hold a degree have 2.85 times the odds of being in a higher category, about 185% more. Equivalently, their odds of being in a lower category are <span class="math inline">\(1/2.85 = 0.35\)</span>, 65% lower. <span class="math inline">\(e^{0.616} = 1.85\)</span>: each GPA point raises the odds of a higher category by 85%. For public universities <span class="math inline">\(e^{-0.059} = 0.94\)</span>, with no evidence of an effect.</p>
+</div>
+<div class="reading">
+<p>Profiles make the model concrete. With GPA fixed at 3.5, a student from a private university whose parents hold postgraduate degrees has a 73% predicted probability of being very likely to apply; a student from a public university whose parents hold no degree, 47%.</p>
+</div>
+</section>
+<section id="what-a-p-value-says-and-p-hacking" class="level2">
+<h2 class="anchored" data-anchor-id="what-a-p-value-says-and-p-hacking">8. What a p-value says, and p-hacking</h2>
+<p>The p-value is the probability of a result like the one observed, or more extreme, if the null hypothesis were true. A p-value of 0.01 does not mean a 1% probability that the result is due to chance.</p>
+<div class="idea">
+<p>The 0.05 threshold is a convention, and it only controls false positives if the analysis is fixed in advance.</p>
+<p>The sample size, the hypotheses and the test, the control variables, and the rules for excluding cases and handling missing data must be set before looking at the data. Exploratory analyses need a stricter threshold.</p>
+</div>
+<div class="reading">
+<p>Simmons, Nelson and Simonsohn (2011) show how flexibility inflates false positives. A researcher who starts with 10 observations per group and tests after each new one finds a significant effect in 22% of cases when there is none. Reporting only one of two outcomes, adding observations after a non-significant result, adding a control or dropping one of three conditions each raise the false positive rate above the nominal 5%. Selecting the specification that crosses <span class="math inline">\(p \le 0.05\)</span> is p-hacking.</p>
+</div>
+<p>The interactive tool shows how <span class="math inline">\(\alpha\)</span>, <span class="math inline">\(\beta\)</span> and the sample size trade off: <a href="interactive_alpha_beta_tradeoff.html">alpha, beta and power</a>.</p>
+</section>
+<section id="check-your-reading" class="level2">
+<h2 class="anchored" data-anchor-id="check-your-reading">Check your reading</h2>
+<div class="question">
+<ol type="1">
+<li>The probability that a business survives is 0.75. What are the odds and the log-odds of survival?</li>
+<li>In a logit, <span class="math inline">\(\hat\beta = -0.89\)</span> for informal firms. What is the odds ratio, and how much do the odds of survival change?</li>
+<li>Use the 0.25 rule to bound the effect on the probability of a coefficient of 0.804.</li>
+<li>In the ordered logit, why can a positive <span class="math inline">\(\beta_k\)</span> lower the probability of a middle category?</li>
+<li>A coefficient has p = 0.04 after the analyst tried five sets of controls. Why is that p-value weaker evidence than it looks?</li>
+</ol>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled" title="Answers">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answers
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>Odds <span class="math inline">\(= 0.75/0.25 = 3\)</span>; log-odds <span class="math inline">\(= \ln 3 = 1.10\)</span>.</li>
+<li><span class="math inline">\(e^{-0.89} = 0.41\)</span>: the odds of survival for informal firms are 0.41 times those of formal firms, a 59% reduction.</li>
+<li>At most <span class="math inline">\(0.25 \times 0.804 = 0.20\)</span>, about 20 percentage points, reached where the predicted probability is 0.5.</li>
+<li>A positive <span class="math inline">\(\beta_k\)</span> moves probability mass up the scale. The middle category gains mass from below and loses it to the category above; the net change depends on the thresholds and on <span class="math inline">\(x\)</span>.</li>
+<li>Each specification is another chance of a false positive. With five tries the probability of at least one <span class="math inline">\(p \le 0.05\)</span> when there is no effect is well above 5%, so the reported p-value overstates the evidence.</li>
+</ol>
+</div>
+</div>
+</div>
+</section>
+<section id="readings" class="level2">
+<h2 class="anchored" data-anchor-id="readings">Readings</h2>
+<ul>
+<li>Croissant, Y. (2024). <em>Microeconometrics with R</em>. Chapman and Hall/CRC. Chapter on binomial models.</li>
+<li>Cameron, A. C., and Trivedi, P. K. (2005). <em>Microeconometrics: Methods and applications</em>. Cambridge University Press. Chapters 14 and 15.</li>
+<li>UCLA OARC. Logit regression and ordinal logistic regression, R data analysis examples.</li>
+<li>Simmons, J. P., Nelson, L. D., and Simonsohn, U. (2011). False-positive psychology. <em>Psychological Science</em>, 22(11), 1359-1366.</li>
+<li>Bruns, S. B., and Ioannidis, J. P. A. (2016). P-curve and p-hacking in observational research. <em>PLoS ONE</em>, 11(2), e0149144.</li>
+</ul>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/bsclcg\.github\.io\/Data-Analysis\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>Data analysis · Universidad Externado de Colombia</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Luis Carlos Guevara · 2026-II</p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

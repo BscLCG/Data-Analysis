@@ -510,20 +510,14 @@
     "href": "index.html",
     "title": "Data analysis",
     "section": "",
-    "text": "Slides, readings and evaluations are shared through the course folder. This site holds the R labs. Each lab has its Quarto source, this web page and an R script.",
-    "crumbs": [
-      "Home"
-    ]
+    "text": "Universidad Externado de Colombia · Faculty of Finance, Government and International Relations · 2026-II\nResearch design and data analysis for public policy. Each method answers a question a public agency would ask, and the course project applies them to English self-efficacy in FIGRI. This site is the companion to the class: the ideas of each week with their equations in full, the animations used in the slides, the R labs and the interactive tools."
   },
   {
     "objectID": "index.html#labs",
     "href": "index.html#labs",
     "title": "Data analysis",
     "section": "Labs",
-    "text": "Labs\n\n\n\nWeek\nLab\nQuestion\n\n\n\n\nW2\nEDA and multiple linear regression\nIs armed-group presence associated with the vote once other factors are held fixed?\n\n\nW3\nLogit models\nDoes the DNP micro-credit program keep informal businesses open?\n\n\nW3\nOrdered logit\nDoes the Lenguaje Claro training raise citizen satisfaction?\n\n\nW3\nMediation and moderation\nDoes the conversation club raise speaking self-efficacy, through which channel and for whom?\n\n\nW4\nJoint displays\nDo the survey and the interviews tell the same story about English self-efficacy?\n\n\nW5\nSurvey instruments\nWhich item of the English self-efficacy scale should we rewrite before fieldwork?\n\n\nW5\nSample size and power\nHow many citizens should the follow-up survey reach?",
-    "crumbs": [
-      "Home"
-    ]
+    "text": "Labs\n\n\n\nWeek\nLab\nQuestion\n\n\n\n\nW2\nEDA and multiple linear regression\nIs armed-group presence associated with the vote once other factors are held fixed?\n\n\nW3\nLogit models\nDoes the DNP micro-credit program keep informal businesses open?\n\n\nW3\nOrdered logit\nDoes the Lenguaje Claro training raise citizen satisfaction?\n\n\nW3\nMediation and moderation\nDoes the conversation club raise speaking self-efficacy, through which channel and for whom?\n\n\nW4\nJoint displays\nDo the survey and the interviews tell the same story about English self-efficacy?\n\n\nW5\nSurvey instruments\nWhich item of the English self-efficacy scale should we rewrite before fieldwork?\n\n\nW5\nSample size and power\nHow many citizens should the follow-up survey reach?"
   },
   {
     "objectID": "03.topics/W3_Logistic_Models/labs/W3_labs_logit.html",
@@ -887,5 +881,96 @@
       "Labs",
       "W5. Survey instruments"
     ]
+  },
+  {
+    "objectID": "index.html#topics",
+    "href": "index.html#topics",
+    "title": "Data analysis",
+    "section": "Topics",
+    "text": "Topics\n\n\nWeek 1\n\nResearch approaches and questions\nFrom a problem to a research question and a design. The Design of Analysis (DOA) of the course project.\nSlides in the course folder\n\n\n\nWeek 2\n\nEDA and multiple regression\nExploring the data before modelling, and holding other factors fixed. Literature review.\nLab\n\n\n\nWeek 3\n\nLogit and ordered logit\nBinary and ordered outcomes: odds, odds ratios, marginal effects and proportional odds.\nTopic page · Logit lab · Ordered logit lab\n\n\n\nWeek 3\n\nUse of theory\nMediation and moderation: through which channel, and for whom, a program works.\nLab\n\n\n\nWeek 4\n\nMixed methods\nIntegrating a survey and interviews: designs and joint displays.\nLab\n\n\n\nWeek 5\n\nSampling and data collection\nInstruments, reliability, sample size and power.\nInstruments lab · Sample size lab"
+  },
+  {
+    "objectID": "index.html#how-to-use-this-site",
+    "href": "index.html#how-to-use-this-site",
+    "title": "Data analysis",
+    "section": "How to use this site",
+    "text": "How to use this site\n\nBefore class, read the topic page. After class, do the lab.\nEach topic page follows the order of the slides. The equations are written in full, step by step, and each one is translated into words. The boxes headed “How to read it” give the reading for policy.\n\n\nEach lab has three files: the Quarto source, the web page and an R script.\nDownload the repository and keep its folders: the labs read the data from 05.data/ with relative paths. The data of the cases are simulated with a fixed seed and say so."
+  },
+  {
+    "objectID": "03.topics/W3_Logistic_Models/index.html",
+    "href": "03.topics/W3_Logistic_Models/index.html",
+    "title": "W3. Logit and ordered logit models",
+    "section": "",
+    "text": "Logistic models Week 3\nLinear regression modelled a continuous outcome. This week the outcome takes two values, or a few ordered values. This page follows the week 3 deck: the equations in full, a reading for each result and the animations used in class. The labs apply the models to the DNP micro-credit program and to the Lenguaje Claro training."
+  },
+  {
+    "objectID": "03.topics/W3_Logistic_Models/index.html#a-binary-outcome-has-one-parameter",
+    "href": "03.topics/W3_Logistic_Models/index.html#a-binary-outcome-has-one-parameter",
+    "title": "W3. Logit and ordered logit models",
+    "section": "1. A binary outcome has one parameter",
+    "text": "1. A binary outcome has one parameter\nA binary variable takes two mutually exclusive values, coded 1 (success) and 0 (failure). Its distribution is a Bernoulli with a single parameter, the probability of success: \\[\n\\mu = P(Y = 1) = E(Y), \\qquad \\mathrm{Var}(Y) = \\mu(1 - \\mu)\n\\] The mean is the probability, and the variance depends on it.\n\nThe variance is largest at \\(\\mu = 0.5\\) and goes to zero as \\(\\mu\\) approaches 0 or 1. In a sample where almost everyone participates, or almost no one, there is little variation left to explain. We do not choose this distribution: the binary outcome defines it."
+  },
+  {
+    "objectID": "03.topics/W3_Logistic_Models/index.html#an-index-and-a-link",
+    "href": "03.topics/W3_Logistic_Models/index.html#an-index-and-a-link",
+    "title": "W3. Logit and ordered logit models",
+    "section": "2. An index and a link",
+    "text": "2. An index and a link\nTo build a regression for a binary outcome, first define the linear index of the covariates and then a link function \\(F\\) that turns it into a probability: \\[\n\\eta_n = \\alpha + \\beta^\\top x_n, \\qquad P(Y_n = 1 \\mid x_n) = F(\\eta_n)\n\\]\n\n\n\n\n\n\n\n\nModel\nLink \\(F\\)\nWhat it guarantees\n\n\n\n\nLinear probability model\nIdentity: \\(F(\\eta) = \\eta\\)\nSimple, estimated by OLS; predictions can fall outside \\([0, 1]\\)\n\n\nLogit\nLogistic CDF: \\(\\Lambda(\\eta) = \\dfrac{e^{\\eta}}{1 + e^{\\eta}}\\)\nProbabilities always between 0 and 1\n\n\nProbit\nStandard normal CDF: \\(\\Phi(\\eta) = \\displaystyle\\int_{-\\infty}^{\\eta} \\tfrac{1}{\\sqrt{2\\pi}} e^{-t^2/2}\\,dt\\)\nProbabilities always between 0 and 1\n\n\n\n\nThe linear probability model is a useful first look, but it breaks in two places.\nWith \\(y \\in \\{0, 1\\}\\) the error takes only two values for each \\(x\\), so its variance is \\(\\mathrm{Var}(u \\mid x) = p(x)\\,[1 - p(x)]\\): heteroskedastic by construction, and the usual standard errors are wrong unless corrected. And the identity link can predict probabilities below 0 or above 1.\n\nA good link is increasing in \\(\\eta\\), approaches 0 when \\(\\eta\\) is very negative and approaches 1 when \\(\\eta\\) is very large, never crossing either bound. The logistic and normal CDFs satisfy all three.\n\n\n\n\nThe logistic and the normal CDF. The logistic density has heavier tails, so it gives more probability to extreme values of the index."
+  },
+  {
+    "objectID": "03.topics/W3_Logistic_Models/index.html#from-probability-to-odds-to-log-odds",
+    "href": "03.topics/W3_Logistic_Models/index.html#from-probability-to-odds-to-log-odds",
+    "title": "W3. Logit and ordered logit models",
+    "section": "3. From probability to odds to log-odds",
+    "text": "3. From probability to odds to log-odds\n\nStep 1. The logit model: \\[\np = P(Y = 1 \\mid x) = \\frac{e^{x^\\top\\beta}}{1 + e^{x^\\top\\beta}}\n\\] Step 2. The probability of failure: \\[\n1 - p = \\frac{1 + e^{x^\\top\\beta} - e^{x^\\top\\beta}}{1 + e^{x^\\top\\beta}} = \\frac{1}{1 + e^{x^\\top\\beta}}\n\\] Step 3. Divide the two. The odds of success are the exponential of the index: \\[\n\\frac{p}{1 - p} = \\frac{e^{x^\\top\\beta}}{1 + e^{x^\\top\\beta}} \\cdot \\frac{1 + e^{x^\\top\\beta}}{1} = e^{x^\\top\\beta}\n\\] Step 4. Take the natural logarithm. The log-odds are linear in the covariates: \\[\n\\mathrm{logit}(p) = \\ln\\!\\left(\\frac{p}{1 - p}\\right) = x^\\top\\beta\n\\]\n\nEach transformation is increasing. Probability lives in \\([0, 1]\\), odds in \\([0, \\infty)\\) and log-odds in \\((-\\infty, \\infty)\\), which is why the model is written on the log-odds scale.\n\nIf the probability of success is 0.8, the probability of failure is 0.2 and the odds are \\(0.8/0.2 = 4\\): four successes for each failure. The log-odds are \\(\\ln 4 = 1.39\\). On the log-odds scale \\(\\beta_k\\) is a constant, additive effect; on the probability scale the effect changes from point to point.\n\n\n\n\n\nOn the log-odds scale the slope is constant; on the probability scale the same coefficient gives a marginal effect that changes along the curve."
+  },
+  {
+    "objectID": "03.topics/W3_Logistic_Models/index.html#the-odds-ratio",
+    "href": "03.topics/W3_Logistic_Models/index.html#the-odds-ratio",
+    "title": "W3. Logit and ordered logit models",
+    "section": "4. The odds ratio",
+    "text": "4. The odds ratio\n\nStep 1. Raise covariate \\(x_j\\) by one unit. The index moves from \\(x^\\top\\beta\\) to \\(x^\\top\\beta + \\beta_j\\).\nStep 2. The new odds: \\[\n\\frac{p'}{1 - p'} = e^{x^\\top\\beta + \\beta_j} = e^{x^\\top\\beta}\\, e^{\\beta_j} = \\frac{p}{1 - p}\\, e^{\\beta_j}\n\\] Step 3. The ratio of new to old odds is the odds ratio: \\[\nOR_j = e^{\\beta_j}\n\\]\n\nThe odds ratio is a constant multiplicative effect on the odds. \\(OR &gt; 1\\) raises the odds, \\(OR &lt; 1\\) lowers them, \\(OR = 1\\) is no effect.\n\nWith \\(\\beta_j = 0.1\\), one more unit multiplies the odds by \\(e^{0.1} = 1.105\\), a 10.5% increase in the odds. The probability does not rise by 10.5%: starting from \\(p = 0.5\\) (odds of 1), the new odds are 1.105 and the new probability is \\(1.105/2.105 = 0.524\\). The multiplier always applies to the odds; its effect on \\(p\\) depends on where you start.\n\n\n\n\n\nFrom a coefficient on the log-odds scale to an odds ratio. A coefficient of -0.89 gives an odds ratio of 0.41, a 59% reduction in the odds."
+  },
+  {
+    "objectID": "03.topics/W3_Logistic_Models/index.html#marginal-effects-on-the-probability",
+    "href": "03.topics/W3_Logistic_Models/index.html#marginal-effects-on-the-probability",
+    "title": "W3. Logit and ordered logit models",
+    "section": "5. Marginal effects on the probability",
+    "text": "5. Marginal effects on the probability\n\nStep 1. The marginal effect of \\(x_k\\) is the derivative of the probability. By the chain rule: \\[\n\\frac{\\partial P(Y = 1 \\mid x)}{\\partial x_k} = \\frac{\\partial F(x^\\top\\beta)}{\\partial x_k} = f(x^\\top\\beta)\\,\\beta_k\n\\] where \\(f\\) is the density: \\(\\lambda\\) in the logit, \\(\\phi\\) in the probit.\nStep 2. In the logit the density has a closed form: \\[\n\\lambda(\\eta) = \\Lambda(\\eta)\\,[1 - \\Lambda(\\eta)] = p(1 - p) \\;\\Rightarrow\\; \\frac{\\partial p}{\\partial x_k} = p(1 - p)\\,\\beta_k\n\\] Step 3. The density is largest at \\(\\eta = 0\\), where \\(p = 0.5\\): \\[\n\\lambda(0) = 0.5 \\times 0.5 = 0.25, \\qquad \\phi(0) = \\frac{1}{\\sqrt{2\\pi}} \\approx 0.4\n\\]\n\n\nThe marginal effect is not constant. It is largest for observations near the decision threshold and almost zero at the extremes.\nRule of thumb for the maximum marginal effect: multiply the coefficient by 0.25 in the logit and by 0.4 in the probit. The ratio of the marginal effects of two covariates, \\(\\beta_k/\\beta_j\\), does not depend on the observation.\n\n\n\n\n\nThe marginal effect of the logit, p(1 - p) times beta, is largest where the probability is 0.5.\n\n\n\n\nExample. Admission to a postgraduate programme, regressed on GRE score, GPA and the prestige rank of the undergraduate institution (1 highest, 4 lowest). Data from the UCLA OARC logit example.\nLog-odds. \\(\\hat\\beta_{GRE} = 0.0023\\), \\(\\hat\\beta_{GPA} = 0.804\\), \\(\\hat\\beta_{rank2} = -0.675\\), \\(\\hat\\beta_{rank4} = -1.551\\).\n\nOdds ratios. \\(e^{0.0023} = 1.0023\\): each GRE point raises the odds of admission by 0.23%. \\(e^{0.804} = 2.23\\): each GPA point multiplies the odds by 2.23, an increase of 123%.\nProbabilities, 0.25 rule. One GPA point raises the probability of admission by up to \\(0.25 \\times 0.804 = 0.20\\), about 20 percentage points. Moving from rank 1 to rank 4 lowers it by up to \\(0.25 \\times 1.551 = 0.39\\), about 39 points. One GRE point adds about 0.06 points.\n\n\nThe model gives profiles, not only coefficients. With GPA fixed, a student from a low-ranked institution with a high GRE has a predicted admission probability of 37% (se 0.094); a student from a high-ranked institution with an average GRE, 44% (se 0.074). Institutional prestige weighs more than the test score."
+  },
+  {
+    "objectID": "03.topics/W3_Logistic_Models/index.html#ordered-outcomes-and-the-latent-variable",
+    "href": "03.topics/W3_Logistic_Models/index.html#ordered-outcomes-and-the-latent-variable",
+    "title": "W3. Logit and ordered logit models",
+    "section": "6. Ordered outcomes and the latent variable",
+    "text": "6. Ordered outcomes and the latent variable\nMany outcomes have more than two ordered values: not, somewhat or very likely; low, medium or high trust. Treating them as continuous assumes equal distances between categories; treating them as nominal discards the order and estimates more parameters than needed. The ordered logit uses the order.\n\nStep 1. An unobserved, continuous latent variable drives the observed category: \\[\nY_i^{*} = x_i^\\top\\beta + \\varepsilon_i\n\\] \\(\\varepsilon_i\\) follows a standard logistic distribution (variance \\(\\pi^2/3 \\approx 3.29\\)) in the ordered logit, and a standard normal in the ordered probit.\nStep 2. The thresholds \\(\\mu_1 &lt; \\mu_2 &lt; \\dots &lt; \\mu_{J-1}\\), with \\(\\mu_0 = -\\infty\\) and \\(\\mu_J = +\\infty\\), give the observation rule: \\[\nY_i = j \\quad \\text{if} \\quad \\mu_{j-1} &lt; Y_i^{*} \\le \\mu_j\n\\] Step 3. Substitute the latent model. The category depends on where the error falls relative to the shifted thresholds: \\[\n\\mu_{j-1} - x_i^\\top\\beta &lt; \\varepsilon_i \\le \\mu_j - x_i^\\top\\beta\n\\] Step 4. The probability of each category is a difference of CDFs: \\[\nP(Y_i = j \\mid x_i) = F(\\mu_j - x_i^\\top\\beta) - F(\\mu_{j-1} - x_i^\\top\\beta)\n\\]\n\n\nWith trust in the government as \\(Y^{*}\\) and thresholds \\(\\mu_1 = 5\\) and \\(\\mu_2 = 15\\), a person with \\(Y^{*} \\le 5\\) reports low trust, between 5 and 15 medium trust, and above 15 high trust. A covariate with \\(\\beta_k &gt; 0\\) shifts every threshold down by \\(\\beta_k \\Delta x_k\\): the probability of the top category rises, the bottom one falls, and the middle categories can move either way. With \\(J\\) categories, the sign of the effect is unambiguous only for the first and the last.\n\n\n\n\n\nDensity, cumulative probabilities and marginal effects in the ordered model."
+  },
+  {
+    "objectID": "03.topics/W3_Logistic_Models/index.html#proportional-odds",
+    "href": "03.topics/W3_Logistic_Models/index.html#proportional-odds",
+    "title": "W3. Logit and ordered logit models",
+    "section": "7. Proportional odds",
+    "text": "7. Proportional odds\n\nStep 1. With the logistic link, the cumulative probability of category \\(j\\) or below is \\[\nP(Y \\le j \\mid x) = \\Lambda(\\mu_j - x^\\top\\beta)\n\\] Step 2. The lower cumulative odds and their logarithm: \\[\n\\frac{P(Y \\le j \\mid x)}{P(Y &gt; j \\mid x)} = e^{\\mu_j - x^\\top\\beta}\n\\;\\Rightarrow\\;\n\\mathrm{logit}\\,P(Y \\le j \\mid x) = \\mu_j - x^\\top\\beta\n\\] This is the parametrization of MASS::polr() in R.\n\n\nThe same coefficient vector applies at every threshold. Only the cut-points \\(\\mu_j\\) change across categories.\nThis is the proportional odds assumption. If the slopes differ across thresholds, the single \\(\\beta\\) is an average that fits badly at the ends of the scale. Check it with auxiliary binary logits for each split (\\(Y &gt; 1\\), \\(Y &gt; 2\\), …) or a Brant test. If it fails: regroup the categories when theory allows, fit a multinomial logit, or fit a partial proportional odds model.\n\n\nExample. Intention to apply to a postgraduate programme (not likely, somewhat likely, very likely), regressed on parents with higher education (\\(pared\\)), public university and GPA. Data from the UCLA OARC ordered logit example.\nEstimates. \\(\\hat\\beta_{pared} = 1.048\\), \\(\\hat\\beta_{public} = -0.059\\) (not significant), \\(\\hat\\beta_{GPA} = 0.616\\). Cut-points \\(\\hat\\mu_1 = 2.2\\) and \\(\\hat\\mu_2 = 4.3\\) on the latent scale.\n\nOdds ratios. \\(e^{1.048} = 2.85\\): students whose parents hold a degree have 2.85 times the odds of being in a higher category, about 185% more. Equivalently, their odds of being in a lower category are \\(1/2.85 = 0.35\\), 65% lower. \\(e^{0.616} = 1.85\\): each GPA point raises the odds of a higher category by 85%. For public universities \\(e^{-0.059} = 0.94\\), with no evidence of an effect.\n\n\nProfiles make the model concrete. With GPA fixed at 3.5, a student from a private university whose parents hold postgraduate degrees has a 73% predicted probability of being very likely to apply; a student from a public university whose parents hold no degree, 47%."
+  },
+  {
+    "objectID": "03.topics/W3_Logistic_Models/index.html#what-a-p-value-says-and-p-hacking",
+    "href": "03.topics/W3_Logistic_Models/index.html#what-a-p-value-says-and-p-hacking",
+    "title": "W3. Logit and ordered logit models",
+    "section": "8. What a p-value says, and p-hacking",
+    "text": "8. What a p-value says, and p-hacking\nThe p-value is the probability of a result like the one observed, or more extreme, if the null hypothesis were true. A p-value of 0.01 does not mean a 1% probability that the result is due to chance.\n\nThe 0.05 threshold is a convention, and it only controls false positives if the analysis is fixed in advance.\nThe sample size, the hypotheses and the test, the control variables, and the rules for excluding cases and handling missing data must be set before looking at the data. Exploratory analyses need a stricter threshold.\n\n\nSimmons, Nelson and Simonsohn (2011) show how flexibility inflates false positives. A researcher who starts with 10 observations per group and tests after each new one finds a significant effect in 22% of cases when there is none. Reporting only one of two outcomes, adding observations after a non-significant result, adding a control or dropping one of three conditions each raise the false positive rate above the nominal 5%. Selecting the specification that crosses \\(p \\le 0.05\\) is p-hacking.\n\nThe interactive tool shows how \\(\\alpha\\), \\(\\beta\\) and the sample size trade off: alpha, beta and power."
+  },
+  {
+    "objectID": "03.topics/W3_Logistic_Models/index.html#check-your-reading",
+    "href": "03.topics/W3_Logistic_Models/index.html#check-your-reading",
+    "title": "W3. Logit and ordered logit models",
+    "section": "Check your reading",
+    "text": "Check your reading\n\n\nThe probability that a business survives is 0.75. What are the odds and the log-odds of survival?\nIn a logit, \\(\\hat\\beta = -0.89\\) for informal firms. What is the odds ratio, and how much do the odds of survival change?\nUse the 0.25 rule to bound the effect on the probability of a coefficient of 0.804.\nIn the ordered logit, why can a positive \\(\\beta_k\\) lower the probability of a middle category?\nA coefficient has p = 0.04 after the analyst tried five sets of controls. Why is that p-value weaker evidence than it looks?\n\n\n\n\n\n\n\n\nTipAnswers\n\n\n\n\n\n\nOdds \\(= 0.75/0.25 = 3\\); log-odds \\(= \\ln 3 = 1.10\\).\n\\(e^{-0.89} = 0.41\\): the odds of survival for informal firms are 0.41 times those of formal firms, a 59% reduction.\nAt most \\(0.25 \\times 0.804 = 0.20\\), about 20 percentage points, reached where the predicted probability is 0.5.\nA positive \\(\\beta_k\\) moves probability mass up the scale. The middle category gains mass from below and loses it to the category above; the net change depends on the thresholds and on \\(x\\).\nEach specification is another chance of a false positive. With five tries the probability of at least one \\(p \\le 0.05\\) when there is no effect is well above 5%, so the reported p-value overstates the evidence."
+  },
+  {
+    "objectID": "03.topics/W3_Logistic_Models/index.html#readings",
+    "href": "03.topics/W3_Logistic_Models/index.html#readings",
+    "title": "W3. Logit and ordered logit models",
+    "section": "Readings",
+    "text": "Readings\n\nCroissant, Y. (2024). Microeconometrics with R. Chapman and Hall/CRC. Chapter on binomial models.\nCameron, A. C., and Trivedi, P. K. (2005). Microeconometrics: Methods and applications. Cambridge University Press. Chapters 14 and 15.\nUCLA OARC. Logit regression and ordinal logistic regression, R data analysis examples.\nSimmons, J. P., Nelson, L. D., and Simonsohn, U. (2011). False-positive psychology. Psychological Science, 22(11), 1359-1366.\nBruns, S. B., and Ioannidis, J. P. A. (2016). P-curve and p-hacking in observational research. PLoS ONE, 11(2), e0149144."
   }
 ]
