@@ -1,6 +1,14 @@
 ---
 title: "W2. Reviewing the literature"
 subtitle: "From a topic to a map of what is known, and where your study fits"
+execute:
+  freeze: auto
+  warning: false
+  message: false
+format:
+  html:
+    code-fold: true
+    code-summary: "Show the code"
 ---
 
 [Literature review]{.pill-section} [Week 2]{.pill-amber}
@@ -128,16 +136,125 @@ The map shows the reader, and you, where your study sits: which theory it uses, 
 
 ## Going deeper {#going-deeper}
 
-::: {.callout-note collapse="true" title="1. Systematic reviews (Xiao and Watson, 2019)"}
-A systematic review applies the protocol of section 3 strictly and reports it: the full search strings, the databases and dates, and a flow diagram with the number of records found, screened, excluded (with reasons) and included. The point is reproducibility: another researcher following your protocol should reach the same set of studies. A narrative review, the usual choice for a project, can borrow the protocol and the flow diagram without claiming to be exhaustive.
+The sections above showed how to plan, search, screen and map a review. This part goes into what makes a review trustworthy: a search that can be reproduced and whose completeness can be judged, a way to combine the numbers of different studies, and the bias that the published literature carries before you read it. It follows Xiao and Watson (2019) and Creswell and Creswell (2023), chapter 2. The numerical examples use illustrative studies, labelled as such; they are not real results.
+
+```{r}
+#| label: gd-setup
+library(ggplot2)
+num <- function(x, d = 2) formatC(unname(x), format = "f", digits = d, big.mark = ",")
+```
+
+### 1. A reproducible search: the protocol and the flow of records
+
+**Why it matters here.** Section 3 introduced the protocol. Its purpose is that another researcher could repeat your search and reach the same studies, and that a reader can see what was excluded and why. Without that, a review is a selection whose criteria are invisible.
+
+**What a protocol fixes in advance.** The question, in terms of population, exposure or intervention, comparison and outcome. The databases and the date of each search. The exact search strings. The inclusion and exclusion criteria, written so that two people would classify the same study in the same way. The data to extract from each study, and how its quality will be appraised.
+
+**The flow of records.** Every review loses records at each stage, and reporting the counts with the reasons is part of the result. An illustrative flow for the project:
+
+```{r}
+#| label: gd-flow
+flow <- data.frame(
+  stage = c("Records found (Scopus, WoS, ERIC)", "After removing duplicates", "After title and abstract screening",
+            "Full texts assessed", "Included in the review"),
+  records = c(642, 455, 61, 58, 23))
+flow$lost <- c(NA, -diff(flow$records))
+flow$reason <- c("", "Duplicates across databases", "Not university students, or no self-efficacy measure",
+                 "Full text not available", "School samples (12), English as first language (9), no speaking measure (14)")
+flow
+```
+
+::: reading
+Of 642 records, 23 studies end up in the review. The large drop at the title and abstract stage is normal: search strings are deliberately broad. What matters is that each exclusion has a stated reason tied to a criterion of the protocol, so that a reader who disagrees with a criterion can see exactly which studies it removed. Two reviewers screening independently, and reporting how often they agreed, make the screening itself checkable.
 :::
 
-::: {.callout-note collapse="true" title="2. From the review to the hypotheses"}
-In a quantitative study the review must end in what you will test. Each hypothesis should trace back to a branch of the map: "prior studies find that anxiety lowers speaking self-efficacy (branch: correlates); we expect club members to report less anxiety and higher self-efficacy". If a hypothesis has no branch, either the review is incomplete or the hypothesis is not grounded.
+### 2. How complete is a search? Recall and precision
+
+**Why it matters here.** Section 3 built a search string with OR within concepts and AND between them. Each choice trades two kinds of error: missing relevant studies, and drowning in irrelevant ones.
+
+**The two measures.** If the database contains $R$ relevant studies and your search returns $S$ records, of which $s$ are relevant:
+$$
+\text{recall} = \frac{s}{R}, \qquad \text{precision} = \frac{s}{S}
+$$
+Adding synonyms with OR raises recall and lowers precision; adding a concept with AND does the opposite. A review must favour recall, because a missed study cannot be screened, while an irrelevant one costs only reading time.
+
+**Estimating recall with a gold set.** $R$ is unknown, but you can approximate recall: before searching, list studies you already know are relevant (from a previous review or from experts), then check how many of them the search finds. If it finds 9 of 10 known studies, its recall is about 90%; if it finds 5, the string is missing synonyms, and the missing studies show which.
+
+```{r}
+#| label: gd-recall
+strings <- data.frame(
+  search = c("self-efficacy AND speaking AND university", "(self-efficacy OR confidence) AND (speaking OR oral) AND (university OR undergraduate*)",
+             "(self-efficacy OR confidence OR \"perceived competence\") AND (speaking OR oral OR EFL) AND (university OR undergraduate* OR \"higher education\")"),
+  records = c(48, 310, 640), relevant_found = c(9, 19, 23), gold_found = c(5, 8, 10))
+strings$precision <- round(strings$relevant_found / strings$records, 3)
+strings$recall_gold_set <- strings$gold_found / 10
+strings[, c("records", "precision", "recall_gold_set")]
+```
+
+::: reading
+In this illustrative comparison, the narrowest string returns few records and has the highest precision (`r num(100 * strings$precision[1], 0)`% of its records are relevant), but it finds only half of the ten known studies. The broadest finds all ten at the cost of reading 640 records. The gold set turns "is my search good enough?" into a number you can report.
 :::
 
-::: {.callout-note collapse="true" title="3. Snowballing"}
-Two quick ways to complete a search: backward snowballing reads the references of your best studies; forward snowballing looks for later studies that cite them (the "cited by" link in Google Scholar or Scopus). Record both in the protocol so the reader knows how each study entered the review.
+### 3. Combining studies: a common effect size and a weighted average
+
+**Why it matters here.** A review often ends with "most studies find a positive association". That sentence ignores how large the effects are and how precise each study is. When studies report comparable quantities, they can be combined.
+
+**A common scale.** Studies of a difference between groups usually report means and standard deviations on different scales. The standardized mean difference puts them on one:
+$$
+d = \frac{\bar y_1 - \bar y_2}{s_p}, \qquad s_p = \sqrt{\frac{(n_1-1)s_1^2 + (n_2-1)s_2^2}{n_1 + n_2 - 2}}, \qquad \mathrm{Var}(d) \approx \frac{n_1 + n_2}{n_1 n_2} + \frac{d^2}{2(n_1 + n_2)}
+$$
+$d$ is the difference in standard deviations. Its variance shrinks with the sample sizes.
+
+**The weighted average.** Weight each study by the inverse of its variance, so that precise studies count more:
+$$
+\hat\theta = \frac{\sum_i w_i d_i}{\sum_i w_i}, \qquad w_i = \frac{1}{\mathrm{Var}(d_i)}, \qquad se(\hat\theta) = \frac{1}{\sqrt{\sum_i w_i}}
+$$
+
+**Do the studies agree?** Cochran's $Q = \sum_i w_i (d_i - \hat\theta)^2$ compares the spread of the effects with what sampling error alone would produce, and $I^2 = \max(0, (Q - (k-1))/Q)$ is the share of the spread due to real differences between studies.
+
+```{r}
+#| label: gd-meta
+st <- data.frame(study = paste("Study", LETTERS[1:6]),          # illustrative studies, not real results
+  m1 = c(3.6, 3.4, 3.9, 3.5, 3.3, 3.8), m2 = c(3.2, 3.3, 3.2, 3.1, 3.2, 3.3),
+  s1 = c(0.8, 0.9, 0.7, 0.8, 1.0, 0.9), s2 = c(0.8, 0.9, 0.8, 0.9, 1.0, 0.8),
+  n1 = c(40, 120, 35, 80, 200, 60), n2 = c(40, 115, 30, 85, 210, 55))
+st$sp <- sqrt(((st$n1 - 1) * st$s1^2 + (st$n2 - 1) * st$s2^2) / (st$n1 + st$n2 - 2))
+st$d  <- (st$m1 - st$m2) / st$sp
+st$v  <- (st$n1 + st$n2) / (st$n1 * st$n2) + st$d^2 / (2 * (st$n1 + st$n2))
+w <- 1 / st$v; theta <- sum(w * st$d) / sum(w); se_t <- 1 / sqrt(sum(w))
+Q <- sum(w * (st$d - theta)^2); I2 <- max(0, (Q - (nrow(st) - 1)) / Q)
+round(st[, c("n1", "n2", "d", "v")], 3)
+c(pooled_d = theta, se = se_t, lower = theta - 1.96 * se_t, upper = theta + 1.96 * se_t, Q = Q, I2 = I2, unweighted_mean_d = mean(st$d))
+```
+
+::: reading
+In this illustrative set, conversation practice is associated with speaking self-efficacy about `r num(theta, 2)` standard deviations higher, with a 95% interval of [`r num(theta - 1.96 * se_t, 2)`, `r num(theta + 1.96 * se_t, 2)`]. The two small studies with large effects pull the unweighted mean up to `r num(mean(st$d), 2)`; weighting by precision gives the large studies their due. $I^2$ = `r num(100 * I2, 0)`% says how much of the spread between studies reflects real differences, which the review should then try to explain (different populations, measures or intensities of practice).
+:::
+
+### 4. The literature you find is already biased: publication bias
+
+**Why it matters here.** A review can be flawless in its search and still mislead, if the studies that exist in print are not a fair sample of the studies that were done. Studies with significant results are more likely to be published, a selection that links this week to the p-values of the second deck and of week 3.
+
+**A simulation.** Suppose many small studies estimate an effect whose true size is modest, $d$ = 0.15. Studies with $p < 0.05$ are always published; the rest are published only 20% of the time.
+
+```{r}
+#| label: gd-pubbias
+#| fig-height: 3.6
+set.seed(2026)
+k <- 400; n <- sample(20:200, k, replace = TRUE)
+se_d <- sqrt(2 / n); d_obs <- rnorm(k, 0.15, se_d)
+p <- 2 * pnorm(-abs(d_obs / se_d))
+published <- p < 0.05 | runif(k) < 0.20
+pool <- function(d, s) sum(d / s^2) / sum(1 / s^2)
+c(true_effect = 0.15, pooled_all_studies = pool(d_obs, se_d), pooled_published = pool(d_obs[published], se_d[published]),
+  share_published = mean(published))
+ggplot(data.frame(d_obs, se_d, published), aes(d_obs, se_d, colour = published)) + geom_point(alpha = 0.6) +
+  scale_y_reverse() + scale_colour_manual(values = c("FALSE" = "#BFBFBF", "TRUE" = "#800000"), labels = c("Not published", "Published")) +
+  geom_vline(xintercept = 0.15, linetype = "dashed") + labs(x = "Estimated effect d", y = "Standard error (small studies at the bottom)")
+```
+
+::: reading
+Pooling all the studies that were done recovers the true effect of 0.15. Pooling only the published ones gives `r num(pool(d_obs[published], se_d[published]), 2)`: the literature overstates the effect, because small studies that happened to find large effects were published and small studies that found nothing were not. The funnel plot shows the trace: among the small, imprecise studies at the bottom, the published ones sit on the right. When a review finds many small studies with large effects and few with small ones, publication bias is a likely explanation, and the pooled effect should be read as an upper bound.
 :::
 
 ## Readings {#readings}

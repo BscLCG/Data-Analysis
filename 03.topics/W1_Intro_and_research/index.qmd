@@ -1,6 +1,14 @@
 ---
 title: "W1. Research approaches, problems and questions"
 subtitle: "Choosing a design before choosing a method"
+execute:
+  freeze: auto
+  warning: false
+  message: false
+format:
+  html:
+    code-fold: true
+    code-summary: "Show the code"
 ---
 
 [Research design]{.pill-section} [Week 1]{.pill-amber}
@@ -130,25 +138,110 @@ The first deck discusses how language models work and how they may and may not b
 
 ## Going deeper {#going-deeper}
 
-::: {.callout-note collapse="true" title="1. Four threats that a design must answer (Creswell, chapter 8)"}
-**Internal validity.** Could something other than the treatment explain the result? History, maturation, selection and attrition are the usual suspects.
+The sections above showed how to move from a problem to a design. This part develops the reasons behind the main design choices: what can go wrong in a study, why some designs protect against it and others do not, and how to write the questions that make the design explicit. It follows Creswell and Creswell (2023), chapters 1, 6, 7 and 8, and Vogt (2008). Each section starts from a decision of the page, develops it in full and works it out with the project's data or with a simulation.
 
-**External validity.** Would the result hold in other people, places or times? It depends on how the sample was drawn.
+```{r}
+#| label: gd-setup
+library(ggplot2)
+se <- read.csv("../../05.data/DataSet_english_selfefficacy.csv")
+se$speak <- rowMeans(se[, paste0("speak", 1:4)])
+num <- function(x, d = 2) formatC(unname(x), format = "f", digits = d, big.mark = ",")
+```
 
-**Construct validity.** Do the measures capture the concepts? A self-efficacy scale must measure belief in one's ability, not ability itself.
+### 1. The four threats a design must answer
 
-**Statistical conclusion validity.** Are the inferences from the data sound? Low power, violated assumptions and many tests threaten it.
+**Why it matters here.** Section 3 chose designs by answering six questions. Underneath those questions are four ways a study can be wrong. A design is good to the extent that it rules them out before the data arrive (Creswell, chapter 8).
 
-A design is a plan to answer these four questions before the data arrive.
+| Threat | The question it asks | How it appears in the project | What the design can do |
+|---|---|---|---|
+| Internal validity | Could something other than the treatment explain the result? | Students who join the club are already more confident; self-efficacy rises with semesters anyway | Random assignment; a comparison group measured before and after |
+| External validity | Would the result hold for other people, places or times? | Only volunteers answer the survey; the study runs in one semester | Probability sampling; describing the population and the setting |
+| Construct validity | Do the measures capture the concepts? | A self-efficacy item that really asks about grades measures ability, not belief | Validated scales, pilots, item analysis (week 5) |
+| Statistical conclusion validity | Are the inferences from the data sound? | 30 students, many outcomes tested, the most significant one reported | Power analysis, a primary outcome fixed in advance |
+
+The first two are developed below with numbers, because they are the ones a design decides once and for all.
+
+### 2. Internal validity: why a before-and-after comparison is not enough
+
+**The problem.** A simple design for the conversation club measures speaking self-efficacy at the start and at the end of the semester for club members, and reports the change. But self-efficacy also changes without the club: students take English classes, gain experience, mature. The before-and-after change mixes the club with everything else that happened in the semester (history and maturation, in Creswell's list).
+
+**The fix.** Add a comparison group measured at the same two moments. The change in the comparison group estimates what would have happened without the club; subtracting it isolates the club. With $\bar y$ the group means:
+$$
+\widehat{\text{effect}} = \underbrace{(\bar y_{\text{club, after}} - \bar y_{\text{club, before}})}_{\text{change with the club}} - \underbrace{(\bar y_{\text{comparison, after}} - \bar y_{\text{comparison, before}})}_{\text{change without it}}
+$$
+This difference in differences removes any change common to both groups. It assumes that, without the club, both groups would have changed by the same amount.
+
+```{r}
+#| label: gd-maturation
+set.seed(2026)
+n <- 400; club <- rbinom(n, 1, 0.5)
+before <- rnorm(n, 50, 10)
+maturation <- 6; true_effect <- 4
+after <- before + maturation + true_effect * club + rnorm(n, 0, 5)
+pre_post <- mean(after[club == 1] - before[club == 1])
+did <- pre_post - mean(after[club == 0] - before[club == 0])
+c(true_effect = true_effect, before_after_club_only = pre_post, difference_in_differences = did)
+```
+
+::: reading
+In this simulated semester every student gains 6 points of speaking self-efficacy from classes and experience, and the club adds 4 more. The before-and-after comparison of club members reports a gain of `r num(pre_post, 1)` points and would credit all of it to the club. Subtracting the change of the comparison group recovers about 4. A study design that lacks a comparison group cannot separate the program from the passage of time, however careful the measurement.
 :::
 
-::: {.callout-note collapse="true" title="2. Why design, not analysis, makes a causal claim"}
-The causal effect of the club on a student is the difference between her self-efficacy with and without the club; only one is ever observed. A comparison of members and non-members estimates the effect only if the two groups would have had the same self-efficacy without the club. Random assignment makes that true by construction. No regression after the fact can create it; it can only adjust for differences that were measured. That is why Vogt insists on causal considerations at the planning stage (problem deck, slide 12).
+### 3. External validity: what volunteers do to an estimate
+
+**The problem.** If the survey of the project is answered by whoever wants to answer it, the students who respond may not be like those who do not. Students who feel confident about English are plausibly more willing to answer a survey about English. The estimate then describes the volunteers, not FIGRI.
+
+**The development.** Suppose each student responds with a probability $\pi_i$ that rises with their self-efficacy $y_i$. The mean of the respondents is a weighted mean of the population, with weights $\pi_i$:
+$$
+E(\bar y_{\text{respondents}}) \approx \frac{\sum_i \pi_i\,y_i}{\sum_i \pi_i} = \bar y + \frac{\mathrm{Cov}(\pi, y)}{\bar\pi}
+$$
+The bias is the covariance between the propensity to respond and the outcome, divided by the response rate. It is zero only if response is unrelated to the outcome, and it does not shrink with more respondents.
+
+We treat the 1,500 students of the project file as the population and let the probability of answering rise with speaking self-efficacy.
+
+```{r}
+#| label: gd-volunteers
+set.seed(2026)
+pi_resp <- plogis(-2 + 0.8 * (se$speak - mean(se$speak)))
+vol <- replicate(2000, { r <- rbinom(nrow(se), 1, pi_resp); mean(se$speak[r == 1]) })
+rnd <- replicate(2000, mean(sample(se$speak, round(sum(pi_resp)))))
+c(population_mean = mean(se$speak), response_rate = mean(pi_resp),
+  mean_volunteers = mean(vol), mean_random_sample = mean(rnd),
+  predicted_bias = cov(pi_resp, se$speak) / mean(pi_resp), observed_bias = mean(vol) - mean(se$speak))
+```
+
+::: reading
+About `r num(100 * mean(pi_resp), 0)`% of students answer. The volunteers' mean speaking self-efficacy is `r num(mean(vol), 2)` on the 1 to 5 scale, against `r num(mean(se$speak), 2)` in the population; a random sample of the same size is centred on the truth. The bias predicted by the covariance formula matches the simulated one. The survey would conclude that FIGRI students are more confident than they are, precisely about the students the Faculty most needs to reach.
 :::
 
-::: {.callout-note collapse="true" title="3. Multiparadigm research (Gioia and Pitre, 1990)"}
-Paradigms are not only labels for studies; they are lenses that see different parts of the same phenomenon. Gioia and Pitre propose using several lenses on purpose and building theory in the zones where they meet. This is the philosophical basis for treating a quantitative and a qualitative strand as complementary rather than rival.
-:::
+### 4. Writing the purpose, the questions and the hypotheses
+
+**Why it matters here.** Section 4 contrasted weak and strong questions. Creswell (chapters 6 and 7) gives scripts that force each element of the design into the text. Filling them in is a test of whether the design is complete.
+
+**Quantitative purpose statement.** "The purpose of this [design] study is to test [theory] by relating [independent variable] to [dependent variable], controlling for [controls], for [participants] at [site]."
+
+> The purpose of this cross-sectional survey study is to test self-efficacy theory by relating participation in the conversation club to speaking self-efficacy, controlling for semester and placement score, for undergraduate students of FIGRI at Universidad Externado.
+
+**Qualitative purpose statement.** "The purpose of this [strategy] study is to [understand, describe] the [central phenomenon] for [participants] at [site]."
+
+> The purpose of this phenomenological study is to understand how FIGRI undergraduates experience speaking English in class.
+
+**Mixed methods purpose statement.** It names the design, both strands and the reason for mixing.
+
+> This explanatory sequential study first surveys FIGRI undergraduates to relate club participation to speaking self-efficacy, and then interviews students with low self-efficacy despite high exposure, to explain the survey results.
+
+**From question to hypotheses.** A quantitative question becomes a pair of testable hypotheses with a direction:
+
+| Element | Project |
+|---|---|
+| Research question | Is club participation associated with speaking self-efficacy, holding semester and placement fixed? |
+| Null hypothesis | $H_0$: among students with the same semester and placement, mean speaking self-efficacy is the same for club members and non-members |
+| Alternative hypothesis | $H_1$: club members report higher speaking self-efficacy than comparable non-members |
+| Independent variable | Club participation, 1 if attended at least 8 sessions in the semester |
+| Dependent variable | Mean of the four speaking items, 1 to 5 |
+| Controls | Semester (1 to 10), placement score (0 to 100) |
+
+Each row of the table is a decision the DOA must justify: the threshold of 8 sessions, the scale, the controls. Writing them down before collecting data is what makes the later analysis confirmatory rather than exploratory.
 
 ## Readings {#readings}
 

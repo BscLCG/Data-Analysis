@@ -264,7 +264,14 @@ window.Quarto = {
   <li><a href="#moderation-an-effect-that-depends-on-who-you-are" id="toc-moderation-an-effect-that-depends-on-who-you-are" class="nav-link" data-scroll-target="#moderation-an-effect-that-depends-on-who-you-are">4. Moderation: an effect that depends on who you are</a></li>
   <li><a href="#theory-in-qualitative-and-mixed-studies" id="toc-theory-in-qualitative-and-mixed-studies" class="nav-link" data-scroll-target="#theory-in-qualitative-and-mixed-studies">5. Theory in qualitative and mixed studies</a></li>
   <li><a href="#practice" id="toc-practice" class="nav-link" data-scroll-target="#practice">Practice</a></li>
-  <li><a href="#going-deeper" id="toc-going-deeper" class="nav-link" data-scroll-target="#going-deeper">Going deeper</a></li>
+  <li><a href="#going-deeper" id="toc-going-deeper" class="nav-link" data-scroll-target="#going-deeper">Going deeper</a>
+  <ul class="collapse">
+  <li><a href="#why-total-direct-indirect-is-exact-and-when-it-stops-being-exact" id="toc-why-total-direct-indirect-is-exact-and-when-it-stops-being-exact" class="nav-link" data-scroll-target="#why-total-direct-indirect-is-exact-and-when-it-stops-being-exact">1. Why total = direct + indirect is exact, and when it stops being exact</a></li>
+  <li><a href="#how-uncertain-is-the-indirect-effect-the-bootstrap" id="toc-how-uncertain-is-the-indirect-effect-the-bootstrap" class="nav-link" data-scroll-target="#how-uncertain-is-the-indirect-effect-the-bootstrap">2. How uncertain is the indirect effect: the bootstrap</a></li>
+  <li><a href="#what-a-causal-mediation-requires-the-confounder-nobody-assigns" id="toc-what-a-causal-mediation-requires-the-confounder-nobody-assigns" class="nav-link" data-scroll-target="#what-a-causal-mediation-requires-the-confounder-nobody-assigns">3. What a causal mediation requires: the confounder nobody assigns</a></li>
+  <li><a href="#reporting-a-moderation-effects-by-group-with-their-uncertainty" id="toc-reporting-a-moderation-effects-by-group-with-their-uncertainty" class="nav-link" data-scroll-target="#reporting-a-moderation-effects-by-group-with-their-uncertainty">4. Reporting a moderation: effects by group with their uncertainty</a></li>
+  <li><a href="#which-variables-to-control-confounders-mediators-and-colliders" id="toc-which-variables-to-control-confounders-mediators-and-colliders" class="nav-link" data-scroll-target="#which-variables-to-control-confounders-mediators-and-colliders">5. Which variables to control: confounders, mediators and colliders</a></li>
+  </ul></li>
   <li><a href="#readings" id="toc-readings" class="nav-link" data-scroll-target="#readings">Readings</a></li>
   </ul>
 </nav>
@@ -541,56 +548,138 @@ se = \beta_0 + \beta_1\, club + \beta_2\, bilingual + \beta_3\, (club \times bil
 </section>
 <section id="going-deeper" class="level2">
 <h2 class="anchored" data-anchor-id="going-deeper">Going deeper</h2>
-<div class="callout callout-style-default callout-note callout-titled" title="1. Why c = c' + ab is exact in OLS">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Why c = c’ + ab is exact in OLS
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-5" class="callout-5-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<p>Write the three regressions with the same controls <span class="math inline">\(W\)</span>: <span class="math inline">\(y = c\,x + W\gamma_1 + e_1\)</span>, <span class="math inline">\(m = a\,x + W\gamma_2 + e_2\)</span> and <span class="math inline">\(y = c'\,x + b\,m + W\gamma_3 + e_3\)</span>. Substitute the second into the third: <span class="math display">\[
-y = c'\,x + b\,(a\,x + W\gamma_2 + e_2) + W\gamma_3 + e_3 = (c' + ab)\,x + W(\gamma_3 + b\gamma_2) + (b\,e_2 + e_3)
-\]</span> By the omitted-variable formula, the OLS slope on <span class="math inline">\(x\)</span> in the short regression equals <span class="math inline">\(c' + b \times\)</span> (slope of <span class="math inline">\(m\)</span> on <span class="math inline">\(x\)</span> given <span class="math inline">\(W\)</span>) <span class="math inline">\(= c' + ab\)</span>, exactly, in any sample. With nonlinear models such as the logit the identity no longer holds, and other methods are needed.</p>
-</div>
-</div>
-</div>
-<div class="callout callout-style-default callout-note callout-titled" title="2. A confidence interval for ab: the bootstrap">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>A confidence interval for ab: the bootstrap
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-6" class="callout-6-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<p>The product <span class="math inline">\(\hat a \hat b\)</span> is not normally distributed in small samples, so its usual standard error is unreliable. The bootstrap resamples students with replacement, re-estimates <span class="math inline">\(a\)</span> and <span class="math inline">\(b\)</span> in each resample, and takes the 2.5th and 97.5th percentiles of the products as the 95% interval. The lab does it with 2,000 resamples.</p>
+<p>The sections above turned a theory into variables with roles, and estimated a mediation and a moderation. This part explains when those estimates mean what we want them to mean, following Creswell and Creswell (2023), chapter 3, for the role of theory, and the regression algebra of Wooldridge (2018), chapter 3. Each section starts from a claim the page made, develops it step by step and checks it with the conversation club data or with a simulation where the truth is known.</p>
+<section id="why-total-direct-indirect-is-exact-and-when-it-stops-being-exact" class="level3">
+<h3 class="anchored" data-anchor-id="why-total-direct-indirect-is-exact-and-when-it-stops-being-exact">1. Why total = direct + indirect is exact, and when it stops being exact</h3>
+<p><strong>Why it matters here.</strong> Section 3 found that the total effect of the club equals the direct effect plus <span class="math inline">\(a \times b\)</span> to every decimal. That is not a coincidence of these data, and it is not true for every model.</p>
+<p><strong>The development.</strong> With the same controls <span class="math inline">\(W\)</span> in the three regressions, <span class="math display">\[
+y = c\,x + W\gamma_1 + e_1, \qquad m = a\,x + W\gamma_2 + e_2, \qquad y = c'\,x + b\,m + W\gamma_3 + e_3
+\]</span> The total effect <span class="math inline">\(c\)</span> is the coefficient of a regression that omits <span class="math inline">\(m\)</span>. By the omitted-variable formula of OLS, which holds exactly in any sample, the coefficient on <span class="math inline">\(x\)</span> when <span class="math inline">\(m\)</span> is omitted equals the coefficient when it is included plus the effect of <span class="math inline">\(m\)</span> times the slope of <span class="math inline">\(m\)</span> on <span class="math inline">\(x\)</span> given <span class="math inline">\(W\)</span>: <span class="math display">\[
+\hat c = \hat c' + \hat b\,\hat a
+\]</span> It is an algebraic identity of least squares with linear models and the same sample.</p>
+<p><strong>When it fails.</strong> In a nonlinear model such as the logit, coefficients are on the log-odds scale, and adding a variable rescales all the others even if it is unrelated to <span class="math inline">\(x\)</span>. The identity breaks.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>high <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(cc<span class="sc">$</span>se_speak <span class="sc">&gt;</span> <span class="fu">median</span>(cc<span class="sc">$</span>se_speak))</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>lt <span class="ot">&lt;-</span> <span class="fu">glm</span>(high <span class="sc">~</span> club <span class="sc">+</span> semester <span class="sc">+</span> placement, <span class="at">family =</span> binomial, <span class="at">data =</span> cc)</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>ld <span class="ot">&lt;-</span> <span class="fu">glm</span>(high <span class="sc">~</span> club <span class="sc">+</span> anxiety <span class="sc">+</span> semester <span class="sc">+</span> placement, <span class="at">family =</span> binomial, <span class="at">data =</span> cc)</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">linear_total =</span> <span class="fu">unname</span>(c_total), <span class="at">linear_direct_plus_ab =</span> <span class="fu">unname</span>(c_direct <span class="sc">+</span> a <span class="sc">*</span> b),</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">logit_total =</span> <span class="fu">unname</span>(<span class="fu">coef</span>(lt)[<span class="st">"club"</span>]),</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">logit_direct_plus_ab =</span> <span class="fu">unname</span>(<span class="fu">coef</span>(ld)[<span class="st">"club"</span>] <span class="sc">+</span> a <span class="sc">*</span> <span class="fu">coef</span>(ld)[<span class="st">"anxiety"</span>]))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>         linear_total linear_direct_plus_ab           logit_total 
+            10.700967             10.700967              2.003439 
+ logit_direct_plus_ab 
+             2.440822 </code></pre>
 </div>
 </div>
+<div class="reading">
+<p>With the continuous outcome and OLS, total and direct plus indirect coincide. With a binary version of the outcome and a logit, they do not: 2.003 against 2.441. Mediation with binary or ordered outcomes needs methods built for it, which estimate the effects on the probability scale.</p>
 </div>
-<div class="callout callout-style-default callout-note callout-titled" title="3. What a causal mediation needs">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
+</section>
+<section id="how-uncertain-is-the-indirect-effect-the-bootstrap" class="level3">
+<h3 class="anchored" data-anchor-id="how-uncertain-is-the-indirect-effect-the-bootstrap">2. How uncertain is the indirect effect: the bootstrap</h3>
+<p><strong>Why it matters here.</strong> The indirect effect is a product of two estimates, <span class="math inline">\(\hat a\hat b\)</span>. Its uncertainty combines both, and the product of two approximately normal estimates is not normal: its distribution is skewed, especially with small samples.</p>
+<p><strong>The normal-theory approximation (Sobel).</strong> A first-order approximation, the delta method applied to a product, gives <span class="math display">\[
+se(\hat a\hat b) \approx \sqrt{\hat b^2\,se(\hat a)^2 + \hat a^2\,se(\hat b)^2}
+\]</span> and an interval <span class="math inline">\(\hat a\hat b \pm 1.96\,se\)</span>, symmetric by construction.</p>
+<p><strong>The bootstrap.</strong> Resample students with replacement, re-estimate <span class="math inline">\(a\)</span> and <span class="math inline">\(b\)</span> in each resample, keep the product, and take the 2.5th and 97.5th percentiles of the products. It makes no assumption about the shape of the distribution of <span class="math inline">\(\hat a\hat b\)</span>, so the interval can be asymmetric.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>ab_boot <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">1000</span>, { s <span class="ot">&lt;-</span> cc[<span class="fu">sample</span>(<span class="fu">nrow</span>(cc), <span class="at">replace =</span> <span class="cn">TRUE</span>), ]</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coef</span>(<span class="fu">lm</span>(anxiety <span class="sc">~</span> club <span class="sc">+</span> semester <span class="sc">+</span> placement, s))[<span class="st">"club"</span>] <span class="sc">*</span> <span class="fu">coef</span>(<span class="fu">lm</span>(se_speak <span class="sc">~</span> club <span class="sc">+</span> anxiety <span class="sc">+</span> semester <span class="sc">+</span> placement, s))[<span class="st">"anxiety"</span>] })</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>se_a <span class="ot">&lt;-</span> <span class="fu">summary</span>(m_a)<span class="sc">$</span>coefficients[<span class="st">"club"</span>, <span class="dv">2</span>]; se_b <span class="ot">&lt;-</span> <span class="fu">summary</span>(m_b)<span class="sc">$</span>coefficients[<span class="st">"anxiety"</span>, <span class="dv">2</span>]</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>sobel <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(b<span class="sc">^</span><span class="dv">2</span> <span class="sc">*</span> se_a<span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> a<span class="sc">^</span><span class="dv">2</span> <span class="sc">*</span> se_b<span class="sc">^</span><span class="dv">2</span>)</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="fu">rbind</span>(<span class="at">bootstrap_percentile =</span> <span class="fu">quantile</span>(ab_boot, <span class="fu">c</span>(<span class="fl">0.025</span>, <span class="fl">0.975</span>)),</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>      <span class="at">sobel_normal =</span> <span class="fu">unname</span>(a <span class="sc">*</span> b) <span class="sc">+</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">1</span>, <span class="dv">1</span>) <span class="sc">*</span> <span class="fl">1.96</span> <span class="sc">*</span> <span class="fu">unname</span>(sobel))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>                         2.5%    97.5%
+bootstrap_percentile 4.109965 5.522503
+sobel_normal         4.117865 5.533625</code></pre>
 </div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>What a causal mediation needs
 </div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+<div class="reading">
+<p>With 1,500 students the two intervals are close, and both exclude zero: the indirect effect through anxiety is estimated precisely. With a small sample, for example a class of 40, the bootstrap interval would be visibly asymmetric and the Sobel interval misleading. The bootstrap is the standard choice; report the number of resamples and the seed.</p>
 </div>
-<div id="callout-7" class="callout-7-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<p>Two conditions, often called sequential ignorability: the treatment is as good as random given the controls, and the mediator is as good as random given the treatment and the controls. The second rarely holds by design, because nobody assigns anxiety. Sensitivity analysis asks how strong an unmeasured confounder of the mediator would have to be to make the indirect effect disappear.</p>
+</section>
+<section id="what-a-causal-mediation-requires-the-confounder-nobody-assigns" class="level3">
+<h3 class="anchored" data-anchor-id="what-a-causal-mediation-requires-the-confounder-nobody-assigns">3. What a causal mediation requires: the confounder nobody assigns</h3>
+<p><strong>Why it matters here.</strong> Section 3 warned that <span class="math inline">\(a \times b\)</span> is a causal channel only under assumptions. Even if the club were assigned by lottery, anxiety would not be. What goes wrong, and by how much?</p>
+<p><strong>The assumptions.</strong> Two conditions, often called sequential ignorability. First, given the controls, club membership is as good as random with respect to both anxiety and self-efficacy. Second, given club membership and the controls, anxiety is as good as random with respect to self-efficacy. The second is the hard one: something unmeasured, such as a student’s general confidence, could lower anxiety and raise self-efficacy at the same time.</p>
+<p><strong>A simulation with the truth known.</strong> The club is assigned at random. It lowers anxiety by 10 points; each point of anxiety lowers self-efficacy by 0.4; the club also has a direct effect of 5. So the true indirect effect is <span class="math inline">\((-10)(-0.4) = 4\)</span>. An unmeasured confidence trait lowers anxiety and raises self-efficacy.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>med_sim <span class="ot">&lt;-</span> <span class="cf">function</span>(conf_strength) { n <span class="ot">&lt;-</span> <span class="dv">200000</span>; club <span class="ot">&lt;-</span> <span class="fu">rbinom</span>(n, <span class="dv">1</span>, <span class="fl">0.5</span>); conf <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n)</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  anx <span class="ot">&lt;-</span> <span class="dv">60</span> <span class="sc">-</span> <span class="dv">10</span> <span class="sc">*</span> club <span class="sc">-</span> conf_strength <span class="sc">*</span> conf <span class="sc">+</span> <span class="fu">rnorm</span>(n, <span class="dv">0</span>, <span class="dv">8</span>)</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>  se  <span class="ot">&lt;-</span> <span class="dv">40</span> <span class="sc">+</span> <span class="dv">5</span> <span class="sc">*</span> club <span class="sc">-</span> <span class="fl">0.4</span> <span class="sc">*</span> anx <span class="sc">+</span> conf_strength <span class="sc">*</span> conf <span class="sc">+</span> <span class="fu">rnorm</span>(n, <span class="dv">0</span>, <span class="dv">8</span>)</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>  a_h <span class="ot">&lt;-</span> <span class="fu">coef</span>(<span class="fu">lm</span>(anx <span class="sc">~</span> club))[<span class="st">"club"</span>]; b_h <span class="ot">&lt;-</span> <span class="fu">coef</span>(<span class="fu">lm</span>(se <span class="sc">~</span> club <span class="sc">+</span> anx))[<span class="st">"anx"</span>]</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="at">estimated_indirect =</span> <span class="fu">unname</span>(a_h <span class="sc">*</span> b_h), <span class="at">estimated_direct =</span> <span class="fu">unname</span>(<span class="fu">coef</span>(<span class="fu">lm</span>(se <span class="sc">~</span> club <span class="sc">+</span> anx))[<span class="st">"club"</span>])) }</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">rbind</span>(<span class="at">no_confounder =</span> <span class="fu">med_sim</span>(<span class="dv">0</span>), <span class="at">moderate_confounder =</span> <span class="fu">med_sim</span>(<span class="dv">4</span>), <span class="at">strong_confounder =</span> <span class="fu">med_sim</span>(<span class="dv">8</span>)), <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>                    estimated_indirect estimated_direct
+no_confounder                     3.98             4.99
+moderate_confounder               5.99             3.01
+strong_confounder                 9.01             0.00</code></pre>
 </div>
 </div>
+<div class="reading">
+<p>Without the confounder, the estimates recover the true indirect effect of 4 and the direct effect of 5. As the unmeasured trait grows stronger, <span class="math inline">\(b\)</span> is biased away from <span class="math inline">\(-0.4\)</span>, because students with low anxiety are also confident for reasons unrelated to anxiety. The indirect effect is overstated and the direct effect understated, although the club itself was randomized. Randomizing the treatment does not randomize the mediator.</p>
 </div>
+</section>
+<section id="reporting-a-moderation-effects-by-group-with-their-uncertainty" class="level3">
+<h3 class="anchored" data-anchor-id="reporting-a-moderation-effects-by-group-with-their-uncertainty">4. Reporting a moderation: effects by group with their uncertainty</h3>
+<p><strong>Why it matters here.</strong> Section 4 reported the effect of the club for each type of school. A complete report gives each effect with its standard error, and the test of whether they differ.</p>
+<p><strong>The development.</strong> In <span class="math inline">\(se = \beta_0 + \beta_1 club + \beta_2 bil + \beta_3 (club \times bil) + \dots\)</span>, the effect of the club for students from bilingual schools is <span class="math inline">\(\beta_1 + \beta_3\)</span>. Its variance uses the covariance of the two estimates: <span class="math display">\[
+\mathrm{Var}(\hat\beta_1 + \hat\beta_3) = \mathrm{Var}(\hat\beta_1) + \mathrm{Var}(\hat\beta_3) + 2\,\mathrm{Cov}(\hat\beta_1, \hat\beta_3)
+\]</span> The difference between the two group effects is <span class="math inline">\(\hat\beta_3\)</span> itself, so its <span class="math inline">\(t\)</span> test is the test of moderation.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>V <span class="ot">&lt;-</span> <span class="fu">vcov</span>(m_mod); bb <span class="ot">&lt;-</span> <span class="fu">coef</span>(m_mod)</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>eff <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">other_schools =</span> bb[[<span class="st">"club"</span>]], <span class="at">bilingual =</span> bb[[<span class="st">"club"</span>]] <span class="sc">+</span> bb[[<span class="st">"club:bilingual_school"</span>]])</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>se_eff <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fu">sqrt</span>(V[<span class="st">"club"</span>, <span class="st">"club"</span>]),</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>            <span class="fu">sqrt</span>(V[<span class="st">"club"</span>, <span class="st">"club"</span>] <span class="sc">+</span> V[<span class="st">"club:bilingual_school"</span>, <span class="st">"club:bilingual_school"</span>] <span class="sc">+</span> <span class="dv">2</span> <span class="sc">*</span> V[<span class="st">"club"</span>, <span class="st">"club:bilingual_school"</span>]))</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">cbind</span>(<span class="at">effect =</span> eff, <span class="at">se =</span> se_eff, <span class="at">lower =</span> eff <span class="sc">-</span> <span class="fl">1.96</span> <span class="sc">*</span> se_eff, <span class="at">upper =</span> eff <span class="sc">+</span> <span class="fl">1.96</span> <span class="sc">*</span> se_eff), <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>              effect   se lower upper
+other_schools   9.48 0.70  8.11 10.84
+bilingual       8.26 0.98  6.34 10.17</code></pre>
+</div>
+</div>
+<div class="reading">
+<p>Both effects are clearly positive, and their intervals overlap widely. The test of moderation is not whether each effect is significant but whether their difference is, and the interaction has p = 0.31. “Significant in one group and not in the other” is not evidence of moderation.</p>
+</div>
+</section>
+<section id="which-variables-to-control-confounders-mediators-and-colliders" class="level3">
+<h3 class="anchored" data-anchor-id="which-variables-to-control-confounders-mediators-and-colliders">5. Which variables to control: confounders, mediators and colliders</h3>
+<p><strong>Why it matters here.</strong> Section 2 gave each variable a role. The roles decide what to put in the regression, and there is a third trap besides omitting a confounder and controlling a mediator: controlling a collider.</p>
+<p><strong>The idea.</strong> A collider is a variable caused by two others. If club membership and bilingual schooling both raise the chance of being selected for an English debate team, then among team members the two will appear related even if they are independent in the population: a team member without bilingual schooling probably got in through the club. Controlling for, or selecting on, a collider creates an association that does not exist.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">50000</span>; club_s <span class="ot">&lt;-</span> <span class="fu">rbinom</span>(n, <span class="dv">1</span>, <span class="fl">0.3</span>); bil_s <span class="ot">&lt;-</span> <span class="fu">rbinom</span>(n, <span class="dv">1</span>, <span class="fl">0.3</span>)</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>team <span class="ot">&lt;-</span> <span class="fu">rbinom</span>(n, <span class="dv">1</span>, <span class="fu">plogis</span>(<span class="sc">-</span><span class="dv">3</span> <span class="sc">+</span> <span class="fl">2.5</span> <span class="sc">*</span> club_s <span class="sc">+</span> <span class="fl">2.5</span> <span class="sc">*</span> bil_s))</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">cor_population =</span> <span class="fu">cor</span>(club_s, bil_s), <span class="at">cor_among_team_members =</span> <span class="fu">cor</span>(club_s[team <span class="sc">==</span> <span class="dv">1</span>], bil_s[team <span class="sc">==</span> <span class="dv">1</span>]))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>        cor_population cor_among_team_members 
+           -0.00166561            -0.27301302 </code></pre>
+</div>
+</div>
+<div class="reading">
+<p>In the simulated population, club membership and bilingual schooling are independent (correlation near zero). Among debate team members, the correlation is strongly negative. A study that sampled only team members, or controlled for team membership, would conclude that the club substitutes for bilingual schooling, an artefact of selection. The rule: control confounders, not mediators, and never colliders. Drawing the causal scheme of section 2 before choosing controls is how you tell them apart.</p>
+</div>
+</section>
 </section>
 <section id="readings" class="level2">
 <h2 class="anchored" data-anchor-id="readings">Readings</h2>

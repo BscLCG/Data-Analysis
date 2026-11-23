@@ -106,6 +106,35 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script type="module" src="../../site_libs/quarto-ojs/quarto-ojs-runtime.js"></script>
 <link href="../../site_libs/quarto-ojs/quarto-ojs.css" rel="stylesheet">
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 </head>
 
@@ -234,7 +263,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#writing-the-question-and-the-hypothesis" id="toc-writing-the-question-and-the-hypothesis" class="nav-link" data-scroll-target="#writing-the-question-and-the-hypothesis">4. Writing the question and the hypothesis</a></li>
   <li><a href="#language-models-and-research" id="toc-language-models-and-research" class="nav-link" data-scroll-target="#language-models-and-research">5. Language models and research</a></li>
   <li><a href="#practice" id="toc-practice" class="nav-link" data-scroll-target="#practice">Practice</a></li>
-  <li><a href="#going-deeper" id="toc-going-deeper" class="nav-link" data-scroll-target="#going-deeper">Going deeper</a></li>
+  <li><a href="#going-deeper" id="toc-going-deeper" class="nav-link" data-scroll-target="#going-deeper">Going deeper</a>
+  <ul class="collapse">
+  <li><a href="#the-four-threats-a-design-must-answer" id="toc-the-four-threats-a-design-must-answer" class="nav-link" data-scroll-target="#the-four-threats-a-design-must-answer">1. The four threats a design must answer</a></li>
+  <li><a href="#internal-validity-why-a-before-and-after-comparison-is-not-enough" id="toc-internal-validity-why-a-before-and-after-comparison-is-not-enough" class="nav-link" data-scroll-target="#internal-validity-why-a-before-and-after-comparison-is-not-enough">2. Internal validity: why a before-and-after comparison is not enough</a></li>
+  <li><a href="#external-validity-what-volunteers-do-to-an-estimate" id="toc-external-validity-what-volunteers-do-to-an-estimate" class="nav-link" data-scroll-target="#external-validity-what-volunteers-do-to-an-estimate">3. External validity: what volunteers do to an estimate</a></li>
+  <li><a href="#writing-the-purpose-the-questions-and-the-hypotheses" id="toc-writing-the-purpose-the-questions-and-the-hypotheses" class="nav-link" data-scroll-target="#writing-the-purpose-the-questions-and-the-hypotheses">4. Writing the purpose, the questions and the hypotheses</a></li>
+  </ul></li>
   <li><a href="#readings" id="toc-readings" class="nav-link" data-scroll-target="#readings">Readings</a></li>
   </ul>
 </nav>
@@ -425,12 +460,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 class="anchored" data-anchor-id="from-problem-to-question-to-design-six-decisions">3. From problem to question to design: six decisions</h2>
 <p>The second deck follows Vogt (2008): the design must come from the problem, and decisions about how to code and analyse the evidence must not determine the answer (problem deck, slide 11). Six decisions do most of the work. Answer them for your project:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb1" data-startfrom="68" data-source-offset="-0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 67;"><span id="cb1-68"><a href="#cb1-68" aria-hidden="true" tabindex="-1"></a>viewof causal <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">radio</span>([<span class="st">"Yes, a cause and its effect"</span><span class="op">,</span> <span class="st">"No, a description or an association"</span>]<span class="op">,</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"1. Is the question causal?"</span><span class="op">,</span> <span class="dt">value</span><span class="op">:</span> <span class="st">"No, a description or an association"</span>})</span>
-<span id="cb1-69"><a href="#cb1-69" aria-hidden="true" tabindex="-1"></a>viewof general <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">radio</span>([<span class="st">"Generalize to a population"</span><span class="op">,</span> <span class="st">"Understand specific cases in depth"</span>]<span class="op">,</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"2. Generalize or understand cases?"</span><span class="op">,</span> <span class="dt">value</span><span class="op">:</span> <span class="st">"Generalize to a population"</span>})</span>
-<span id="cb1-70"><a href="#cb1-70" aria-hidden="true" tabindex="-1"></a>viewof time <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">radio</span>([<span class="st">"One point in time is enough"</span><span class="op">,</span> <span class="st">"Change over time matters"</span>]<span class="op">,</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"3. Does time matter?"</span><span class="op">,</span> <span class="dt">value</span><span class="op">:</span> <span class="st">"One point in time is enough"</span>})</span>
-<span id="cb1-71"><a href="#cb1-71" aria-hidden="true" tabindex="-1"></a>viewof interact <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">radio</span>([<span class="st">"We can assign or manipulate the treatment"</span><span class="op">,</span> <span class="st">"We can only observe"</span>]<span class="op">,</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"4. Can we intervene?"</span><span class="op">,</span> <span class="dt">value</span><span class="op">:</span> <span class="st">"We can only observe"</span>})</span>
-<span id="cb1-72"><a href="#cb1-72" aria-hidden="true" tabindex="-1"></a>viewof source <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">radio</span>([<span class="st">"We must produce our own data"</span><span class="op">,</span> <span class="st">"Records or existing datasets exist"</span>]<span class="op">,</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"5. Where do the data come from?"</span><span class="op">,</span> <span class="dt">value</span><span class="op">:</span> <span class="st">"We must produce our own data"</span>})</span>
-<span id="cb1-73"><a href="#cb1-73" aria-hidden="true" tabindex="-1"></a>viewof multi <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">radio</span>([<span class="st">"One design"</span><span class="op">,</span> <span class="st">"Several designs, combined"</span>]<span class="op">,</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"6. One design or several?"</span><span class="op">,</span> <span class="dt">value</span><span class="op">:</span> <span class="st">"One design"</span>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<details class="code-fold hidden">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb1" data-startfrom="76" data-source-offset="-0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 75;"><span id="cb1-76"><a href="#cb1-76" aria-hidden="true" tabindex="-1"></a>viewof causal <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">radio</span>([<span class="st">"Yes, a cause and its effect"</span><span class="op">,</span> <span class="st">"No, a description or an association"</span>]<span class="op">,</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"1. Is the question causal?"</span><span class="op">,</span> <span class="dt">value</span><span class="op">:</span> <span class="st">"No, a description or an association"</span>})</span>
+<span id="cb1-77"><a href="#cb1-77" aria-hidden="true" tabindex="-1"></a>viewof general <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">radio</span>([<span class="st">"Generalize to a population"</span><span class="op">,</span> <span class="st">"Understand specific cases in depth"</span>]<span class="op">,</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"2. Generalize or understand cases?"</span><span class="op">,</span> <span class="dt">value</span><span class="op">:</span> <span class="st">"Generalize to a population"</span>})</span>
+<span id="cb1-78"><a href="#cb1-78" aria-hidden="true" tabindex="-1"></a>viewof time <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">radio</span>([<span class="st">"One point in time is enough"</span><span class="op">,</span> <span class="st">"Change over time matters"</span>]<span class="op">,</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"3. Does time matter?"</span><span class="op">,</span> <span class="dt">value</span><span class="op">:</span> <span class="st">"One point in time is enough"</span>})</span>
+<span id="cb1-79"><a href="#cb1-79" aria-hidden="true" tabindex="-1"></a>viewof interact <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">radio</span>([<span class="st">"We can assign or manipulate the treatment"</span><span class="op">,</span> <span class="st">"We can only observe"</span>]<span class="op">,</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"4. Can we intervene?"</span><span class="op">,</span> <span class="dt">value</span><span class="op">:</span> <span class="st">"We can only observe"</span>})</span>
+<span id="cb1-80"><a href="#cb1-80" aria-hidden="true" tabindex="-1"></a>viewof source <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">radio</span>([<span class="st">"We must produce our own data"</span><span class="op">,</span> <span class="st">"Records or existing datasets exist"</span>]<span class="op">,</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"5. Where do the data come from?"</span><span class="op">,</span> <span class="dt">value</span><span class="op">:</span> <span class="st">"We must produce our own data"</span>})</span>
+<span id="cb1-81"><a href="#cb1-81" aria-hidden="true" tabindex="-1"></a>viewof multi <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">radio</span>([<span class="st">"One design"</span><span class="op">,</span> <span class="st">"Several designs, combined"</span>]<span class="op">,</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"6. One design or several?"</span><span class="op">,</span> <span class="dt">value</span><span class="op">:</span> <span class="st">"One design"</span>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
 <div class="cell-output cell-output-display">
 <div>
 <div id="ojs-cell-1-1" data-nodetype="declaration">
@@ -475,17 +513,20 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb2" data-startfrom="78" data-source-offset="-0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 77;"><span id="cb2-78"><a href="#cb2-78" aria-hidden="true" tabindex="-1"></a>design <span class="op">=</span> {</span>
-<span id="cb2-79"><a href="#cb2-79" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (multi<span class="op">.</span><span class="fu">startsWith</span>(<span class="st">"Several"</span>)) <span class="cf">return</span> general<span class="op">.</span><span class="fu">startsWith</span>(<span class="st">"Generalize"</span>)</span>
-<span id="cb2-80"><a href="#cb2-80" aria-hidden="true" tabindex="-1"></a>    <span class="op">?</span> <span class="st">"A mixed methods design. If the numbers come first and need explaining, an explanatory sequential design; if both are collected at once to compare, a convergent design."</span></span>
-<span id="cb2-81"><a href="#cb2-81" aria-hidden="true" tabindex="-1"></a>    <span class="op">:</span> <span class="st">"A mixed methods case study: qualitative depth in the case, with quantitative data to describe it."</span></span>
-<span id="cb2-82"><a href="#cb2-82" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (general<span class="op">.</span><span class="fu">startsWith</span>(<span class="st">"Understand"</span>)) <span class="cf">return</span> <span class="st">"A qualitative design: case study, phenomenology or grounded theory, with purposeful sampling of information-rich cases."</span></span>
-<span id="cb2-83"><a href="#cb2-83" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (causal<span class="op">.</span><span class="fu">startsWith</span>(<span class="st">"Yes"</span>) <span class="op">&amp;&amp;</span> interact<span class="op">.</span><span class="fu">startsWith</span>(<span class="st">"We can assign"</span>)) <span class="cf">return</span> <span class="st">"An experiment, or a field experiment, with random assignment of the treatment."</span></span>
-<span id="cb2-84"><a href="#cb2-84" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (causal<span class="op">.</span><span class="fu">startsWith</span>(<span class="st">"Yes"</span>)) <span class="cf">return</span> <span class="st">"A quasi-experimental or observational causal design: comparison groups, controls in a regression, before and after with a comparison group. State the assumption that replaces random assignment."</span></span>
-<span id="cb2-85"><a href="#cb2-85" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (time<span class="op">.</span><span class="fu">startsWith</span>(<span class="st">"Change"</span>)) <span class="cf">return</span> <span class="st">"A longitudinal survey or panel, following the same students across semesters."</span></span>
-<span id="cb2-86"><a href="#cb2-86" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="st">"A cross-sectional survey with a probability sample, analysed with descriptive statistics and regression."</span></span>
-<span id="cb2-87"><a href="#cb2-87" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb2-88"><a href="#cb2-88" aria-hidden="true" tabindex="-1"></a><span class="fu">html</span><span class="vs">`&lt;div class="reading"&gt;&lt;span class="key"&gt;Suggested design family.&lt;/span&gt; </span><span class="sc">${</span>design<span class="sc">}</span><span class="vs"> </span><span class="sc">${</span>source<span class="op">.</span><span class="fu">startsWith</span>(<span class="st">"Records"</span>) <span class="op">?</span> <span class="st">"Check first whether existing records answer the question before collecting new data."</span> <span class="op">:</span> <span class="st">"Producing your own data means designing and piloting an instrument (week 5)."</span><span class="sc">}</span><span class="vs">&lt;/div&gt;`</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<details class="code-fold hidden">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb2" data-startfrom="86" data-source-offset="-0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 85;"><span id="cb2-86"><a href="#cb2-86" aria-hidden="true" tabindex="-1"></a>design <span class="op">=</span> {</span>
+<span id="cb2-87"><a href="#cb2-87" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (multi<span class="op">.</span><span class="fu">startsWith</span>(<span class="st">"Several"</span>)) <span class="cf">return</span> general<span class="op">.</span><span class="fu">startsWith</span>(<span class="st">"Generalize"</span>)</span>
+<span id="cb2-88"><a href="#cb2-88" aria-hidden="true" tabindex="-1"></a>    <span class="op">?</span> <span class="st">"A mixed methods design. If the numbers come first and need explaining, an explanatory sequential design; if both are collected at once to compare, a convergent design."</span></span>
+<span id="cb2-89"><a href="#cb2-89" aria-hidden="true" tabindex="-1"></a>    <span class="op">:</span> <span class="st">"A mixed methods case study: qualitative depth in the case, with quantitative data to describe it."</span></span>
+<span id="cb2-90"><a href="#cb2-90" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (general<span class="op">.</span><span class="fu">startsWith</span>(<span class="st">"Understand"</span>)) <span class="cf">return</span> <span class="st">"A qualitative design: case study, phenomenology or grounded theory, with purposeful sampling of information-rich cases."</span></span>
+<span id="cb2-91"><a href="#cb2-91" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (causal<span class="op">.</span><span class="fu">startsWith</span>(<span class="st">"Yes"</span>) <span class="op">&amp;&amp;</span> interact<span class="op">.</span><span class="fu">startsWith</span>(<span class="st">"We can assign"</span>)) <span class="cf">return</span> <span class="st">"An experiment, or a field experiment, with random assignment of the treatment."</span></span>
+<span id="cb2-92"><a href="#cb2-92" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (causal<span class="op">.</span><span class="fu">startsWith</span>(<span class="st">"Yes"</span>)) <span class="cf">return</span> <span class="st">"A quasi-experimental or observational causal design: comparison groups, controls in a regression, before and after with a comparison group. State the assumption that replaces random assignment."</span></span>
+<span id="cb2-93"><a href="#cb2-93" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (time<span class="op">.</span><span class="fu">startsWith</span>(<span class="st">"Change"</span>)) <span class="cf">return</span> <span class="st">"A longitudinal survey or panel, following the same students across semesters."</span></span>
+<span id="cb2-94"><a href="#cb2-94" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="st">"A cross-sectional survey with a probability sample, analysed with descriptive statistics and regression."</span></span>
+<span id="cb2-95"><a href="#cb2-95" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb2-96"><a href="#cb2-96" aria-hidden="true" tabindex="-1"></a><span class="fu">html</span><span class="vs">`&lt;div class="reading"&gt;&lt;span class="key"&gt;Suggested design family.&lt;/span&gt; </span><span class="sc">${</span>design<span class="sc">}</span><span class="vs"> </span><span class="sc">${</span>source<span class="op">.</span><span class="fu">startsWith</span>(<span class="st">"Records"</span>) <span class="op">?</span> <span class="st">"Check first whether existing records answer the question before collecting new data."</span> <span class="op">:</span> <span class="st">"Producing your own data means designing and piloting an instrument (week 5)."</span><span class="sc">}</span><span class="vs">&lt;/div&gt;`</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
 <div class="cell-output cell-output-display">
 <div>
 <div id="ojs-cell-2-1" data-nodetype="declaration">
@@ -594,58 +635,175 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="going-deeper" class="level2">
 <h2 class="anchored" data-anchor-id="going-deeper">Going deeper</h2>
-<div class="callout callout-style-default callout-note callout-titled" title="1. Four threats that a design must answer (Creswell, chapter 8)">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
+<p>The sections above showed how to move from a problem to a design. This part develops the reasons behind the main design choices: what can go wrong in a study, why some designs protect against it and others do not, and how to write the questions that make the design explicit. It follows Creswell and Creswell (2023), chapters 1, 6, 7 and 8, and Vogt (2008). Each section starts from a decision of the page, develops it in full and works it out with the project’s data or with a simulation.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>se <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"../../05.data/DataSet_english_selfefficacy.csv"</span>)</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>se<span class="sc">$</span>speak <span class="ot">&lt;-</span> <span class="fu">rowMeans</span>(se[, <span class="fu">paste0</span>(<span class="st">"speak"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>)])</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>num <span class="ot">&lt;-</span> <span class="cf">function</span>(x, <span class="at">d =</span> <span class="dv">2</span>) <span class="fu">formatC</span>(<span class="fu">unname</span>(x), <span class="at">format =</span> <span class="st">"f"</span>, <span class="at">digits =</span> d, <span class="at">big.mark =</span> <span class="st">","</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
 </div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Four threats that a design must answer (Creswell, chapter 8)
+<section id="the-four-threats-a-design-must-answer" class="level3">
+<h3 class="anchored" data-anchor-id="the-four-threats-a-design-must-answer">1. The four threats a design must answer</h3>
+<p><strong>Why it matters here.</strong> Section 3 chose designs by answering six questions. Underneath those questions are four ways a study can be wrong. A design is good to the extent that it rules them out before the data arrive (Creswell, chapter 8).</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Threat</th>
+<th>The question it asks</th>
+<th>How it appears in the project</th>
+<th>What the design can do</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Internal validity</td>
+<td>Could something other than the treatment explain the result?</td>
+<td>Students who join the club are already more confident; self-efficacy rises with semesters anyway</td>
+<td>Random assignment; a comparison group measured before and after</td>
+</tr>
+<tr class="even">
+<td>External validity</td>
+<td>Would the result hold for other people, places or times?</td>
+<td>Only volunteers answer the survey; the study runs in one semester</td>
+<td>Probability sampling; describing the population and the setting</td>
+</tr>
+<tr class="odd">
+<td>Construct validity</td>
+<td>Do the measures capture the concepts?</td>
+<td>A self-efficacy item that really asks about grades measures ability, not belief</td>
+<td>Validated scales, pilots, item analysis (week 5)</td>
+</tr>
+<tr class="even">
+<td>Statistical conclusion validity</td>
+<td>Are the inferences from the data sound?</td>
+<td>30 students, many outcomes tested, the most significant one reported</td>
+<td>Power analysis, a primary outcome fixed in advance</td>
+</tr>
+</tbody>
+</table>
+<p>The first two are developed below with numbers, because they are the ones a design decides once and for all.</p>
+</section>
+<section id="internal-validity-why-a-before-and-after-comparison-is-not-enough" class="level3">
+<h3 class="anchored" data-anchor-id="internal-validity-why-a-before-and-after-comparison-is-not-enough">2. Internal validity: why a before-and-after comparison is not enough</h3>
+<p><strong>The problem.</strong> A simple design for the conversation club measures speaking self-efficacy at the start and at the end of the semester for club members, and reports the change. But self-efficacy also changes without the club: students take English classes, gain experience, mature. The before-and-after change mixes the club with everything else that happened in the semester (history and maturation, in Creswell’s list).</p>
+<p><strong>The fix.</strong> Add a comparison group measured at the same two moments. The change in the comparison group estimates what would have happened without the club; subtracting it isolates the club. With <span class="math inline">\(\bar y\)</span> the group means: <span class="math display">\[
+\widehat{\text{effect}} = \underbrace{(\bar y_{\text{club, after}} - \bar y_{\text{club, before}})}_{\text{change with the club}} - \underbrace{(\bar y_{\text{comparison, after}} - \bar y_{\text{comparison, before}})}_{\text{change without it}}
+\]</span> This difference in differences removes any change common to both groups. It assumes that, without the club, both groups would have changed by the same amount.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">400</span>; club <span class="ot">&lt;-</span> <span class="fu">rbinom</span>(n, <span class="dv">1</span>, <span class="fl">0.5</span>)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>before <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n, <span class="dv">50</span>, <span class="dv">10</span>)</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>maturation <span class="ot">&lt;-</span> <span class="dv">6</span>; true_effect <span class="ot">&lt;-</span> <span class="dv">4</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>after <span class="ot">&lt;-</span> before <span class="sc">+</span> maturation <span class="sc">+</span> true_effect <span class="sc">*</span> club <span class="sc">+</span> <span class="fu">rnorm</span>(n, <span class="dv">0</span>, <span class="dv">5</span>)</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>pre_post <span class="ot">&lt;-</span> <span class="fu">mean</span>(after[club <span class="sc">==</span> <span class="dv">1</span>] <span class="sc">-</span> before[club <span class="sc">==</span> <span class="dv">1</span>])</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>did <span class="ot">&lt;-</span> pre_post <span class="sc">-</span> <span class="fu">mean</span>(after[club <span class="sc">==</span> <span class="dv">0</span>] <span class="sc">-</span> before[club <span class="sc">==</span> <span class="dv">0</span>])</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">true_effect =</span> true_effect, <span class="at">before_after_club_only =</span> pre_post, <span class="at">difference_in_differences =</span> did)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>              true_effect    before_after_club_only difference_in_differences 
+                 4.000000                  9.986609                  4.484622 </code></pre>
 </div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-4" class="callout-4-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<p><strong>Internal validity.</strong> Could something other than the treatment explain the result? History, maturation, selection and attrition are the usual suspects.</p>
-<p><strong>External validity.</strong> Would the result hold in other people, places or times? It depends on how the sample was drawn.</p>
-<p><strong>Construct validity.</strong> Do the measures capture the concepts? A self-efficacy scale must measure belief in one’s ability, not ability itself.</p>
-<p><strong>Statistical conclusion validity.</strong> Are the inferences from the data sound? Low power, violated assumptions and many tests threaten it.</p>
-<p>A design is a plan to answer these four questions before the data arrive.</p>
+<div class="reading">
+<p>In this simulated semester every student gains 6 points of speaking self-efficacy from classes and experience, and the club adds 4 more. The before-and-after comparison of club members reports a gain of 10.0 points and would credit all of it to the club. Subtracting the change of the comparison group recovers about 4. A study design that lacks a comparison group cannot separate the program from the passage of time, however careful the measurement.</p>
 </div>
-</div>
-</div>
-<div class="callout callout-style-default callout-note callout-titled" title="2. Why design, not analysis, makes a causal claim">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Why design, not analysis, makes a causal claim
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-5" class="callout-5-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<p>The causal effect of the club on a student is the difference between her self-efficacy with and without the club; only one is ever observed. A comparison of members and non-members estimates the effect only if the two groups would have had the same self-efficacy without the club. Random assignment makes that true by construction. No regression after the fact can create it; it can only adjust for differences that were measured. That is why Vogt insists on causal considerations at the planning stage (problem deck, slide 12).</p>
-</div>
-</div>
-</div>
-<div class="callout callout-style-default callout-note callout-titled" title="3. Multiparadigm research (Gioia and Pitre, 1990)">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Multiparadigm research (Gioia and Pitre, 1990)
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-6" class="callout-6-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<p>Paradigms are not only labels for studies; they are lenses that see different parts of the same phenomenon. Gioia and Pitre propose using several lenses on purpose and building theory in the zones where they meet. This is the philosophical basis for treating a quantitative and a qualitative strand as complementary rather than rival.</p>
+</section>
+<section id="external-validity-what-volunteers-do-to-an-estimate" class="level3">
+<h3 class="anchored" data-anchor-id="external-validity-what-volunteers-do-to-an-estimate">3. External validity: what volunteers do to an estimate</h3>
+<p><strong>The problem.</strong> If the survey of the project is answered by whoever wants to answer it, the students who respond may not be like those who do not. Students who feel confident about English are plausibly more willing to answer a survey about English. The estimate then describes the volunteers, not FIGRI.</p>
+<p><strong>The development.</strong> Suppose each student responds with a probability <span class="math inline">\(\pi_i\)</span> that rises with their self-efficacy <span class="math inline">\(y_i\)</span>. The mean of the respondents is a weighted mean of the population, with weights <span class="math inline">\(\pi_i\)</span>: <span class="math display">\[
+E(\bar y_{\text{respondents}}) \approx \frac{\sum_i \pi_i\,y_i}{\sum_i \pi_i} = \bar y + \frac{\mathrm{Cov}(\pi, y)}{\bar\pi}
+\]</span> The bias is the covariance between the propensity to respond and the outcome, divided by the response rate. It is zero only if response is unrelated to the outcome, and it does not shrink with more respondents.</p>
+<p>We treat the 1,500 students of the project file as the population and let the probability of answering rise with speaking self-efficacy.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>pi_resp <span class="ot">&lt;-</span> <span class="fu">plogis</span>(<span class="sc">-</span><span class="dv">2</span> <span class="sc">+</span> <span class="fl">0.8</span> <span class="sc">*</span> (se<span class="sc">$</span>speak <span class="sc">-</span> <span class="fu">mean</span>(se<span class="sc">$</span>speak)))</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>vol <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">2000</span>, { r <span class="ot">&lt;-</span> <span class="fu">rbinom</span>(<span class="fu">nrow</span>(se), <span class="dv">1</span>, pi_resp); <span class="fu">mean</span>(se<span class="sc">$</span>speak[r <span class="sc">==</span> <span class="dv">1</span>]) })</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>rnd <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">2000</span>, <span class="fu">mean</span>(<span class="fu">sample</span>(se<span class="sc">$</span>speak, <span class="fu">round</span>(<span class="fu">sum</span>(pi_resp)))))</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">population_mean =</span> <span class="fu">mean</span>(se<span class="sc">$</span>speak), <span class="at">response_rate =</span> <span class="fu">mean</span>(pi_resp),</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">mean_volunteers =</span> <span class="fu">mean</span>(vol), <span class="at">mean_random_sample =</span> <span class="fu">mean</span>(rnd),</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">predicted_bias =</span> <span class="fu">cov</span>(pi_resp, se<span class="sc">$</span>speak) <span class="sc">/</span> <span class="fu">mean</span>(pi_resp), <span class="at">observed_bias =</span> <span class="fu">mean</span>(vol) <span class="sc">-</span> <span class="fu">mean</span>(se<span class="sc">$</span>speak))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>   population_mean      response_rate    mean_volunteers mean_random_sample 
+         2.9635000          0.1388154          3.4801772          2.9623023 
+    predicted_bias      observed_bias 
+         0.5160120          0.5166772 </code></pre>
 </div>
 </div>
+<div class="reading">
+<p>About 14% of students answer. The volunteers’ mean speaking self-efficacy is 3.48 on the 1 to 5 scale, against 2.96 in the population; a random sample of the same size is centred on the truth. The bias predicted by the covariance formula matches the simulated one. The survey would conclude that FIGRI students are more confident than they are, precisely about the students the Faculty most needs to reach.</p>
 </div>
+</section>
+<section id="writing-the-purpose-the-questions-and-the-hypotheses" class="level3">
+<h3 class="anchored" data-anchor-id="writing-the-purpose-the-questions-and-the-hypotheses">4. Writing the purpose, the questions and the hypotheses</h3>
+<p><strong>Why it matters here.</strong> Section 4 contrasted weak and strong questions. Creswell (chapters 6 and 7) gives scripts that force each element of the design into the text. Filling them in is a test of whether the design is complete.</p>
+<p><strong>Quantitative purpose statement.</strong> “The purpose of this [design] study is to test [theory] by relating [independent variable] to [dependent variable], controlling for [controls], for [participants] at [site].”</p>
+<blockquote class="blockquote">
+<p>The purpose of this cross-sectional survey study is to test self-efficacy theory by relating participation in the conversation club to speaking self-efficacy, controlling for semester and placement score, for undergraduate students of FIGRI at Universidad Externado.</p>
+</blockquote>
+<p><strong>Qualitative purpose statement.</strong> “The purpose of this [strategy] study is to [understand, describe] the [central phenomenon] for [participants] at [site].”</p>
+<blockquote class="blockquote">
+<p>The purpose of this phenomenological study is to understand how FIGRI undergraduates experience speaking English in class.</p>
+</blockquote>
+<p><strong>Mixed methods purpose statement.</strong> It names the design, both strands and the reason for mixing.</p>
+<blockquote class="blockquote">
+<p>This explanatory sequential study first surveys FIGRI undergraduates to relate club participation to speaking self-efficacy, and then interviews students with low self-efficacy despite high exposure, to explain the survey results.</p>
+</blockquote>
+<p><strong>From question to hypotheses.</strong> A quantitative question becomes a pair of testable hypotheses with a direction:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Element</th>
+<th>Project</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Research question</td>
+<td>Is club participation associated with speaking self-efficacy, holding semester and placement fixed?</td>
+</tr>
+<tr class="even">
+<td>Null hypothesis</td>
+<td><span class="math inline">\(H_0\)</span>: among students with the same semester and placement, mean speaking self-efficacy is the same for club members and non-members</td>
+</tr>
+<tr class="odd">
+<td>Alternative hypothesis</td>
+<td><span class="math inline">\(H_1\)</span>: club members report higher speaking self-efficacy than comparable non-members</td>
+</tr>
+<tr class="even">
+<td>Independent variable</td>
+<td>Club participation, 1 if attended at least 8 sessions in the semester</td>
+</tr>
+<tr class="odd">
+<td>Dependent variable</td>
+<td>Mean of the four speaking items, 1 to 5</td>
+</tr>
+<tr class="even">
+<td>Controls</td>
+<td>Semester (1 to 10), placement score (0 to 100)</td>
+</tr>
+</tbody>
+</table>
+<p>Each row of the table is a decision the DOA must justify: the threshold of 8 sessions, the scale, the controls. Writing them down before collecting data is what makes the later analysis confirmatory rather than exploratory.</p>
+</section>
 </section>
 <section id="readings" class="level2">
 <h2 class="anchored" data-anchor-id="readings">Readings</h2>

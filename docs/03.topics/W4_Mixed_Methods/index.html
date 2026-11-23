@@ -106,6 +106,35 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script type="module" src="../../site_libs/quarto-ojs/quarto-ojs-runtime.js"></script>
 <link href="../../site_libs/quarto-ojs/quarto-ojs.css" rel="stylesheet">
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 </head>
 
@@ -234,7 +263,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#when-the-strands-disagree" id="toc-when-the-strands-disagree" class="nav-link" data-scroll-target="#when-the-strands-disagree">4. When the strands disagree</a></li>
   <li><a href="#complex-designs" id="toc-complex-designs" class="nav-link" data-scroll-target="#complex-designs">5. Complex designs</a></li>
   <li><a href="#practice" id="toc-practice" class="nav-link" data-scroll-target="#practice">Practice</a></li>
-  <li><a href="#going-deeper" id="toc-going-deeper" class="nav-link" data-scroll-target="#going-deeper">Going deeper</a></li>
+  <li><a href="#going-deeper" id="toc-going-deeper" class="nav-link" data-scroll-target="#going-deeper">Going deeper</a>
+  <ul class="collapse">
+  <li><a href="#choosing-whom-to-interview-from-the-survey" id="toc-choosing-whom-to-interview-from-the-survey" class="nav-link" data-scroll-target="#choosing-whom-to-interview-from-the-survey">1. Choosing whom to interview from the survey</a></li>
+  <li><a href="#quantitizing-what-the-codes-say-when-counted" id="toc-quantitizing-what-the-codes-say-when-counted" class="nav-link" data-scroll-target="#quantitizing-what-the-codes-say-when-counted">2. Quantitizing: what the codes say when counted</a></li>
+  <li><a href="#qualitizing-turning-scores-into-profiles" id="toc-qualitizing-turning-scores-into-profiles" class="nav-link" data-scroll-target="#qualitizing-turning-scores-into-profiles">3. Qualitizing: turning scores into profiles</a></li>
+  <li><a href="#a-statistics-by-themes-joint-display-with-the-words" id="toc-a-statistics-by-themes-joint-display-with-the-words" class="nav-link" data-scroll-target="#a-statistics-by-themes-joint-display-with-the-words">4. A statistics-by-themes joint display, with the words</a></li>
+  <li><a href="#when-the-strands-diverge-reading-the-disagreement" id="toc-when-the-strands-diverge-reading-the-disagreement" class="nav-link" data-scroll-target="#when-the-strands-diverge-reading-the-disagreement">5. When the strands diverge: reading the disagreement</a></li>
+  </ul></li>
   <li><a href="#readings" id="toc-readings" class="nav-link" data-scroll-target="#readings">Readings</a></li>
   </ul>
 </nav>
@@ -511,54 +547,219 @@ translator                   6          43.2             44.5</code></pre>
 </section>
 <section id="going-deeper" class="level2">
 <h2 class="anchored" data-anchor-id="going-deeper">Going deeper</h2>
-<div class="callout callout-style-default callout-note callout-titled" title="1. Sampling in mixed methods">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
+<p>The sections above presented the designs and one joint display. This part develops the operations that make integration concrete: choosing interviewees from survey results, turning words into numbers and numbers into categories, building a display that carries both, and reading the places where the strands disagree. It follows Creswell and Creswell (2023), chapter 10, and Guetterman, Fetters and Creswell (2015). Each section works with the project’s survey of 240 students and the 24 interviews linked to it.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>quotes <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"../../05.data/DataSet_selfefficacy_quotes.csv"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
 </div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Sampling in mixed methods
+<section id="choosing-whom-to-interview-from-the-survey" class="level3">
+<h3 class="anchored" data-anchor-id="choosing-whom-to-interview-from-the-survey">1. Choosing whom to interview from the survey</h3>
+<p><strong>Why it matters here.</strong> In an explanatory sequential design the survey chooses the interviewees (section 2). “Interview some students with low scores” is not yet a selection rule. A good rule targets the cases the numbers cannot explain.</p>
+<p><strong>The idea.</strong> Fit the relation the survey suggests, here speaking self-efficacy rising with exposure to English, and look at the residuals. Students far below the line have much lower self-efficacy than their exposure predicts: they are the puzzle the interviews should solve. Students far above it are the contrast. This is purposeful, extreme-case sampling built on the quantitative strand.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>fit_s <span class="ot">&lt;-</span> <span class="fu">lm</span>(se_speak <span class="sc">~</span> exposure <span class="sc">+</span> bilingual_school, <span class="at">data =</span> survey)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>survey<span class="sc">$</span>resid <span class="ot">&lt;-</span> <span class="fu">residuals</span>(fit_s)</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>cut_low <span class="ot">&lt;-</span> <span class="fu">quantile</span>(survey<span class="sc">$</span>resid, <span class="fl">0.10</span>); cut_high <span class="ot">&lt;-</span> <span class="fu">quantile</span>(survey<span class="sc">$</span>resid, <span class="fl">0.90</span>)</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>survey<span class="sc">$</span>profile_case <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(survey<span class="sc">$</span>resid <span class="sc">&lt;=</span> cut_low, <span class="st">"far below prediction"</span>, <span class="fu">ifelse</span>(survey<span class="sc">$</span>resid <span class="sc">&gt;=</span> cut_high, <span class="st">"far above prediction"</span>, <span class="st">"as predicted"</span>))</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(survey<span class="sc">$</span>profile_case)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+        as predicted far above prediction far below prediction 
+                 192                   24                   24 </code></pre>
 </div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-4" class="callout-4-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<p>The relation between the two samples is a design choice. Identical: the same participants in both strands. Nested: the qualitative participants are a subset of the quantitative sample, as in the project. Parallel: different participants from the same population. Multilevel: different levels, such as students and teachers. Explanatory sequential designs usually nest, choosing interviewees from the survey results; convergent designs often use parallel samples.</p>
-</div>
-</div>
-</div>
-<div class="callout callout-style-default callout-note callout-titled" title="2. Quantitizing and qualitizing">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Quantitizing and qualitizing
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-5" class="callout-5-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<p>Integration can transform one kind of data into the other. Quantitizing counts qualitative codes (the share of interviewees who mention feeling judged), so they can sit next to survey numbers, as in section 3. Qualitizing turns numbers into categories or profiles (high, medium and low self-efficacy) that can guide the selection of interviewees or the reading of quotes.</p>
-</div>
-</div>
-</div>
-<div class="callout callout-style-default callout-note callout-titled" title="3. Meta-inferences">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Meta-inferences
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-6" class="callout-6-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<p>The conclusion of a mixed study is a meta-inference: a statement that draws on both strands. Its quality depends on whether each strand is sound on its own terms and on whether the integration is justified. Report how each meta-inference uses each strand, and where they disagreed.</p>
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(survey<span class="sc">$</span>profile_case, <span class="at">interviewed =</span> survey<span class="sc">$</span>interviewed)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>                      interviewed
+                         0   1
+  as predicted         172  20
+  far above prediction  24   0
+  far below prediction  20   4</code></pre>
 </div>
 </div>
+<div class="reading">
+<p>The 10% of students furthest below the line report much lower speaking self-efficacy than their exposure and schooling predict. The second table shows how the 24 interviews actually fell across these groups: 20 came from students whose scores the survey already predicts well, 4 from the puzzling group far below the line, and 0 from the contrast group far above it. An explanatory design gets its value from the cases the survey cannot explain, so a second round of interviews should target the 10% below and above the line. Writing the selection rule in the protocol, with the residual cut-offs, makes the qualitative sample traceable to the quantitative results.</p>
 </div>
+</section>
+<section id="quantitizing-what-the-codes-say-when-counted" class="level3">
+<h3 class="anchored" data-anchor-id="quantitizing-what-the-codes-say-when-counted">2. Quantitizing: what the codes say when counted</h3>
+<p><strong>Why it matters here.</strong> Section 3 counted how many interviewees mentioned each theme. Counting is one form of quantitizing, turning qualitative codes into numbers. A second, more informative form looks at which themes appear together.</p>
+<p><strong>The development.</strong> Code each interviewee 1 or 0 for each theme, giving a matrix <span class="math inline">\(C\)</span> of 24 rows and 4 columns. The product <span class="math inline">\(C^\top C\)</span> counts, for each pair of themes, how many interviewees mention both; its diagonal counts each theme on its own.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>C <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(themes[, <span class="fu">c</span>(<span class="st">"judged"</span>, <span class="st">"media"</span>, <span class="st">"revise"</span>, <span class="st">"translator"</span>)])</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="fu">crossprod</span>(C)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>           judged media revise translator
+judged         12     6      5          3
+media           6    12      7          3
+revise          5     7     14          3
+translator      3     3      3          6</code></pre>
+</div>
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">cor</span>(C), <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>           judged media revise translator
+judged       1.00     0  -0.34        0.0
+media        0.00     1   0.00        0.0
+revise      -0.34     0   1.00       -0.1
+translator   0.00     0  -0.10        1.0</code></pre>
+</div>
+</div>
+<div class="reading">
+<p>The diagonal repeats the counts of section 3; the off-diagonal cells show which experiences go together. Themes that co-occur often may be two faces of one underlying experience, which the analysis can merge or relate; themes that never co-occur may describe different kinds of students. With 24 interviews these numbers describe the interviewees, not FIGRI: quantitized codes are a way to organize qualitative evidence, not a sample statistic.</p>
+</div>
+</section>
+<section id="qualitizing-turning-scores-into-profiles" class="level3">
+<h3 class="anchored" data-anchor-id="qualitizing-turning-scores-into-profiles">3. Qualitizing: turning scores into profiles</h3>
+<p><strong>Why it matters here.</strong> The reverse operation turns numbers into categories that can talk to the qualitative strand. Profiles built from the survey give the interviews a frame: which kind of student is speaking in each quote?</p>
+<p><strong>The development.</strong> Cross two survey variables into four profiles, here exposure to English (above or below the median) and speaking self-efficacy (above or below the median), and place each interviewee in one.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>survey<span class="sc">$</span>profile <span class="ot">&lt;-</span> <span class="fu">paste</span>(<span class="fu">ifelse</span>(survey<span class="sc">$</span>exposure <span class="sc">&gt;</span> <span class="fu">median</span>(survey<span class="sc">$</span>exposure), <span class="st">"high exposure"</span>, <span class="st">"low exposure"</span>),</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>                        <span class="fu">ifelse</span>(survey<span class="sc">$</span>se_speak <span class="sc">&gt;</span> <span class="fu">median</span>(survey<span class="sc">$</span>se_speak), <span class="st">"high confidence"</span>, <span class="st">"low confidence"</span>), <span class="at">sep =</span> <span class="st">", "</span>)</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>dd <span class="ot">&lt;-</span> <span class="fu">merge</span>(survey[, <span class="fu">c</span>(<span class="st">"id"</span>, <span class="st">"profile"</span>)], themes, <span class="at">by =</span> <span class="st">"id"</span>)</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(survey<span class="sc">$</span>profile)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+high exposure, high confidence  high exposure, low confidence 
+                            59                             59 
+ low exposure, high confidence   low exposure, low confidence 
+                            61                             61 </code></pre>
+</div>
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">aggregate</span>(<span class="fu">cbind</span>(judged, media, revise, translator) <span class="sc">~</span> profile, <span class="at">data =</span> dd, <span class="at">FUN =</span> sum)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>                         profile judged media revise translator
+1 high exposure, high confidence      2     4      6          1
+2  high exposure, low confidence      3     3      1          1
+3  low exposure, high confidence      2     2      6          2
+4   low exposure, low confidence      5     3      1          2</code></pre>
+</div>
+</div>
+<div class="reading">
+<p>The first table shows how the 240 surveyed students fall into the four profiles; the second shows how the themes are distributed among the interviewees in each profile. Feeling judged is most frequent among interviewees in the profile “low exposure, low confidence” (5 of the 12 who mention it). The cell to watch is “high exposure, low confidence”: students who have had the opportunities but still do not feel able to speak. Where a theme concentrates in a profile, the qualitative strand explains a pattern the survey could only describe. That is integration, as opposed to two results reported side by side.</p>
+</div>
+</section>
+<section id="a-statistics-by-themes-joint-display-with-the-words" class="level3">
+<h3 class="anchored" data-anchor-id="a-statistics-by-themes-joint-display-with-the-words">4. A statistics-by-themes joint display, with the words</h3>
+<p><strong>Why it matters here.</strong> The display of section 3 had numbers only. Guetterman, Fetters and Creswell (2015) describe displays that put each theme, its survey statistics and an illustrative quote in the same row, so that the reader sees both kinds of evidence at once.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>q1 <span class="ot">&lt;-</span> quotes[<span class="sc">!</span><span class="fu">duplicated</span>(quotes<span class="sc">$</span>theme), <span class="fu">c</span>(<span class="st">"theme"</span>, <span class="st">"quote"</span>)]</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>disp <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">theme =</span> th, <span class="at">interviewees =</span> jd[, <span class="st">"students_with_theme"</span>],</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>                   <span class="at">speaking_se_with =</span> <span class="fu">round</span>(jd[, <span class="st">"speak_se_with"</span>], <span class="dv">1</span>), <span class="at">speaking_se_without =</span> <span class="fu">round</span>(jd[, <span class="st">"speak_se_without"</span>], <span class="dv">1</span>))</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>disp <span class="ot">&lt;-</span> <span class="fu">merge</span>(disp, q1, <span class="at">by =</span> <span class="st">"theme"</span>, <span class="at">all.x =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(disp, <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"Theme"</span>, <span class="st">"Interviewees"</span>, <span class="st">"Speaking SE with theme"</span>, <span class="st">"Speaking SE without"</span>, <span class="st">"Illustrative quote"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 6%">
+<col style="width: 8%">
+<col style="width: 14%">
+<col style="width: 12%">
+<col style="width: 58%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Theme</th>
+<th style="text-align: right;">Interviewees</th>
+<th style="text-align: right;">Speaking SE with theme</th>
+<th style="text-align: right;">Speaking SE without</th>
+<th style="text-align: left;">Illustrative quote</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">judged</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">36.4</td>
+<td style="text-align: right;">52.0</td>
+<td style="text-align: left;">When the teacher asks me something in front of the class I freeze, even if I know the answer.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">media</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">40.3</td>
+<td style="text-align: right;">48.0</td>
+<td style="text-align: left;">Most of what I understand I learned from series with English subtitles.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">revise</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">51.0</td>
+<td style="text-align: right;">34.7</td>
+<td style="text-align: left;">Writing is easier because I can read it again and fix it before anyone sees it.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">translator</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">43.2</td>
+<td style="text-align: right;">44.5</td>
+<td style="text-align: left;">I read the articles for class, but always with the translator open in another tab.</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="reading">
+<p>Each row joins three kinds of evidence: how many interviewees raised the theme, how their survey scores compare with the other interviewees, and what the experience sounds like in their own words. The display makes the meta-inference visible: a theme with a large gap in scores and a quote that describes freezing in front of the class is a strong, converging finding; a theme with no gap and an ambiguous quote is weak. Choose the quote that best represents the theme, not the most dramatic one, and say how it was chosen.</p>
+</div>
+</section>
+<section id="when-the-strands-diverge-reading-the-disagreement" class="level3">
+<h3 class="anchored" data-anchor-id="when-the-strands-diverge-reading-the-disagreement">5. When the strands diverge: reading the disagreement</h3>
+<p><strong>Why it matters here.</strong> Section 4 listed the options when the strands disagree. Divergence is easiest to handle when it is planned for: decide in advance what each strand would show if the theory were right, and treat a mismatch as a result.</p>
+<p><strong>A worked case from the display.</strong> Students who mention revising what they say before speaking have higher survey self-efficacy than those who do not. A reader expecting “revising” to be a sign of insecurity would see a divergence. There are three ways to read it, and each points to a different next step:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Reading</th>
+<th>What it implies</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Revising is a strategy confident students use</td>
+<td>The theme is a resource, not a barrier</td>
+<td>Recode the theme as a coping strategy and check it in more interviews</td>
+</tr>
+<tr class="even">
+<td>The survey item captures a different thing</td>
+<td>Construct validity of the scale</td>
+<td>Compare the wording of the speaking items with how students describe revising</td>
+</tr>
+<tr class="odd">
+<td>It is a small-sample pattern</td>
+<td>Fourteen interviewees cannot settle it</td>
+<td>Report it as an open question, not a finding</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The meta-inference.</strong> A mixed study’s conclusion should name both strands and how they relate: “Students who report feeling judged in class have speaking self-efficacy about 16 points lower in the survey, and describe freezing when asked to speak in front of others; both strands point to the classroom setting, not to English ability, as the barrier.” A statement of that form can be checked against each strand, which is what makes it more than two separate summaries.</p>
+</section>
 </section>
 <section id="readings" class="level2">
 <h2 class="anchored" data-anchor-id="readings">Readings</h2>

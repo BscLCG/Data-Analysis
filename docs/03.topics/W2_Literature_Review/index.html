@@ -106,6 +106,35 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script type="module" src="../../site_libs/quarto-ojs/quarto-ojs-runtime.js"></script>
 <link href="../../site_libs/quarto-ojs/quarto-ojs.css" rel="stylesheet">
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 </head>
 
@@ -234,7 +263,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#steps-4-and-5-screening-and-quality" id="toc-steps-4-and-5-screening-and-quality" class="nav-link" data-scroll-target="#steps-4-and-5-screening-and-quality">4. Steps 4 and 5: screening and quality</a></li>
   <li><a href="#step-6-the-literature-map" id="toc-step-6-the-literature-map" class="nav-link" data-scroll-target="#step-6-the-literature-map">5. Step 6: the literature map</a></li>
   <li><a href="#practice" id="toc-practice" class="nav-link" data-scroll-target="#practice">Practice</a></li>
-  <li><a href="#going-deeper" id="toc-going-deeper" class="nav-link" data-scroll-target="#going-deeper">Going deeper</a></li>
+  <li><a href="#going-deeper" id="toc-going-deeper" class="nav-link" data-scroll-target="#going-deeper">Going deeper</a>
+  <ul class="collapse">
+  <li><a href="#a-reproducible-search-the-protocol-and-the-flow-of-records" id="toc-a-reproducible-search-the-protocol-and-the-flow-of-records" class="nav-link" data-scroll-target="#a-reproducible-search-the-protocol-and-the-flow-of-records">1. A reproducible search: the protocol and the flow of records</a></li>
+  <li><a href="#how-complete-is-a-search-recall-and-precision" id="toc-how-complete-is-a-search-recall-and-precision" class="nav-link" data-scroll-target="#how-complete-is-a-search-recall-and-precision">2. How complete is a search? Recall and precision</a></li>
+  <li><a href="#combining-studies-a-common-effect-size-and-a-weighted-average" id="toc-combining-studies-a-common-effect-size-and-a-weighted-average" class="nav-link" data-scroll-target="#combining-studies-a-common-effect-size-and-a-weighted-average">3. Combining studies: a common effect size and a weighted average</a></li>
+  <li><a href="#the-literature-you-find-is-already-biased-publication-bias" id="toc-the-literature-you-find-is-already-biased-publication-bias" class="nav-link" data-scroll-target="#the-literature-you-find-is-already-biased-publication-bias">4. The literature you find is already biased: publication bias</a></li>
+  </ul></li>
   <li><a href="#readings" id="toc-readings" class="nav-link" data-scroll-target="#readings">Readings</a></li>
   </ul>
 </nav>
@@ -397,9 +432,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </table>
 <p>A search string combines synonyms within a concept with OR, and concepts with AND (slide 15). Build one:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb1" data-startfrom="65" data-source-offset="-0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 64;"><span id="cb1-65"><a href="#cb1-65" aria-hidden="true" tabindex="-1"></a>viewof c1 <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">text</span>({<span class="dt">label</span><span class="op">:</span> <span class="st">"Concept 1 (synonyms, comma separated)"</span><span class="op">,</span> <span class="dt">value</span><span class="op">:</span> <span class="st">"self-efficacy, self efficacy, perceived competence"</span><span class="op">,</span> <span class="dt">width</span><span class="op">:</span> <span class="dv">420</span>})</span>
-<span id="cb1-66"><a href="#cb1-66" aria-hidden="true" tabindex="-1"></a>viewof c2 <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">text</span>({<span class="dt">label</span><span class="op">:</span> <span class="st">"Concept 2"</span><span class="op">,</span> <span class="dt">value</span><span class="op">:</span> <span class="st">"English as a foreign language, EFL, English speaking, foreign language"</span><span class="op">,</span> <span class="dt">width</span><span class="op">:</span> <span class="dv">420</span>})</span>
-<span id="cb1-67"><a href="#cb1-67" aria-hidden="true" tabindex="-1"></a>viewof c3 <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">text</span>({<span class="dt">label</span><span class="op">:</span> <span class="st">"Concept 3"</span><span class="op">,</span> <span class="dt">value</span><span class="op">:</span> <span class="st">"university students, undergraduate*, higher education"</span><span class="op">,</span> <span class="dt">width</span><span class="op">:</span> <span class="dv">420</span>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<details class="code-fold hidden">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb1" data-startfrom="73" data-source-offset="-0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 72;"><span id="cb1-73"><a href="#cb1-73" aria-hidden="true" tabindex="-1"></a>viewof c1 <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">text</span>({<span class="dt">label</span><span class="op">:</span> <span class="st">"Concept 1 (synonyms, comma separated)"</span><span class="op">,</span> <span class="dt">value</span><span class="op">:</span> <span class="st">"self-efficacy, self efficacy, perceived competence"</span><span class="op">,</span> <span class="dt">width</span><span class="op">:</span> <span class="dv">420</span>})</span>
+<span id="cb1-74"><a href="#cb1-74" aria-hidden="true" tabindex="-1"></a>viewof c2 <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">text</span>({<span class="dt">label</span><span class="op">:</span> <span class="st">"Concept 2"</span><span class="op">,</span> <span class="dt">value</span><span class="op">:</span> <span class="st">"English as a foreign language, EFL, English speaking, foreign language"</span><span class="op">,</span> <span class="dt">width</span><span class="op">:</span> <span class="dv">420</span>})</span>
+<span id="cb1-75"><a href="#cb1-75" aria-hidden="true" tabindex="-1"></a>viewof c3 <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">text</span>({<span class="dt">label</span><span class="op">:</span> <span class="st">"Concept 3"</span><span class="op">,</span> <span class="dt">value</span><span class="op">:</span> <span class="st">"university students, undergraduate*, higher education"</span><span class="op">,</span> <span class="dt">width</span><span class="op">:</span> <span class="dv">420</span>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
 <div class="cell-output cell-output-display">
 <div>
 <div id="ojs-cell-1-1" data-nodetype="declaration">
@@ -423,9 +461,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb2" data-startfrom="72" data-source-offset="-0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 71;"><span id="cb2-72"><a href="#cb2-72" aria-hidden="true" tabindex="-1"></a>group <span class="op">=</span> s <span class="kw">=&gt;</span> { <span class="kw">const</span> t <span class="op">=</span> s<span class="op">.</span><span class="fu">split</span>(<span class="st">","</span>)<span class="op">.</span><span class="fu">map</span>(x <span class="kw">=&gt;</span> x<span class="op">.</span><span class="fu">trim</span>())<span class="op">.</span><span class="fu">filter</span>(x <span class="kw">=&gt;</span> x<span class="op">.</span><span class="at">length</span>)<span class="op">;</span> <span class="cf">return</span> t<span class="op">.</span><span class="at">length</span> <span class="op">?</span> <span class="st">"("</span> <span class="op">+</span> t<span class="op">.</span><span class="fu">map</span>(x <span class="kw">=&gt;</span> x<span class="op">.</span><span class="fu">includes</span>(<span class="st">" "</span>) <span class="op">?</span> <span class="vs">`"</span><span class="sc">${</span>x<span class="sc">}</span><span class="vs">"`</span> <span class="op">:</span> x)<span class="op">.</span><span class="fu">join</span>(<span class="st">" OR "</span>) <span class="op">+</span> <span class="st">")"</span> <span class="op">:</span> <span class="kw">null</span> }</span>
-<span id="cb2-73"><a href="#cb2-73" aria-hidden="true" tabindex="-1"></a>query <span class="op">=</span> [c1<span class="op">,</span> c2<span class="op">,</span> c3]<span class="op">.</span><span class="fu">map</span>(group)<span class="op">.</span><span class="fu">filter</span>(x <span class="kw">=&gt;</span> x)<span class="op">.</span><span class="fu">join</span>(<span class="st">" AND "</span>)</span>
-<span id="cb2-74"><a href="#cb2-74" aria-hidden="true" tabindex="-1"></a><span class="fu">html</span><span class="vs">`&lt;div class="reading"&gt;&lt;span class="key"&gt;Search string&lt;/span&gt;&lt;br&gt;&lt;code style="white-space: normal"&gt;</span><span class="sc">${</span>query<span class="sc">}</span><span class="vs">&lt;/code&gt;&lt;br&gt;Phrases go in quotes; the asterisk finds word endings (undergraduate, undergraduates). Paste it into the advanced search of Scopus or Web of Science and record the date and the number of results in your protocol.&lt;/div&gt;`</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<details class="code-fold hidden">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb2" data-startfrom="80" data-source-offset="-0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 79;"><span id="cb2-80"><a href="#cb2-80" aria-hidden="true" tabindex="-1"></a>group <span class="op">=</span> s <span class="kw">=&gt;</span> { <span class="kw">const</span> t <span class="op">=</span> s<span class="op">.</span><span class="fu">split</span>(<span class="st">","</span>)<span class="op">.</span><span class="fu">map</span>(x <span class="kw">=&gt;</span> x<span class="op">.</span><span class="fu">trim</span>())<span class="op">.</span><span class="fu">filter</span>(x <span class="kw">=&gt;</span> x<span class="op">.</span><span class="at">length</span>)<span class="op">;</span> <span class="cf">return</span> t<span class="op">.</span><span class="at">length</span> <span class="op">?</span> <span class="st">"("</span> <span class="op">+</span> t<span class="op">.</span><span class="fu">map</span>(x <span class="kw">=&gt;</span> x<span class="op">.</span><span class="fu">includes</span>(<span class="st">" "</span>) <span class="op">?</span> <span class="vs">`"</span><span class="sc">${</span>x<span class="sc">}</span><span class="vs">"`</span> <span class="op">:</span> x)<span class="op">.</span><span class="fu">join</span>(<span class="st">" OR "</span>) <span class="op">+</span> <span class="st">")"</span> <span class="op">:</span> <span class="kw">null</span> }</span>
+<span id="cb2-81"><a href="#cb2-81" aria-hidden="true" tabindex="-1"></a>query <span class="op">=</span> [c1<span class="op">,</span> c2<span class="op">,</span> c3]<span class="op">.</span><span class="fu">map</span>(group)<span class="op">.</span><span class="fu">filter</span>(x <span class="kw">=&gt;</span> x)<span class="op">.</span><span class="fu">join</span>(<span class="st">" AND "</span>)</span>
+<span id="cb2-82"><a href="#cb2-82" aria-hidden="true" tabindex="-1"></a><span class="fu">html</span><span class="vs">`&lt;div class="reading"&gt;&lt;span class="key"&gt;Search string&lt;/span&gt;&lt;br&gt;&lt;code style="white-space: normal"&gt;</span><span class="sc">${</span>query<span class="sc">}</span><span class="vs">&lt;/code&gt;&lt;br&gt;Phrases go in quotes; the asterisk finds word endings (undergraduate, undergraduates). Paste it into the advanced search of Scopus or Web of Science and record the date and the number of results in your protocol.&lt;/div&gt;`</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
 <div class="cell-output cell-output-display">
 <div>
 <div id="ojs-cell-2-1" data-nodetype="declaration">
@@ -500,15 +541,18 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 class="anchored" data-anchor-id="step-6-the-literature-map">5. Step 6: the literature map</h2>
 <p>A literature map organizes studies visually (slides 19 to 21). A hierarchical map runs from the broad topic down to the gap your study fills:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb3" data-startfrom="97" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 96;"><span id="cb3-97"><a href="#cb3-97" aria-hidden="true" tabindex="-1"></a><span class="fu">html</span><span class="vs">`&lt;div style="font-family: Aptos, sans-serif; line-height: 1.5; border-left: 4px solid #800000; padding: 8px 14px; background: #FDF2F2"&gt;</span></span>
-<span id="cb3-98"><a href="#cb3-98" aria-hidden="true" tabindex="-1"></a><span class="vs">&lt;b&gt;Self-efficacy (Bandura)&lt;/b&gt;&lt;br&gt;</span></span>
-<span id="cb3-99"><a href="#cb3-99" aria-hidden="true" tabindex="-1"></a><span class="vs">&amp;nbsp;&amp;nbsp;├─ Sources: mastery experiences, vicarious experiences, verbal persuasion, emotional states&lt;br&gt;</span></span>
-<span id="cb3-100"><a href="#cb3-100" aria-hidden="true" tabindex="-1"></a><span class="vs">&amp;nbsp;&amp;nbsp;└─ Self-efficacy in foreign language learning&lt;br&gt;</span></span>
-<span id="cb3-101"><a href="#cb3-101" aria-hidden="true" tabindex="-1"></a><span class="vs">&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;├─ By skill: reading, listening, speaking, writing&lt;br&gt;</span></span>
-<span id="cb3-102"><a href="#cb3-102" aria-hidden="true" tabindex="-1"></a><span class="vs">&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;├─ Correlates: anxiety, exposure, prior schooling&lt;br&gt;</span></span>
-<span id="cb3-103"><a href="#cb3-103" aria-hidden="true" tabindex="-1"></a><span class="vs">&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;└─ Interventions: conversation practice, feedback&lt;br&gt;</span></span>
-<span id="cb3-104"><a href="#cb3-104" aria-hidden="true" tabindex="-1"></a><span class="vs">&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;└─ &lt;span class="key"&gt;Gap:&lt;/span&gt; speaking self-efficacy among Colombian undergraduates in non-language programs</span></span>
-<span id="cb3-105"><a href="#cb3-105" aria-hidden="true" tabindex="-1"></a><span class="vs">&lt;/div&gt;`</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<details class="code-fold hidden">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb3" data-startfrom="105" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 104;"><span id="cb3-105"><a href="#cb3-105" aria-hidden="true" tabindex="-1"></a><span class="fu">html</span><span class="vs">`&lt;div style="font-family: Aptos, sans-serif; line-height: 1.5; border-left: 4px solid #800000; padding: 8px 14px; background: #FDF2F2"&gt;</span></span>
+<span id="cb3-106"><a href="#cb3-106" aria-hidden="true" tabindex="-1"></a><span class="vs">&lt;b&gt;Self-efficacy (Bandura)&lt;/b&gt;&lt;br&gt;</span></span>
+<span id="cb3-107"><a href="#cb3-107" aria-hidden="true" tabindex="-1"></a><span class="vs">&amp;nbsp;&amp;nbsp;├─ Sources: mastery experiences, vicarious experiences, verbal persuasion, emotional states&lt;br&gt;</span></span>
+<span id="cb3-108"><a href="#cb3-108" aria-hidden="true" tabindex="-1"></a><span class="vs">&amp;nbsp;&amp;nbsp;└─ Self-efficacy in foreign language learning&lt;br&gt;</span></span>
+<span id="cb3-109"><a href="#cb3-109" aria-hidden="true" tabindex="-1"></a><span class="vs">&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;├─ By skill: reading, listening, speaking, writing&lt;br&gt;</span></span>
+<span id="cb3-110"><a href="#cb3-110" aria-hidden="true" tabindex="-1"></a><span class="vs">&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;├─ Correlates: anxiety, exposure, prior schooling&lt;br&gt;</span></span>
+<span id="cb3-111"><a href="#cb3-111" aria-hidden="true" tabindex="-1"></a><span class="vs">&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;└─ Interventions: conversation practice, feedback&lt;br&gt;</span></span>
+<span id="cb3-112"><a href="#cb3-112" aria-hidden="true" tabindex="-1"></a><span class="vs">&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;└─ &lt;span class="key"&gt;Gap:&lt;/span&gt; speaking self-efficacy among Colombian undergraduates in non-language programs</span></span>
+<span id="cb3-113"><a href="#cb3-113" aria-hidden="true" tabindex="-1"></a><span class="vs">&lt;/div&gt;`</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
 <div class="cell-output cell-output-display">
 <div id="ojs-cell-3" data-nodetype="expression">
 
@@ -553,54 +597,165 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="going-deeper" class="level2">
 <h2 class="anchored" data-anchor-id="going-deeper">Going deeper</h2>
-<div class="callout callout-style-default callout-note callout-titled" title="1. Systematic reviews (Xiao and Watson, 2019)">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
+<p>The sections above showed how to plan, search, screen and map a review. This part goes into what makes a review trustworthy: a search that can be reproduced and whose completeness can be judged, a way to combine the numbers of different studies, and the bias that the published literature carries before you read it. It follows Xiao and Watson (2019) and Creswell and Creswell (2023), chapter 2. The numerical examples use illustrative studies, labelled as such; they are not real results.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>num <span class="ot">&lt;-</span> <span class="cf">function</span>(x, <span class="at">d =</span> <span class="dv">2</span>) <span class="fu">formatC</span>(<span class="fu">unname</span>(x), <span class="at">format =</span> <span class="st">"f"</span>, <span class="at">digits =</span> d, <span class="at">big.mark =</span> <span class="st">","</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
 </div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Systematic reviews (Xiao and Watson, 2019)
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-4" class="callout-4-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<p>A systematic review applies the protocol of section 3 strictly and reports it: the full search strings, the databases and dates, and a flow diagram with the number of records found, screened, excluded (with reasons) and included. The point is reproducibility: another researcher following your protocol should reach the same set of studies. A narrative review, the usual choice for a project, can borrow the protocol and the flow diagram without claiming to be exhaustive.</p>
-</div>
-</div>
-</div>
-<div class="callout callout-style-default callout-note callout-titled" title="2. From the review to the hypotheses">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>From the review to the hypotheses
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-5" class="callout-5-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<p>In a quantitative study the review must end in what you will test. Each hypothesis should trace back to a branch of the map: “prior studies find that anxiety lowers speaking self-efficacy (branch: correlates); we expect club members to report less anxiety and higher self-efficacy”. If a hypothesis has no branch, either the review is incomplete or the hypothesis is not grounded.</p>
-</div>
-</div>
-</div>
-<div class="callout callout-style-default callout-note callout-titled" title="3. Snowballing">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Snowballing
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-6" class="callout-6-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<p>Two quick ways to complete a search: backward snowballing reads the references of your best studies; forward snowballing looks for later studies that cite them (the “cited by” link in Google Scholar or Scopus). Record both in the protocol so the reader knows how each study entered the review.</p>
+<section id="a-reproducible-search-the-protocol-and-the-flow-of-records" class="level3">
+<h3 class="anchored" data-anchor-id="a-reproducible-search-the-protocol-and-the-flow-of-records">1. A reproducible search: the protocol and the flow of records</h3>
+<p><strong>Why it matters here.</strong> Section 3 introduced the protocol. Its purpose is that another researcher could repeat your search and reach the same studies, and that a reader can see what was excluded and why. Without that, a review is a selection whose criteria are invisible.</p>
+<p><strong>What a protocol fixes in advance.</strong> The question, in terms of population, exposure or intervention, comparison and outcome. The databases and the date of each search. The exact search strings. The inclusion and exclusion criteria, written so that two people would classify the same study in the same way. The data to extract from each study, and how its quality will be appraised.</p>
+<p><strong>The flow of records.</strong> Every review loses records at each stage, and reporting the counts with the reasons is part of the result. An illustrative flow for the project:</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>flow <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">stage =</span> <span class="fu">c</span>(<span class="st">"Records found (Scopus, WoS, ERIC)"</span>, <span class="st">"After removing duplicates"</span>, <span class="st">"After title and abstract screening"</span>,</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>            <span class="st">"Full texts assessed"</span>, <span class="st">"Included in the review"</span>),</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">records =</span> <span class="fu">c</span>(<span class="dv">642</span>, <span class="dv">455</span>, <span class="dv">61</span>, <span class="dv">58</span>, <span class="dv">23</span>))</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>flow<span class="sc">$</span>lost <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="cn">NA</span>, <span class="sc">-</span><span class="fu">diff</span>(flow<span class="sc">$</span>records))</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>flow<span class="sc">$</span>reason <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">""</span>, <span class="st">"Duplicates across databases"</span>, <span class="st">"Not university students, or no self-efficacy measure"</span>,</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>                 <span class="st">"Full text not available"</span>, <span class="st">"School samples (12), English as first language (9), no speaking measure (14)"</span>)</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>flow</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>                               stage records lost
+1  Records found (Scopus, WoS, ERIC)     642   NA
+2          After removing duplicates     455  187
+3 After title and abstract screening      61  394
+4                Full texts assessed      58    3
+5             Included in the review      23   35
+                                                                        reason
+1                                                                             
+2                                                  Duplicates across databases
+3                         Not university students, or no self-efficacy measure
+4                                                      Full text not available
+5 School samples (12), English as first language (9), no speaking measure (14)</code></pre>
 </div>
 </div>
+<div class="reading">
+<p>Of 642 records, 23 studies end up in the review. The large drop at the title and abstract stage is normal: search strings are deliberately broad. What matters is that each exclusion has a stated reason tied to a criterion of the protocol, so that a reader who disagrees with a criterion can see exactly which studies it removed. Two reviewers screening independently, and reporting how often they agreed, make the screening itself checkable.</p>
 </div>
+</section>
+<section id="how-complete-is-a-search-recall-and-precision" class="level3">
+<h3 class="anchored" data-anchor-id="how-complete-is-a-search-recall-and-precision">2. How complete is a search? Recall and precision</h3>
+<p><strong>Why it matters here.</strong> Section 3 built a search string with OR within concepts and AND between them. Each choice trades two kinds of error: missing relevant studies, and drowning in irrelevant ones.</p>
+<p><strong>The two measures.</strong> If the database contains <span class="math inline">\(R\)</span> relevant studies and your search returns <span class="math inline">\(S\)</span> records, of which <span class="math inline">\(s\)</span> are relevant: <span class="math display">\[
+\text{recall} = \frac{s}{R}, \qquad \text{precision} = \frac{s}{S}
+\]</span> Adding synonyms with OR raises recall and lowers precision; adding a concept with AND does the opposite. A review must favour recall, because a missed study cannot be screened, while an irrelevant one costs only reading time.</p>
+<p><strong>Estimating recall with a gold set.</strong> <span class="math inline">\(R\)</span> is unknown, but you can approximate recall: before searching, list studies you already know are relevant (from a previous review or from experts), then check how many of them the search finds. If it finds 9 of 10 known studies, its recall is about 90%; if it finds 5, the string is missing synonyms, and the missing studies show which.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>strings <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">search =</span> <span class="fu">c</span>(<span class="st">"self-efficacy AND speaking AND university"</span>, <span class="st">"(self-efficacy OR confidence) AND (speaking OR oral) AND (university OR undergraduate*)"</span>,</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>             <span class="st">"(self-efficacy OR confidence OR </span><span class="sc">\"</span><span class="st">perceived competence</span><span class="sc">\"</span><span class="st">) AND (speaking OR oral OR EFL) AND (university OR undergraduate* OR </span><span class="sc">\"</span><span class="st">higher education</span><span class="sc">\"</span><span class="st">)"</span>),</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">records =</span> <span class="fu">c</span>(<span class="dv">48</span>, <span class="dv">310</span>, <span class="dv">640</span>), <span class="at">relevant_found =</span> <span class="fu">c</span>(<span class="dv">9</span>, <span class="dv">19</span>, <span class="dv">23</span>), <span class="at">gold_found =</span> <span class="fu">c</span>(<span class="dv">5</span>, <span class="dv">8</span>, <span class="dv">10</span>))</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>strings<span class="sc">$</span>precision <span class="ot">&lt;-</span> <span class="fu">round</span>(strings<span class="sc">$</span>relevant_found <span class="sc">/</span> strings<span class="sc">$</span>records, <span class="dv">3</span>)</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>strings<span class="sc">$</span>recall_gold_set <span class="ot">&lt;-</span> strings<span class="sc">$</span>gold_found <span class="sc">/</span> <span class="dv">10</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>strings[, <span class="fu">c</span>(<span class="st">"records"</span>, <span class="st">"precision"</span>, <span class="st">"recall_gold_set"</span>)]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>  records precision recall_gold_set
+1      48     0.188             0.5
+2     310     0.061             0.8
+3     640     0.036             1.0</code></pre>
+</div>
+</div>
+<div class="reading">
+<p>In this illustrative comparison, the narrowest string returns few records and has the highest precision (19% of its records are relevant), but it finds only half of the ten known studies. The broadest finds all ten at the cost of reading 640 records. The gold set turns “is my search good enough?” into a number you can report.</p>
+</div>
+</section>
+<section id="combining-studies-a-common-effect-size-and-a-weighted-average" class="level3">
+<h3 class="anchored" data-anchor-id="combining-studies-a-common-effect-size-and-a-weighted-average">3. Combining studies: a common effect size and a weighted average</h3>
+<p><strong>Why it matters here.</strong> A review often ends with “most studies find a positive association”. That sentence ignores how large the effects are and how precise each study is. When studies report comparable quantities, they can be combined.</p>
+<p><strong>A common scale.</strong> Studies of a difference between groups usually report means and standard deviations on different scales. The standardized mean difference puts them on one: <span class="math display">\[
+d = \frac{\bar y_1 - \bar y_2}{s_p}, \qquad s_p = \sqrt{\frac{(n_1-1)s_1^2 + (n_2-1)s_2^2}{n_1 + n_2 - 2}}, \qquad \mathrm{Var}(d) \approx \frac{n_1 + n_2}{n_1 n_2} + \frac{d^2}{2(n_1 + n_2)}
+\]</span> <span class="math inline">\(d\)</span> is the difference in standard deviations. Its variance shrinks with the sample sizes.</p>
+<p><strong>The weighted average.</strong> Weight each study by the inverse of its variance, so that precise studies count more: <span class="math display">\[
+\hat\theta = \frac{\sum_i w_i d_i}{\sum_i w_i}, \qquad w_i = \frac{1}{\mathrm{Var}(d_i)}, \qquad se(\hat\theta) = \frac{1}{\sqrt{\sum_i w_i}}
+\]</span></p>
+<p><strong>Do the studies agree?</strong> Cochran’s <span class="math inline">\(Q = \sum_i w_i (d_i - \hat\theta)^2\)</span> compares the spread of the effects with what sampling error alone would produce, and <span class="math inline">\(I^2 = \max(0, (Q - (k-1))/Q)\)</span> is the share of the spread due to real differences between studies.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>st <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">study =</span> <span class="fu">paste</span>(<span class="st">"Study"</span>, LETTERS[<span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>]),          <span class="co"># illustrative studies, not real results</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">m1 =</span> <span class="fu">c</span>(<span class="fl">3.6</span>, <span class="fl">3.4</span>, <span class="fl">3.9</span>, <span class="fl">3.5</span>, <span class="fl">3.3</span>, <span class="fl">3.8</span>), <span class="at">m2 =</span> <span class="fu">c</span>(<span class="fl">3.2</span>, <span class="fl">3.3</span>, <span class="fl">3.2</span>, <span class="fl">3.1</span>, <span class="fl">3.2</span>, <span class="fl">3.3</span>),</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">s1 =</span> <span class="fu">c</span>(<span class="fl">0.8</span>, <span class="fl">0.9</span>, <span class="fl">0.7</span>, <span class="fl">0.8</span>, <span class="fl">1.0</span>, <span class="fl">0.9</span>), <span class="at">s2 =</span> <span class="fu">c</span>(<span class="fl">0.8</span>, <span class="fl">0.9</span>, <span class="fl">0.8</span>, <span class="fl">0.9</span>, <span class="fl">1.0</span>, <span class="fl">0.8</span>),</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">n1 =</span> <span class="fu">c</span>(<span class="dv">40</span>, <span class="dv">120</span>, <span class="dv">35</span>, <span class="dv">80</span>, <span class="dv">200</span>, <span class="dv">60</span>), <span class="at">n2 =</span> <span class="fu">c</span>(<span class="dv">40</span>, <span class="dv">115</span>, <span class="dv">30</span>, <span class="dv">85</span>, <span class="dv">210</span>, <span class="dv">55</span>))</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>st<span class="sc">$</span>sp <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(((st<span class="sc">$</span>n1 <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> st<span class="sc">$</span>s1<span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> (st<span class="sc">$</span>n2 <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> st<span class="sc">$</span>s2<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> (st<span class="sc">$</span>n1 <span class="sc">+</span> st<span class="sc">$</span>n2 <span class="sc">-</span> <span class="dv">2</span>))</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>st<span class="sc">$</span>d  <span class="ot">&lt;-</span> (st<span class="sc">$</span>m1 <span class="sc">-</span> st<span class="sc">$</span>m2) <span class="sc">/</span> st<span class="sc">$</span>sp</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>st<span class="sc">$</span>v  <span class="ot">&lt;-</span> (st<span class="sc">$</span>n1 <span class="sc">+</span> st<span class="sc">$</span>n2) <span class="sc">/</span> (st<span class="sc">$</span>n1 <span class="sc">*</span> st<span class="sc">$</span>n2) <span class="sc">+</span> st<span class="sc">$</span>d<span class="sc">^</span><span class="dv">2</span> <span class="sc">/</span> (<span class="dv">2</span> <span class="sc">*</span> (st<span class="sc">$</span>n1 <span class="sc">+</span> st<span class="sc">$</span>n2))</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>w <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">/</span> st<span class="sc">$</span>v; theta <span class="ot">&lt;-</span> <span class="fu">sum</span>(w <span class="sc">*</span> st<span class="sc">$</span>d) <span class="sc">/</span> <span class="fu">sum</span>(w); se_t <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">/</span> <span class="fu">sqrt</span>(<span class="fu">sum</span>(w))</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>Q <span class="ot">&lt;-</span> <span class="fu">sum</span>(w <span class="sc">*</span> (st<span class="sc">$</span>d <span class="sc">-</span> theta)<span class="sc">^</span><span class="dv">2</span>); I2 <span class="ot">&lt;-</span> <span class="fu">max</span>(<span class="dv">0</span>, (Q <span class="sc">-</span> (<span class="fu">nrow</span>(st) <span class="sc">-</span> <span class="dv">1</span>)) <span class="sc">/</span> Q)</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(st[, <span class="fu">c</span>(<span class="st">"n1"</span>, <span class="st">"n2"</span>, <span class="st">"d"</span>, <span class="st">"v"</span>)], <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>   n1  n2     d     v
+1  40  40 0.500 0.052
+2 120 115 0.111 0.017
+3  35  30 0.936 0.069
+4  80  85 0.469 0.025
+5 200 210 0.100 0.010
+6  60  55 0.586 0.036</code></pre>
+</div>
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">pooled_d =</span> theta, <span class="at">se =</span> se_t, <span class="at">lower =</span> theta <span class="sc">-</span> <span class="fl">1.96</span> <span class="sc">*</span> se_t, <span class="at">upper =</span> theta <span class="sc">+</span> <span class="fl">1.96</span> <span class="sc">*</span> se_t, <span class="at">Q =</span> Q, <span class="at">I2 =</span> I2, <span class="at">unweighted_mean_d =</span> <span class="fu">mean</span>(st<span class="sc">$</span>d))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>         pooled_d                se             lower             upper 
+       0.28570571        0.06171736        0.16473969        0.40667173 
+                Q                I2 unweighted_mean_d 
+      16.19372269        0.69123838        0.45032643 </code></pre>
+</div>
+</div>
+<div class="reading">
+<p>In this illustrative set, conversation practice is associated with speaking self-efficacy about 0.29 standard deviations higher, with a 95% interval of [0.16, 0.41]. The two small studies with large effects pull the unweighted mean up to 0.45; weighting by precision gives the large studies their due. <span class="math inline">\(I^2\)</span> = 69% says how much of the spread between studies reflects real differences, which the review should then try to explain (different populations, measures or intensities of practice).</p>
+</div>
+</section>
+<section id="the-literature-you-find-is-already-biased-publication-bias" class="level3">
+<h3 class="anchored" data-anchor-id="the-literature-you-find-is-already-biased-publication-bias">4. The literature you find is already biased: publication bias</h3>
+<p><strong>Why it matters here.</strong> A review can be flawless in its search and still mislead, if the studies that exist in print are not a fair sample of the studies that were done. Studies with significant results are more likely to be published, a selection that links this week to the p-values of the second deck and of week 3.</p>
+<p><strong>A simulation.</strong> Suppose many small studies estimate an effect whose true size is modest, <span class="math inline">\(d\)</span> = 0.15. Studies with <span class="math inline">\(p &lt; 0.05\)</span> are always published; the rest are published only 20% of the time.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>k <span class="ot">&lt;-</span> <span class="dv">400</span>; n <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="dv">20</span><span class="sc">:</span><span class="dv">200</span>, k, <span class="at">replace =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>se_d <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(<span class="dv">2</span> <span class="sc">/</span> n); d_obs <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(k, <span class="fl">0.15</span>, se_d)</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="dv">2</span> <span class="sc">*</span> <span class="fu">pnorm</span>(<span class="sc">-</span><span class="fu">abs</span>(d_obs <span class="sc">/</span> se_d))</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>published <span class="ot">&lt;-</span> p <span class="sc">&lt;</span> <span class="fl">0.05</span> <span class="sc">|</span> <span class="fu">runif</span>(k) <span class="sc">&lt;</span> <span class="fl">0.20</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>pool <span class="ot">&lt;-</span> <span class="cf">function</span>(d, s) <span class="fu">sum</span>(d <span class="sc">/</span> s<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> <span class="fu">sum</span>(<span class="dv">1</span> <span class="sc">/</span> s<span class="sc">^</span><span class="dv">2</span>)</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">true_effect =</span> <span class="fl">0.15</span>, <span class="at">pooled_all_studies =</span> <span class="fu">pool</span>(d_obs, se_d), <span class="at">pooled_published =</span> <span class="fu">pool</span>(d_obs[published], se_d[published]),</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">share_published =</span> <span class="fu">mean</span>(published))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>       true_effect pooled_all_studies   pooled_published    share_published 
+         0.1500000          0.1541289          0.2166732          0.3825000 </code></pre>
+</div>
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="fu">data.frame</span>(d_obs, se_d, published), <span class="fu">aes</span>(d_obs, se_d, <span class="at">colour =</span> published)) <span class="sc">+</span> <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.6</span>) <span class="sc">+</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_reverse</span>() <span class="sc">+</span> <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"FALSE"</span> <span class="ot">=</span> <span class="st">"#BFBFBF"</span>, <span class="st">"TRUE"</span> <span class="ot">=</span> <span class="st">"#800000"</span>), <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"Not published"</span>, <span class="st">"Published"</span>)) <span class="sc">+</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="fl">0.15</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>) <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Estimated effect d"</span>, <span class="at">y =</span> <span class="st">"Standard error (small studies at the bottom)"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/gd-pubbias-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="reading">
+<p>Pooling all the studies that were done recovers the true effect of 0.15. Pooling only the published ones gives 0.22: the literature overstates the effect, because small studies that happened to find large effects were published and small studies that found nothing were not. The funnel plot shows the trace: among the small, imprecise studies at the bottom, the published ones sit on the right. When a review finds many small studies with large effects and few with small ones, publication bias is a likely explanation, and the pooled effect should be read as an upper bound.</p>
+</div>
+</section>
 </section>
 <section id="readings" class="level2">
 <h2 class="anchored" data-anchor-id="readings">Readings</h2>

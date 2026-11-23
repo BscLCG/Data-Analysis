@@ -262,7 +262,14 @@ window.Quarto = {
   <li><a href="#what-a-regression-slope-says-and-how-controls-change-it" id="toc-what-a-regression-slope-says-and-how-controls-change-it" class="nav-link" data-scroll-target="#what-a-regression-slope-says-and-how-controls-change-it">3. What a regression slope says, and how controls change it</a></li>
   <li><a href="#where-significance-comes-from-the-lady-tasting-tea" id="toc-where-significance-comes-from-the-lady-tasting-tea" class="nav-link" data-scroll-target="#where-significance-comes-from-the-lady-tasting-tea">4. Where significance comes from: the lady tasting tea</a></li>
   <li><a href="#practice" id="toc-practice" class="nav-link" data-scroll-target="#practice">Practice</a></li>
-  <li><a href="#going-deeper" id="toc-going-deeper" class="nav-link" data-scroll-target="#going-deeper">Going deeper</a></li>
+  <li><a href="#going-deeper" id="toc-going-deeper" class="nav-link" data-scroll-target="#going-deeper">Going deeper</a>
+  <ul class="collapse">
+  <li><a href="#what-holding-fixed-means-partialling-out" id="toc-what-holding-fixed-means-partialling-out" class="nav-link" data-scroll-target="#what-holding-fixed-means-partialling-out">1. What “holding fixed” means: partialling out</a></li>
+  <li><a href="#why-the-coefficient-moved-the-omitted-variable-decomposition" id="toc-why-the-coefficient-moved-the-omitted-variable-decomposition" class="nav-link" data-scroll-target="#why-the-coefficient-moved-the-omitted-variable-decomposition">2. Why the coefficient moved: the omitted-variable decomposition</a></li>
+  <li><a href="#testing-the-controls-together-the-f-test" id="toc-testing-the-controls-together-the-f-test" class="nav-link" data-scroll-target="#testing-the-controls-together-the-f-test">3. Testing the controls together: the F test</a></li>
+  <li><a href="#fishers-exact-test-beyond-tea" id="toc-fishers-exact-test-beyond-tea" class="nav-link" data-scroll-target="#fishers-exact-test-beyond-tea">4. Fisher’s exact test beyond tea</a></li>
+  <li><a href="#one-framework-for-every-outcome-generalized-linear-models" id="toc-one-framework-for-every-outcome-generalized-linear-models" class="nav-link" data-scroll-target="#one-framework-for-every-outcome-generalized-linear-models">5. One framework for every outcome: generalized linear models</a></li>
+  </ul></li>
   <li><a href="#readings" id="toc-readings" class="nav-link" data-scroll-target="#readings">Readings</a></li>
   </ul>
 </nav>
@@ -634,60 +641,189 @@ with_controls  5.555427   1.361131</code></pre>
 </section>
 <section id="going-deeper" class="level2">
 <h2 class="anchored" data-anchor-id="going-deeper">Going deeper</h2>
-<div class="callout callout-style-default callout-note callout-titled" title="1. What a control does: partialling out (Wooldridge 3-2)">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>What a control does: partialling out (Wooldridge 3-2)
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-5" class="callout-5-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<p>In <span class="math inline">\(y = \beta_0 + \beta_1 x_1 + \beta_2 x_2 + u\)</span>, the OLS estimate of <span class="math inline">\(\beta_1\)</span> equals the slope of a simple regression of <span class="math inline">\(y\)</span> on <span class="math inline">\(\hat r_1\)</span>, the residual of regressing <span class="math inline">\(x_1\)</span> on <span class="math inline">\(x_2\)</span>: <span class="math display">\[
-\hat\beta_1 = \frac{\sum_i \hat r_{i1}\, y_i}{\sum_i \hat r_{i1}^2}
-\]</span> <span class="math inline">\(\hat r_1\)</span> is the part of <span class="math inline">\(x_1\)</span> that <span class="math inline">\(x_2\)</span> does not predict. So <span class="math inline">\(\hat\beta_1\)</span> uses only the variation in armed presence that is not explained by poverty and size. This is the Frisch-Waugh-Lovell result, and it is the exact meaning of “holding <span class="math inline">\(x_2\)</span> fixed”.</p>
-</div>
-</div>
-</div>
-<div class="callout callout-style-default callout-note callout-titled" title="2. Fisher's exact test, in general">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Fisher’s exact test, in general
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-6" class="callout-6-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<p>With <span class="math inline">\(N\)</span> cups of which <span class="math inline">\(K\)</span> are milk-first and the taster choosing <span class="math inline">\(K\)</span>, the number of correct choices under guessing follows a hypergeometric distribution: <span class="math display">\[
-P(X = j) = \frac{\binom{K}{j}\binom{N - K}{K - j}}{\binom{N}{K}}
-\]</span> The p-value adds the probabilities of results at least as extreme as the observed one. The same logic, applied to any 2 × 2 table, is <code>fisher.test()</code> in R: it needs no large-sample approximation, which makes it the right test for small samples.</p>
+<p>The sections above showed what a regression with controls says and where significance comes from. This part explains the mechanics, following Wooldridge (2018), chapters 3 and 4, and the logic of Fisher’s exact test. Each section starts from a result the page used, develops it step by step and reproduces it with the course data.</p>
+<section id="what-holding-fixed-means-partialling-out" class="level3">
+<h3 class="anchored" data-anchor-id="what-holding-fixed-means-partialling-out">1. What “holding fixed” means: partialling out</h3>
+<p><strong>Why it matters here.</strong> Section 3 said that the coefficient on armed-group presence fell from about 17 to about 5.6 points once poverty and population were held fixed. What does the regression actually do to “hold them fixed”, when no two municipalities have exactly the same poverty and population?</p>
+<p><strong>The idea.</strong> It removes from armed-group presence the part that the controls can predict, and uses only what is left. The coefficient is the effect of the part of the regressor that is not explained by the other regressors.</p>
+<p><strong>The development.</strong> In <span class="math inline">\(y = \beta_0 + \beta_1 x_1 + \beta_2 x_2 + \beta_3 x_3 + u\)</span>:</p>
+<p><strong>Step 1.</strong> Regress <span class="math inline">\(x_1\)</span> (armed-group presence) on the other regressors and keep the residuals, <span class="math inline">\(\hat r_1\)</span>. They are the part of <span class="math inline">\(x_1\)</span> that poverty and population do not predict.</p>
+<p><strong>Step 2.</strong> Regress <span class="math inline">\(y\)</span> on <span class="math inline">\(\hat r_1\)</span> alone. The slope is <span class="math display">\[
+\hat\beta_1 = \frac{\sum_i \hat r_{i1}\,y_i}{\sum_i \hat r_{i1}^2}
+\]</span> and it equals the coefficient of <span class="math inline">\(x_1\)</span> in the full regression. This is the Frisch-Waugh-Lovell theorem (Wooldridge 3-2). The same slope appears if <span class="math inline">\(y\)</span> is also residualized on the controls first.</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>ipp<span class="sc">$</span>lpob <span class="ot">&lt;-</span> <span class="fu">log</span>(ipp<span class="sc">$</span>Pob_2026)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>r1 <span class="ot">&lt;-</span> <span class="fu">residuals</span>(<span class="fu">lm</span>(Dummy_GAO_26 <span class="sc">~</span> P_SISBEN_A <span class="sc">+</span> lpob, <span class="at">data =</span> ipp))</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>ry <span class="ot">&lt;-</span> <span class="fu">residuals</span>(<span class="fu">lm</span>(P_CEPEDA_2DA <span class="sc">~</span> P_SISBEN_A <span class="sc">+</span> lpob, <span class="at">data =</span> ipp))</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">full_regression =</span> <span class="fu">unname</span>(<span class="fu">coef</span>(m2)[<span class="st">"Dummy_GAO_26"</span>]),</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">y_on_residualized_x =</span> <span class="fu">sum</span>(r1 <span class="sc">*</span> ipp<span class="sc">$</span>P_CEPEDA_2DA) <span class="sc">/</span> <span class="fu">sum</span>(r1<span class="sc">^</span><span class="dv">2</span>),</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">residual_on_residual =</span> <span class="fu">unname</span>(<span class="fu">coef</span>(<span class="fu">lm</span>(ry <span class="sc">~</span> r1))[<span class="dv">2</span>]))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>     full_regression  y_on_residualized_x residual_on_residual 
+            5.555427             5.555427             5.555427 </code></pre>
 </div>
 </div>
+<div class="reading">
+<p>The three numbers are identical. “Holding poverty and population fixed” means using only the variation in armed-group presence that poverty and population cannot predict. If that remaining variation is small, because armed groups are almost entirely where poverty is high, the coefficient is estimated from little information and its standard error is large.</p>
 </div>
-<div class="callout callout-style-default callout-note callout-titled" title="3. Statistical inference in the regression (Wooldridge chapter 4)">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
+</section>
+<section id="why-the-coefficient-moved-the-omitted-variable-decomposition" class="level3">
+<h3 class="anchored" data-anchor-id="why-the-coefficient-moved-the-omitted-variable-decomposition">2. Why the coefficient moved: the omitted-variable decomposition</h3>
+<p><strong>Why it matters here.</strong> The gap fell from about 17 to 5.6 points. Exactly how much of the fall is due to each control?</p>
+<p><strong>The development.</strong> Let <span class="math inline">\(\tilde\beta_1\)</span> be the simple regression coefficient and <span class="math inline">\(\hat\beta_1, \hat\beta_2, \hat\beta_3\)</span> the coefficients of the full regression. Regress each control on <span class="math inline">\(x_1\)</span>: <span class="math inline">\(\tilde\delta_j\)</span> is the slope of <span class="math inline">\(x_j\)</span> on <span class="math inline">\(x_1\)</span>. Then, exactly in the sample, <span class="math display">\[
+\tilde\beta_1 = \hat\beta_1 + \hat\beta_2\,\tilde\delta_2 + \hat\beta_3\,\tilde\delta_3
+\]</span> Each control contributes its effect on <span class="math inline">\(y\)</span> times its association with <span class="math inline">\(x_1\)</span>. This is the sample version of the omitted-variable bias formula (Wooldridge 3-3).</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>b <span class="ot">&lt;-</span> <span class="fu">coef</span>(m2); d2 <span class="ot">&lt;-</span> <span class="fu">coef</span>(<span class="fu">lm</span>(P_SISBEN_A <span class="sc">~</span> Dummy_GAO_26, <span class="at">data =</span> ipp))[<span class="dv">2</span>]; d3 <span class="ot">&lt;-</span> <span class="fu">coef</span>(<span class="fu">lm</span>(lpob <span class="sc">~</span> Dummy_GAO_26, <span class="at">data =</span> ipp))[<span class="dv">2</span>]</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">simple =</span> <span class="fu">unname</span>(<span class="fu">coef</span>(m1)[<span class="dv">2</span>]), <span class="at">full =</span> <span class="fu">unname</span>(b[<span class="st">"Dummy_GAO_26"</span>]),</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">through_poverty =</span> <span class="fu">unname</span>(b[<span class="st">"P_SISBEN_A"</span>] <span class="sc">*</span> d2), <span class="at">through_population =</span> <span class="fu">unname</span>(b[<span class="st">"log(Pob_2026)"</span>] <span class="sc">*</span> d3),</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">sum_of_parts =</span> <span class="fu">unname</span>(b[<span class="st">"Dummy_GAO_26"</span>] <span class="sc">+</span> b[<span class="st">"P_SISBEN_A"</span>] <span class="sc">*</span> d2 <span class="sc">+</span> b[<span class="st">"log(Pob_2026)"</span>] <span class="sc">*</span> d3))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>            simple               full    through_poverty through_population 
+         16.950935           5.555427           5.424502           5.971006 
+      sum_of_parts 
+         16.950935 </code></pre>
 </div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Statistical inference in the regression (Wooldridge chapter 4)
 </div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+<div class="reading">
+<p>The simple gap of 16.95 points equals the controlled gap plus 5.42 points that run through poverty and 5.97 through population size. Armed-group municipalities are poorer, and poorer municipalities voted more for Cepeda; they also differ in size, and size goes with the vote. Together the two links account for 67% of the raw gap, in roughly equal parts. The decomposition is an identity, not an estimate: it tells you how the numbers fit together, not which one is causal.</p>
 </div>
-<div id="callout-7" class="callout-7-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<p>Under the classical assumptions, <span class="math inline">\((\hat\beta_j - \beta_j)/se(\hat\beta_j) \sim t_{n-k-1}\)</span>, which gives the <span class="math inline">\(t\)</span> tests and intervals of each coefficient. Testing several coefficients at once, for example all the controls, uses the <span class="math inline">\(F\)</span> statistic, which compares the sum of squared residuals with and without them: <span class="math display">\[
-F = \frac{(SSR_r - SSR_{ur})/q}{SSR_{ur}/(n - k - 1)}
-\]</span></p>
+</section>
+<section id="testing-the-controls-together-the-f-test" class="level3">
+<h3 class="anchored" data-anchor-id="testing-the-controls-together-the-f-test">3. Testing the controls together: the F test</h3>
+<p><strong>Why it matters here.</strong> Each control has its own <span class="math inline">\(t\)</span> test. The question “do poverty and population matter at all, together?” needs one test for both, and that is the <span class="math inline">\(F\)</span> test (Wooldridge 4-5).</p>
+<p><strong>The idea.</strong> Fit the model with and without the controls. If they are irrelevant, dropping them should raise the sum of squared residuals only a little. The <span class="math inline">\(F\)</span> statistic measures the rise, per restriction, relative to the noise of the full model.</p>
+<p><strong>The statistic.</strong> With <span class="math inline">\(q\)</span> restrictions, <span class="math inline">\(n\)</span> observations and <span class="math inline">\(k\)</span> regressors in the full model: <span class="math display">\[
+F = \frac{(SSR_r - SSR_{ur})/q}{SSR_{ur}/(n - k - 1)} \sim F_{q,\,n-k-1} \quad\text{under } H_0
+\]</span> The numerator is the loss of fit per dropped variable; the denominator is the error variance of the full model.</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>ssr_r <span class="ot">&lt;-</span> <span class="fu">sum</span>(<span class="fu">residuals</span>(m1)<span class="sc">^</span><span class="dv">2</span>); ssr_ur <span class="ot">&lt;-</span> <span class="fu">sum</span>(<span class="fu">residuals</span>(m2)<span class="sc">^</span><span class="dv">2</span>); q <span class="ot">&lt;-</span> <span class="dv">2</span>; dfr <span class="ot">&lt;-</span> <span class="fu">df.residual</span>(m2)</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>F_hand <span class="ot">&lt;-</span> ((ssr_r <span class="sc">-</span> ssr_ur) <span class="sc">/</span> q) <span class="sc">/</span> (ssr_ur <span class="sc">/</span> dfr)</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">F_by_hand =</span> F_hand, <span class="at">p =</span> <span class="fu">pf</span>(F_hand, q, dfr, <span class="at">lower.tail =</span> <span class="cn">FALSE</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>   F_by_hand            p 
+1.156275e+02 2.713014e-46 </code></pre>
+</div>
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">anova</span>(m1, m2)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Analysis of Variance Table
+
+Model 1: P_CEPEDA_2DA ~ Dummy_GAO_26
+Model 2: P_CEPEDA_2DA ~ Dummy_GAO_26 + P_SISBEN_A + log(Pob_2026)
+  Res.Df    RSS Df Sum of Sq      F    Pr(&gt;F)    
+1   1099 466714                                  
+2   1097 385457  2     81257 115.63 &lt; 2.2e-16 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
 </div>
 </div>
+<div class="reading">
+<p>The <span class="math inline">\(F\)</span> statistic computed from the two sums of squared residuals matches <code>anova()</code>. Its size says that poverty and population together explain much more of the vote than chance would. The <span class="math inline">\(F\)</span> test is the tool whenever a question involves several coefficients: a set of department dummies, a polynomial, or all the controls of a robustness check.</p>
 </div>
+</section>
+<section id="fishers-exact-test-beyond-tea" class="level3">
+<h3 class="anchored" data-anchor-id="fishers-exact-test-beyond-tea">4. Fisher’s exact test beyond tea</h3>
+<p><strong>Why it matters here.</strong> Section 4 computed the tea p-value by counting the ways of choosing 4 cups out of 8. The same counting gives an exact test for any 2 × 2 table, which is the right tool when samples are small.</p>
+<p><strong>The development.</strong> Take a 2 × 2 table with fixed row and column totals: <span class="math inline">\(N\)</span> units, <span class="math inline">\(K\)</span> of one type, <span class="math inline">\(n\)</span> selected. Under the null of no association, the number <span class="math inline">\(X\)</span> of selected units of that type follows a hypergeometric distribution: <span class="math display">\[
+P(X = j) = \frac{\binom{K}{j}\binom{N - K}{n - j}}{\binom{N}{n}}
+\]</span> The numerator counts the ways of picking <span class="math inline">\(j\)</span> units of the type and <span class="math inline">\(n - j\)</span> of the rest; the denominator counts all possible selections. The p-value adds the probabilities of tables at least as extreme as the observed one. For the tea, <span class="math inline">\(N = 8\)</span>, <span class="math inline">\(K = 4\)</span>, <span class="math inline">\(n = 4\)</span> and <span class="math inline">\(X = 4\)</span>.</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>tea <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">4</span>), <span class="dv">2</span>, <span class="at">dimnames =</span> <span class="fu">list</span>(<span class="at">truth =</span> <span class="fu">c</span>(<span class="st">"milk first"</span>, <span class="st">"tea first"</span>), <span class="at">guess =</span> <span class="fu">c</span>(<span class="st">"milk first"</span>, <span class="st">"tea first"</span>)))</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">fisher_p_one_sided =</span> <span class="fu">fisher.test</span>(tea, <span class="at">alternative =</span> <span class="st">"greater"</span>)<span class="sc">$</span>p.value, <span class="at">by_counting =</span> <span class="dv">1</span> <span class="sc">/</span> <span class="fu">choose</span>(<span class="dv">8</span>, <span class="dv">4</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>fisher_p_one_sided        by_counting 
+        0.01428571         0.01428571 </code></pre>
+</div>
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>small <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="dv">7</span>, <span class="dv">3</span>, <span class="dv">2</span>, <span class="dv">8</span>), <span class="dv">2</span>)</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">fisher_exact =</span> <span class="fu">fisher.test</span>(small)<span class="sc">$</span>p.value, <span class="at">chi_square_approx =</span> <span class="fu">suppressWarnings</span>(<span class="fu">chisq.test</span>(small, <span class="at">correct =</span> <span class="cn">FALSE</span>)<span class="sc">$</span>p.value))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>     fisher_exact chi_square_approx 
+       0.06977852        0.02461876 </code></pre>
+</div>
+</div>
+<div class="reading">
+<p><code>fisher.test()</code> reproduces the tea p-value of 1/70. For a small table such as 7 and 3 against 2 and 8, the chi-square approximation gives a noticeably smaller p-value than the exact test, overstating the evidence; R warns that the approximation may be incorrect. With small cell counts, use the exact test.</p>
+</div>
+</section>
+<section id="one-framework-for-every-outcome-generalized-linear-models" class="level3">
+<h3 class="anchored" data-anchor-id="one-framework-for-every-outcome-generalized-linear-models">5. One framework for every outcome: generalized linear models</h3>
+<p><strong>Why it matters here.</strong> Section 2 matched each type of outcome to a model. They are not unrelated techniques: OLS, the logit and the Poisson regression are three cases of one framework.</p>
+<p><strong>The framework.</strong> A generalized linear model has three parts:</p>
+<ol type="1">
+<li>A linear predictor, <span class="math inline">\(\eta_i = x_i^\top\beta\)</span>, the same as in OLS.</li>
+<li>A link function <span class="math inline">\(g\)</span> that connects the expected outcome to the predictor: <span class="math inline">\(g\big(E(y_i \mid x_i)\big) = \eta_i\)</span>.</li>
+<li>A distribution for <span class="math inline">\(y\)</span> given <span class="math inline">\(x\)</span> that matches the type of outcome.</li>
+</ol>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Outcome</th>
+<th>Distribution</th>
+<th>Link</th>
+<th>Model</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Continuous</td>
+<td>Normal</td>
+<td>Identity: <span class="math inline">\(E(y) = \eta\)</span></td>
+<td>Linear regression</td>
+</tr>
+<tr class="even">
+<td>Binary</td>
+<td>Bernoulli</td>
+<td>Logit: <span class="math inline">\(\log\frac{p}{1-p} = \eta\)</span></td>
+<td>Logit (week 3)</td>
+</tr>
+<tr class="odd">
+<td>Count</td>
+<td>Poisson</td>
+<td>Log: <span class="math inline">\(\log E(y) = \eta\)</span></td>
+<td>Poisson regression</td>
+</tr>
+</tbody>
+</table>
+<p>All are estimated by maximum likelihood (see the “Going deeper” of <a href="../../03.topics/W3_Logistic_Models/index.html#going-deeper">week 3</a>). With the normal distribution and the identity link, maximum likelihood gives exactly the OLS coefficients:</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rbind</span>(<span class="at">lm =</span> <span class="fu">coef</span>(m2), <span class="at">glm_gaussian_identity =</span> <span class="fu">coef</span>(<span class="fu">glm</span>(P_CEPEDA_2DA <span class="sc">~</span> Dummy_GAO_26 <span class="sc">+</span> P_SISBEN_A <span class="sc">+</span> <span class="fu">log</span>(Pob_2026), <span class="at">family =</span> gaussian, <span class="at">data =</span> ipp)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>                      (Intercept) Dummy_GAO_26 P_SISBEN_A log(Pob_2026)
+lm                      -42.82176     5.555427  0.4647992      6.631854
+glm_gaussian_identity   -42.82176     5.555427  0.4647992      6.631854</code></pre>
+</div>
+</div>
+<div class="reading">
+<p>The same regression fitted as a GLM with a normal distribution and an identity link gives the OLS coefficients to every decimal. Choosing a model is choosing a distribution and a link that fit the outcome; the linear predictor, the interpretation of controls and the logic of inference carry over.</p>
+</div>
+</section>
 </section>
 <section id="readings" class="level2">
 <h2 class="anchored" data-anchor-id="readings">Readings</h2>

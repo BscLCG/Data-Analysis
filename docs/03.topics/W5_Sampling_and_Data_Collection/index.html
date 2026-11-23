@@ -262,7 +262,14 @@ window.Quarto = {
   <li><a href="#from-a-construct-to-items" id="toc-from-a-construct-to-items" class="nav-link" data-scroll-target="#from-a-construct-to-items">3. From a construct to items</a></li>
   <li><a href="#reliability-do-the-items-move-together" id="toc-reliability-do-the-items-move-together" class="nav-link" data-scroll-target="#reliability-do-the-items-move-together">4. Reliability: do the items move together?</a></li>
   <li><a href="#practice" id="toc-practice" class="nav-link" data-scroll-target="#practice">Practice</a></li>
-  <li><a href="#going-deeper" id="toc-going-deeper" class="nav-link" data-scroll-target="#going-deeper">Going deeper</a></li>
+  <li><a href="#going-deeper" id="toc-going-deeper" class="nav-link" data-scroll-target="#going-deeper">Going deeper</a>
+  <ul class="collapse">
+  <li><a href="#the-margin-of-error-derivation-and-check" id="toc-the-margin-of-error-derivation-and-check" class="nav-link" data-scroll-target="#the-margin-of-error-derivation-and-check">1. The margin of error: derivation and check</a></li>
+  <li><a href="#stratified-sampling-why-it-is-more-precise" id="toc-stratified-sampling-why-it-is-more-precise" class="nav-link" data-scroll-target="#stratified-sampling-why-it-is-more-precise">2. Stratified sampling: why it is more precise</a></li>
+  <li><a href="#cluster-samples-and-the-design-effect" id="toc-cluster-samples-and-the-design-effect" class="nav-link" data-scroll-target="#cluster-samples-and-the-design-effect">3. Cluster samples and the design effect</a></li>
+  <li><a href="#power-for-comparing-two-groups-checked-by-simulation" id="toc-power-for-comparing-two-groups-checked-by-simulation" class="nav-link" data-scroll-target="#power-for-comparing-two-groups-checked-by-simulation">4. Power for comparing two groups, checked by simulation</a></li>
+  <li><a href="#cronbachs-alpha-where-it-comes-from-and-how-it-depends-on-length" id="toc-cronbachs-alpha-where-it-comes-from-and-how-it-depends-on-length" class="nav-link" data-scroll-target="#cronbachs-alpha-where-it-comes-from-and-how-it-depends-on-length">5. Cronbach’s alpha: where it comes from and how it depends on length</a></li>
+  </ul></li>
   <li><a href="#readings" id="toc-readings" class="nav-link" data-scroll-target="#readings">Readings</a></li>
   </ul>
 </nav>
@@ -656,60 +663,161 @@ speak4   0.47   0.43   0.45   1.00</code></pre>
 </section>
 <section id="going-deeper" class="level2">
 <h2 class="anchored" data-anchor-id="going-deeper">Going deeper</h2>
-<div class="callout callout-style-default callout-note callout-titled" title="1. Where the margin-of-error formula comes from">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Where the margin-of-error formula comes from
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-5" class="callout-5-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<p>The estimator <span class="math inline">\(\hat p\)</span> has standard error <span class="math inline">\(\sqrt{p(1 - p)/n}\)</span>. A 95% interval is <span class="math inline">\(\hat p \pm 1.96\sqrt{p(1 - p)/n}\)</span>. Setting the half-width equal to <span class="math inline">\(e\)</span> and solving: <span class="math display">\[
+<p>The sections above gave formulas for sample size and reliability and the rules for choosing a sampling method. This part derives them and puts them to the test with the 1,500 students of the project’s self-efficacy file, treated as the population. It follows Fowler (2014) on sampling and on instruments, and the statistics of Creswell and Creswell (2023), chapter 8.</p>
+<section id="the-margin-of-error-derivation-and-check" class="level3">
+<h3 class="anchored" data-anchor-id="the-margin-of-error-derivation-and-check">1. The margin of error: derivation and check</h3>
+<p><strong>Why it matters here.</strong> Section 2 gave <span class="math inline">\(n = z^2 p(1-p)/e^2\)</span>. A formula for a sample size is a promise: that about 95% of samples of that size will land within <span class="math inline">\(\pm e\)</span> of the truth. Does it keep it?</p>
+<p><strong>Step 1.</strong> The sample proportion <span class="math inline">\(\hat p\)</span> is the mean of <span class="math inline">\(n\)</span> zeros and ones, each with variance <span class="math inline">\(p(1-p)\)</span>, so <span class="math inline">\(\mathrm{Var}(\hat p) = p(1-p)/n\)</span>.</p>
+<p><strong>Step 2.</strong> By the central limit theorem, <span class="math inline">\(\hat p\)</span> is approximately normal, and 95% of samples fall within <span class="math inline">\(1.96\)</span> standard errors of <span class="math inline">\(p\)</span>: <span class="math display">\[
+P\left(|\hat p - p| \le 1.96\sqrt{\frac{p(1-p)}{n}}\right) \approx 0.95
+\]</span> <strong>Step 3.</strong> Set the half-width equal to the desired margin <span class="math inline">\(e\)</span> and solve: <span class="math display">\[
 1.96\sqrt{\frac{p(1-p)}{n}} = e \;\Rightarrow\; n = \frac{1.96^2\,p(1-p)}{e^2}
-\]</span> <span class="math inline">\(p(1 - p)\)</span> is largest at <span class="math inline">\(p = 0.5\)</span>, which is why 0.5 is the safe choice when nothing is known. Sampling without replacement from a population of size <span class="math inline">\(N\)</span> multiplies the variance by <span class="math inline">\((N - n)/(N - 1)\)</span>, which gives the corrected size <span class="math inline">\(n/(1 + (n - 1)/N)\)</span>.</p>
+\]</span> <span class="math inline">\(p(1-p)\)</span> is largest at <span class="math inline">\(p = 0.5\)</span>, which is why 0.5 is the safe guess. Sampling without replacement from <span class="math inline">\(N\)</span> students multiplies the variance by <span class="math inline">\((N-n)/(N-1)\)</span>, which gives the corrected size <span class="math inline">\(n_c = n/(1 + (n-1)/N)\)</span>.</p>
+<p>The check: in the population, which share of students rates their confidence to speak in class at 1 or 2 out of 5 on the first speaking item? Plan a sample to estimate it within ±4 points and draw it many times.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>low <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(se<span class="sc">$</span>speak1 <span class="sc">&lt;=</span> <span class="dv">2</span>); p_true <span class="ot">&lt;-</span> <span class="fu">mean</span>(low); N <span class="ot">&lt;-</span> <span class="fu">length</span>(low)</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>n0 <span class="ot">&lt;-</span> <span class="fu">ceiling</span>(<span class="fl">1.96</span><span class="sc">^</span><span class="dv">2</span> <span class="sc">*</span> p_true <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> p_true) <span class="sc">/</span> <span class="fl">0.04</span><span class="sc">^</span><span class="dv">2</span>); nc <span class="ot">&lt;-</span> <span class="fu">ceiling</span>(n0 <span class="sc">/</span> (<span class="dv">1</span> <span class="sc">+</span> (n0 <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">/</span> N))</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>within <span class="ot">&lt;-</span> <span class="cf">function</span>(n) <span class="fu">mean</span>(<span class="fu">replicate</span>(<span class="dv">5000</span>, <span class="fu">abs</span>(<span class="fu">mean</span>(<span class="fu">sample</span>(low, n)) <span class="sc">-</span> p_true) <span class="sc">&lt;=</span> <span class="fl">0.04</span>))</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">true_share =</span> p_true, <span class="at">n_formula =</span> n0, <span class="at">n_corrected =</span> nc, <span class="at">coverage_n_formula =</span> <span class="fu">within</span>(n0), <span class="at">coverage_n_corrected =</span> <span class="fu">within</span>(nc))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>          true_share            n_formula          n_corrected 
+              0.4260             588.0000             423.0000 
+  coverage_n_formula coverage_n_corrected 
+              0.9898               0.9486 </code></pre>
 </div>
 </div>
+<div class="reading">
+<p>In the population 42.6% of students rate their confidence to speak at 1 or 2. The formula asks for 588 students, or 423 after the finite-population correction. Drawing thousands of samples of the corrected size, about 95% of them estimate the share within ±4 points: the correction is not a technicality when the sample is a large part of the population, as it would be in FIGRI.</p>
 </div>
-<div class="callout callout-style-default callout-note callout-titled" title="2. Cluster samples and the design effect">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
+</section>
+<section id="stratified-sampling-why-it-is-more-precise" class="level3">
+<h3 class="anchored" data-anchor-id="stratified-sampling-why-it-is-more-precise">2. Stratified sampling: why it is more precise</h3>
+<p><strong>Why it matters here.</strong> Section 1 recommended stratifying by program “if strata differ”. How much does it gain, and where does the gain come from?</p>
+<p><strong>The development.</strong> Split the population into strata <span class="math inline">\(h\)</span> with shares <span class="math inline">\(W_h = N_h/N\)</span>, and sample <span class="math inline">\(n_h\)</span> from each. The stratified estimator of the mean is <span class="math inline">\(\bar y_{st} = \sum_h W_h \bar y_h\)</span>. Because the strata are sampled independently, <span class="math display">\[
+\mathrm{Var}(\bar y_{st}) = \sum_h W_h^2\,\frac{\sigma_h^2}{n_h}
+\]</span> With proportional allocation, <span class="math inline">\(n_h = n W_h\)</span>, this becomes <span class="math inline">\(\frac{1}{n}\sum_h W_h \sigma_h^2\)</span>: only the variance within strata counts. Simple random sampling has variance <span class="math inline">\(\sigma^2/n\)</span>, and the total variance splits into within and between parts, <span class="math inline">\(\sigma^2 = \sum_h W_h\sigma_h^2 + \sum_h W_h(\mu_h - \mu)^2\)</span>. Stratification removes the between-strata part. The more the strata means differ, the larger the gain.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>strat_gain <span class="ot">&lt;-</span> <span class="cf">function</span>(y, g, <span class="at">n =</span> <span class="dv">150</span>, <span class="at">reps =</span> <span class="dv">4000</span>) { W <span class="ot">&lt;-</span> <span class="fu">prop.table</span>(<span class="fu">table</span>(g))</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  srs <span class="ot">&lt;-</span> <span class="fu">replicate</span>(reps, <span class="fu">mean</span>(<span class="fu">sample</span>(y, n)))</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>  st  <span class="ot">&lt;-</span> <span class="fu">replicate</span>(reps, { m <span class="ot">&lt;-</span> <span class="fu">sapply</span>(<span class="fu">names</span>(W), <span class="cf">function</span>(h) <span class="fu">mean</span>(<span class="fu">sample</span>(y[g <span class="sc">==</span> h], <span class="fu">max</span>(<span class="dv">2</span>, <span class="fu">round</span>(n <span class="sc">*</span> W[[h]]))))); <span class="fu">sum</span>(W <span class="sc">*</span> m) })</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="at">predicted_ratio =</span> <span class="fu">sum</span>(W <span class="sc">*</span> <span class="fu">tapply</span>(y, g, var)) <span class="sc">/</span> <span class="fu">var</span>(y), <span class="at">observed_ratio =</span> <span class="fu">var</span>(st) <span class="sc">/</span> <span class="fu">var</span>(srs)) }</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>ipp <span class="ot">&lt;-</span> readxl<span class="sc">::</span><span class="fu">read_excel</span>(<span class="st">"../../05.data/DataSet_IPP_VF_210626.xlsx"</span>, <span class="at">sheet =</span> <span class="st">"Datos"</span>)</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>big <span class="ot">&lt;-</span> <span class="fu">names</span>(<span class="fu">which</span>(<span class="fu">table</span>(ipp<span class="sc">$</span>Depto) <span class="sc">&gt;=</span> <span class="dv">15</span>)); ipp_b <span class="ot">&lt;-</span> ipp[ipp<span class="sc">$</span>Depto <span class="sc">%in%</span> big, ]</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">rbind</span>(<span class="at">project_speaking_by_program =</span> <span class="fu">strat_gain</span>(se<span class="sc">$</span>test_speak, se<span class="sc">$</span>program),</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>            <span class="at">municipal_vote_by_department =</span> <span class="fu">strat_gain</span>(ipp_b<span class="sc">$</span>P_CEPEDA_2DA, ipp_b<span class="sc">$</span>Depto)), <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>                             predicted_ratio observed_ratio
+project_speaking_by_program            1.000          1.016
+municipal_vote_by_department           0.354          0.361</code></pre>
 </div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Cluster samples and the design effect
 </div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+<div class="reading">
+<p>In the project file the four programs have almost the same mean speaking score, so the within-program share of the variance is close to 100% and stratifying by program gains nothing in precision; it still guarantees that every program appears. With the municipal vote stratified by department the picture is different: departments differ a lot, only 35% of the variance lies within them, and a stratified sample of 150 municipalities is far more precise than a simple random one. The gain is exactly the between-strata variance that stratification removes.</p>
 </div>
-<div id="callout-6" class="callout-6-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<p>Students in the same class resemble each other. With clusters of size <span class="math inline">\(m\)</span> and intraclass correlation <span class="math inline">\(\rho\)</span>, the variance of a mean is inflated by the design effect <span class="math display">\[
+</section>
+<section id="cluster-samples-and-the-design-effect" class="level3">
+<h3 class="anchored" data-anchor-id="cluster-samples-and-the-design-effect">3. Cluster samples and the design effect</h3>
+<p><strong>Why it matters here.</strong> Surveying whole classes, or whole departments, is cheap, but units in the same cluster resemble each other. Section 1 said cluster samples are less precise. By how much?</p>
+<p><strong>The development.</strong> Take clusters of size <span class="math inline">\(m\)</span>, with intraclass correlation <span class="math inline">\(\rho\)</span>: the correlation between two units of the same cluster. The variance of the mean of one cluster is <span class="math display">\[
+\mathrm{Var}(\bar y_{cluster}) = \frac{1}{m^2}\left[m\sigma^2 + m(m-1)\rho\sigma^2\right] = \frac{\sigma^2}{m}\big[1 + (m-1)\rho\big]
+\]</span> Compared with <span class="math inline">\(m\)</span> independent units, the variance is inflated by the design effect <span class="math display">\[
 \text{deff} = 1 + (m - 1)\,\rho
-\]</span> With classes of 30 and <span class="math inline">\(\rho\)</span> = 0.05, deff = 2.45: a cluster sample of 600 students is worth a simple random sample of about 245. Multiply the simple-random size by deff when planning a cluster survey.</p>
+\]</span> A cluster sample of <span class="math inline">\(n\)</span> units is worth a simple random sample of <span class="math inline">\(n/\text{deff}\)</span>. We estimate <span class="math inline">\(\rho\)</span> with the one-way analysis of variance, <span class="math inline">\(\hat\rho = (MSB - MSW)/(MSB + (\bar m - 1)MSW)\)</span>, and check the formula by drawing whole clusters.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>icc_deff <span class="ot">&lt;-</span> <span class="cf">function</span>(y, cl, pick) { cl <span class="ot">&lt;-</span> <span class="fu">factor</span>(cl); m_bar <span class="ot">&lt;-</span> <span class="fu">mean</span>(<span class="fu">table</span>(cl)); k <span class="ot">&lt;-</span> <span class="fu">nlevels</span>(cl)</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>  msb <span class="ot">&lt;-</span> <span class="fu">sum</span>(<span class="fu">table</span>(cl) <span class="sc">*</span> (<span class="fu">tapply</span>(y, cl, mean) <span class="sc">-</span> <span class="fu">mean</span>(y))<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> (k <span class="sc">-</span> <span class="dv">1</span>)</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>  msw <span class="ot">&lt;-</span> <span class="fu">sum</span>((y <span class="sc">-</span> <span class="fu">ave</span>(y, cl))<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> (<span class="fu">length</span>(y) <span class="sc">-</span> k); rho <span class="ot">&lt;-</span> (msb <span class="sc">-</span> msw) <span class="sc">/</span> (msb <span class="sc">+</span> (m_bar <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> msw)</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>  clus <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">4000</span>, <span class="fu">mean</span>(y[cl <span class="sc">%in%</span> <span class="fu">sample</span>(<span class="fu">levels</span>(cl), pick)]))</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>  srs  <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">4000</span>, <span class="fu">mean</span>(<span class="fu">sample</span>(y, <span class="fu">round</span>(pick <span class="sc">*</span> m_bar))))</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="at">cluster_size =</span> m_bar, <span class="at">icc =</span> rho, <span class="at">deff_formula =</span> <span class="dv">1</span> <span class="sc">+</span> (m_bar <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> rho, <span class="at">deff_simulated =</span> <span class="fu">var</span>(clus) <span class="sc">/</span> <span class="fu">var</span>(srs)) }</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">rbind</span>(<span class="at">project_program_by_semester =</span> <span class="fu">icc_deff</span>(se<span class="sc">$</span>test_speak, <span class="fu">interaction</span>(se<span class="sc">$</span>program, se<span class="sc">$</span>semester), <span class="dv">4</span>),</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>            <span class="at">municipalities_in_departments =</span> <span class="fu">icc_deff</span>(ipp_b<span class="sc">$</span>P_CEPEDA_2DA, ipp_b<span class="sc">$</span>Depto, <span class="dv">4</span>)), <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>                              cluster_size   icc deff_formula deff_simulated
+project_program_by_semester         75.000 0.000        0.972          0.960
+municipalities_in_departments       47.273 0.657       31.386         47.492</code></pre>
 </div>
 </div>
+<div class="reading">
+<p>In the project file, students of the same program and semester are no more alike than students in general (<span class="math inline">\(\hat\rho \approx 0\)</span>), so a cluster sample costs nothing in precision. Municipalities in the same department are very alike in their vote: the intraclass correlation is 0.66 and, with departments of about 47 municipalities, the design effect is around 31 by the formula, and larger still in the simulation, because departments also differ in size, which the simple formula ignores. Sampling four departments and surveying all their municipalities would be worth only a handful of randomly chosen municipalities. Before planning a cluster survey, estimate <span class="math inline">\(\rho\)</span> from a pilot or a previous study.</p>
 </div>
-<div class="callout callout-style-default callout-note callout-titled" title="3. Alpha and the average correlation">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
+</section>
+<section id="power-for-comparing-two-groups-checked-by-simulation" class="level3">
+<h3 class="anchored" data-anchor-id="power-for-comparing-two-groups-checked-by-simulation">4. Power for comparing two groups, checked by simulation</h3>
+<p><strong>Why it matters here.</strong> Section 2 gave the sample size per group to detect a difference <span class="math inline">\(\delta\)</span>. Here is where it comes from, and whether it delivers the promised 80%.</p>
+<p><strong>The development.</strong> The difference of two group means has standard error <span class="math inline">\(\sigma\sqrt{2/n}\)</span> with <span class="math inline">\(n\)</span> per group. A two-sided test at 5% rejects when the difference exceeds <span class="math inline">\(1.96\,\sigma\sqrt{2/n}\)</span>. If the true difference is <span class="math inline">\(\delta\)</span>, power is <span class="math inline">\(1 - \beta\)</span> when <span class="math display">\[
+\delta = (z_{1-\alpha/2} + z_{1-\beta})\,\sigma\sqrt{\frac{2}{n}} \;\Rightarrow\; n = \frac{2\,(z_{1-\alpha/2} + z_{1-\beta})^2\,\sigma^2}{\delta^2}
+\]</span> The difference must be about 2.8 standard errors away from zero to be detected 80% of the time.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>sig <span class="ot">&lt;-</span> <span class="fu">sd</span>(se<span class="sc">$</span>test_speak); delta <span class="ot">&lt;-</span> <span class="dv">5</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>n_req <span class="ot">&lt;-</span> <span class="fu">ceiling</span>(<span class="dv">2</span> <span class="sc">*</span> (<span class="fu">qnorm</span>(<span class="fl">0.975</span>) <span class="sc">+</span> <span class="fu">qnorm</span>(<span class="fl">0.80</span>))<span class="sc">^</span><span class="dv">2</span> <span class="sc">*</span> sig<span class="sc">^</span><span class="dv">2</span> <span class="sc">/</span> delta<span class="sc">^</span><span class="dv">2</span>)</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>pow <span class="ot">&lt;-</span> <span class="cf">function</span>(n) <span class="fu">mean</span>(<span class="fu">replicate</span>(<span class="dv">4000</span>, { g1 <span class="ot">&lt;-</span> <span class="fu">sample</span>(se<span class="sc">$</span>test_speak, n, <span class="cn">TRUE</span>); g2 <span class="ot">&lt;-</span> <span class="fu">sample</span>(se<span class="sc">$</span>test_speak, n, <span class="cn">TRUE</span>) <span class="sc">+</span> delta</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">t.test</span>(g1, g2)<span class="sc">$</span>p.value <span class="sc">&lt;</span> <span class="fl">0.05</span> }))</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">sigma =</span> sig, <span class="at">n_per_group =</span> n_req, <span class="at">simulated_power =</span> <span class="fu">pow</span>(n_req), <span class="at">power_with_half =</span> <span class="fu">pow</span>(<span class="fu">round</span>(n_req <span class="sc">/</span> <span class="dv">2</span>)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>          sigma     n_per_group simulated_power power_with_half 
+       14.14203       126.00000         0.80550         0.49425 </code></pre>
 </div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Alpha and the average correlation
 </div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+<div class="reading">
+<p>With the spread of the speaking test in the population (<span class="math inline">\(\sigma\)</span> = 14.1), detecting a 5-point difference with 80% power needs 126 students per group, and the simulation confirms about 80%. With half that sample the power drops well below: a study that would fail to detect a real 5-point effect most of the time. Plan the comparison, not only the overall estimate.</p>
 </div>
-<div id="callout-7" class="callout-7-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<p>If all <span class="math inline">\(k\)</span> items have the same variance and the average inter-item correlation is <span class="math inline">\(\bar r\)</span>, alpha simplifies to <span class="math display">\[
+</section>
+<section id="cronbachs-alpha-where-it-comes-from-and-how-it-depends-on-length" class="level3">
+<h3 class="anchored" data-anchor-id="cronbachs-alpha-where-it-comes-from-and-how-it-depends-on-length">5. Cronbach’s alpha: where it comes from and how it depends on length</h3>
+<p><strong>Why it matters here.</strong> Section 4 used alpha and warned that it rises with the number of items. Here is why.</p>
+<p><strong>The development.</strong> The total score is <span class="math inline">\(X = \sum_j Y_j\)</span>, with variance <span class="math display">\[
+s_X^2 = \sum_j s_j^2 + \sum_{j \ne l} s_{jl}
+\]</span> the item variances plus all the covariances between items. If the items measure the same thing, the covariances are large compared with the item variances. Alpha compares the two: <span class="math display">\[
+\alpha = \frac{k}{k-1}\left(1 - \frac{\sum_j s_j^2}{s_X^2}\right) = \frac{k}{k-1}\cdot\frac{\sum_{j\ne l} s_{jl}}{s_X^2}
+\]</span> If all items have the same variance and the average inter-item correlation is <span class="math inline">\(\bar r\)</span>, this simplifies to the Spearman-Brown form <span class="math display">\[
 \alpha = \frac{k\,\bar r}{1 + (k - 1)\,\bar r}
-\]</span> So alpha rises with the number of items even when the items do not correlate more. Eight items with <span class="math inline">\(\bar r\)</span> = 0.3 give <span class="math inline">\(\alpha\)</span> = 0.77; four give 0.63. Report the number of items and the average correlation with alpha.</p>
+\]</span> For a fixed <span class="math inline">\(\bar r\)</span>, alpha rises with <span class="math inline">\(k\)</span> toward 1. A long scale of mediocre items can have a high alpha.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>dims <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">reading =</span> <span class="fu">paste0</span>(<span class="st">"read"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>), <span class="at">listening =</span> <span class="fu">paste0</span>(<span class="st">"listen"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>), <span class="at">speaking =</span> <span class="fu">paste0</span>(<span class="st">"speak"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>), <span class="at">writing =</span> <span class="fu">paste0</span>(<span class="st">"write"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>))</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>tab <span class="ot">&lt;-</span> <span class="fu">t</span>(<span class="fu">sapply</span>(dims, <span class="cf">function</span>(v) { it <span class="ot">&lt;-</span> se[, v]; R <span class="ot">&lt;-</span> <span class="fu">cor</span>(it); rb <span class="ot">&lt;-</span> <span class="fu">mean</span>(R[<span class="fu">upper.tri</span>(R)])</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="at">alpha =</span> <span class="fu">alpha</span>(it), <span class="at">mean_r =</span> rb, <span class="at">spearman_brown =</span> <span class="dv">4</span> <span class="sc">*</span> rb <span class="sc">/</span> (<span class="dv">1</span> <span class="sc">+</span> <span class="dv">3</span> <span class="sc">*</span> rb)) }))</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(tab, <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>           alpha mean_r spearman_brown
+reading    0.809  0.529          0.818
+listening  0.856  0.599          0.857
+speaking   0.819  0.531          0.819
+writing   -0.011 -0.001         -0.005</code></pre>
+</div>
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>all16 <span class="ot">&lt;-</span> se[, <span class="fu">unlist</span>(dims)]; R16 <span class="ot">&lt;-</span> <span class="fu">cor</span>(all16); rb16 <span class="ot">&lt;-</span> <span class="fu">mean</span>(R16[<span class="fu">upper.tri</span>(R16)])</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">alpha_16_items =</span> <span class="fu">alpha</span>(all16), <span class="at">mean_r_16 =</span> rb16)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>alpha_16_items      mean_r_16 
+     0.8557734      0.2738064 </code></pre>
 </div>
 </div>
+<div class="reading">
+<p>For reading, listening and speaking, alpha is close to its Spearman-Brown approximation from the average inter-item correlation. The writing items do not correlate with each other at all (alpha -0.01): they do not measure a common construct, which is exactly what an item analysis is for, and what the instruments lab examines. Pooling all 16 items gives an alpha of 0.86, higher than any single dimension, although the average correlation across all items (0.27) is lower: the extra length raises alpha even as the items become less homogeneous. A high alpha for a long scale does not show that it measures one thing; that question needs a factor analysis or item response theory.</p>
 </div>
+</section>
 </section>
 <section id="readings" class="level2">
 <h2 class="anchored" data-anchor-id="readings">Readings</h2>
