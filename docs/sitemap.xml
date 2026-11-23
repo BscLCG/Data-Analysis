@@ -1,20 +1,40 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://bsclcg.github.io/Data-Analysis/index.html</loc>
-    <lastmod>2026-11-23T00:39:41.274Z</lastmod>
+    <loc>https://bsclcg.github.io/Data-Analysis/03.topics/W5_Sampling_and_Data_Collection/labs/W5_labs_sample_size.html</loc>
+    <lastmod>2026-11-15T14:00:15.950Z</lastmod>
+  </url>
+  <url>
+    <loc>https://bsclcg.github.io/Data-Analysis/03.topics/W4_Mixed_Methods/labs/W4_labs_joint_display.html</loc>
+    <lastmod>2026-11-15T02:50:00.853Z</lastmod>
+  </url>
+  <url>
+    <loc>https://bsclcg.github.io/Data-Analysis/03.topics/W3_Logistic_Models/labs/W3_labs_ordered_logit.html</loc>
+    <lastmod>2026-11-15T14:04:55.239Z</lastmod>
+  </url>
+  <url>
+    <loc>https://bsclcg.github.io/Data-Analysis/03.topics/W2_EDA_and_Linear_Regression/labs/W2_labs_eda_regression.html</loc>
+    <lastmod>2026-11-15T14:53:09.694Z</lastmod>
+  </url>
+  <url>
+    <loc>https://bsclcg.github.io/Data-Analysis/03.topics/W4_Mixed_Methods/index.html</loc>
+    <lastmod>2026-11-23T00:38:23.990Z</lastmod>
   </url>
   <url>
     <loc>https://bsclcg.github.io/Data-Analysis/03.topics/W3_Logistic_Models/index.html</loc>
     <lastmod>2026-11-22T23:52:28.424Z</lastmod>
   </url>
   <url>
-    <loc>https://bsclcg.github.io/Data-Analysis/03.topics/W1_Intro_and_research/index.html</loc>
-    <lastmod>2026-11-23T00:35:21.738Z</lastmod>
-  </url>
-  <url>
     <loc>https://bsclcg.github.io/Data-Analysis/03.topics/W2_EDA_and_Linear_Regression/index.html</loc>
     <lastmod>2026-11-23T00:36:15.376Z</lastmod>
+  </url>
+  <url>
+    <loc>https://bsclcg.github.io/Data-Analysis/index.html</loc>
+    <lastmod>2026-11-23T00:39:41.274Z</lastmod>
+  </url>
+  <url>
+    <loc>https://bsclcg.github.io/Data-Analysis/03.topics/W1_Intro_and_research/index.html</loc>
+    <lastmod>2026-11-23T00:35:21.738Z</lastmod>
   </url>
   <url>
     <loc>https://bsclcg.github.io/Data-Analysis/03.topics/W2_Literature_Review/index.html</loc>
@@ -25,11 +45,19 @@
     <lastmod>2026-11-23T00:41:03.996Z</lastmod>
   </url>
   <url>
-    <loc>https://bsclcg.github.io/Data-Analysis/03.topics/W4_Mixed_Methods/index.html</loc>
-    <lastmod>2026-11-23T00:38:23.990Z</lastmod>
-  </url>
-  <url>
     <loc>https://bsclcg.github.io/Data-Analysis/03.topics/W5_Sampling_and_Data_Collection/index.html</loc>
     <lastmod>2026-11-23T00:41:06.735Z</lastmod>
+  </url>
+  <url>
+    <loc>https://bsclcg.github.io/Data-Analysis/03.topics/W3_Logistic_Models/labs/W3_labs_logit.html</loc>
+    <lastmod>2026-11-15T02:52:03.491Z</lastmod>
+  </url>
+  <url>
+    <loc>https://bsclcg.github.io/Data-Analysis/03.topics/W3_Use_of_Theory/labs/W3_labs_mediation_moderation.html</loc>
+    <lastmod>2026-11-15T06:01:46.000Z</lastmod>
+  </url>
+  <url>
+    <loc>https://bsclcg.github.io/Data-Analysis/03.topics/W5_Sampling_and_Data_Collection/labs/W5_labs_instruments.html</loc>
+    <lastmod>2026-11-15T13:58:51.997Z</lastmod>
   </url>
 </urlset>
