@@ -3,7 +3,13 @@ project:
   output-dir: docs
   render:
     - index.qmd
+    - 03.topics/W1_Intro_and_research/index.qmd
+    - 03.topics/W2_EDA_and_Linear_Regression/index.qmd
+    - 03.topics/W2_Literature_Review/index.qmd
     - 03.topics/W3_Logistic_Models/index.qmd
+    - 03.topics/W3_Use_of_Theory/index.qmd
+    - 03.topics/W4_Mixed_Methods/index.qmd
+    - 03.topics/W5_Sampling_and_Data_Collection/index.qmd
     - 03.topics/W2_EDA_and_Linear_Regression/labs/W2_labs_eda_regression.qmd
     - 03.topics/W3_Logistic_Models/labs/W3_labs_logit.qmd
     - 03.topics/W3_Logistic_Models/labs/W3_labs_ordered_logit.qmd
@@ -19,7 +25,7 @@ project:
     - 03.topics/W4_Mixed_Methods/labs/W4_labs_joint_display.R
     - 03.topics/W5_Sampling_and_Data_Collection/labs/W5_labs_instruments.R
     - 03.topics/W5_Sampling_and_Data_Collection/labs/W5_labs_sample_size.R
-    - 03.topics/W3_Logistic_Models/slides/*.pdf
+    - 03.topics/*/slides/*.pdf
     - 03.topics/W3_Logistic_Models/interactive_alpha_beta_tradeoff.html
     - 05.data/*
 
@@ -32,8 +38,20 @@ website:
         href: index.qmd
       - text: "Topics"
         menu:
+          - text: "W1. Research approaches, problems and questions"
+            href: 03.topics/W1_Intro_and_research/index.qmd
+          - text: "W2. EDA, regression and significance"
+            href: 03.topics/W2_EDA_and_Linear_Regression/index.qmd
+          - text: "W2. Reviewing the literature"
+            href: 03.topics/W2_Literature_Review/index.qmd
           - text: "W3. Logit and ordered logit"
             href: 03.topics/W3_Logistic_Models/index.qmd
+          - text: "W3. The use of theory"
+            href: 03.topics/W3_Use_of_Theory/index.qmd
+          - text: "W4. Mixed methods"
+            href: 03.topics/W4_Mixed_Methods/index.qmd
+          - text: "W5. Sampling, sample size and instruments"
+            href: 03.topics/W5_Sampling_and_Data_Collection/index.qmd
       - text: "Labs"
         menu:
           - text: "W2. EDA and multiple regression"

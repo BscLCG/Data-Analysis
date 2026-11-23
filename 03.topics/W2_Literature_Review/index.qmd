@@ -1,0 +1,149 @@
+---
+title: "W2. Reviewing the literature"
+subtitle: "From a topic to a map of what is known, and where your study fits"
+---
+
+[Literature review]{.pill-section} [Week 2]{.pill-amber}
+
+::: materials
+[Slides (PDF)](slides/W2_literature_review.pdf)
+[Going deeper](#going-deeper)
+[Readings](#readings)
+:::
+
+::: task
+You are tasked with finding, selecting and organizing what is already known about English self-efficacy among university students, so that the course project asks a question that adds to it.
+:::
+
+**By the end of this page you can:** judge whether a topic is researchable and worth researching; say what a literature review is for; organize it differently for quantitative, qualitative and mixed studies; write a review protocol and a search string; screen and appraise studies; and draw a literature map. This week has no lab: the examples use the course project.
+
+## In class: map of the deck
+
+| Block | Slides | What the deck does |
+|---|---|---|
+| The topic | [2 to 4](slides/W2_literature_review.pdf#page=2) | Is the topic researchable, and should it be studied? |
+| Purpose and sources | [5 to 6](slides/W2_literature_review.pdf#page=5) | What a review is for and what it includes |
+| Organization | [7 to 11](slides/W2_literature_review.pdf#page=7) | General forms, and the structure for qualitative, quantitative and mixed studies |
+| Steps | [12 to 18](slides/W2_literature_review.pdf#page=12) | Protocol, search, prioritization and quality appraisal |
+| Literature map | [19 to 21](slides/W2_literature_review.pdf#page=19) | Set-based and hierarchical maps |
+
+## 1. Researchable and worth researching
+
+The deck separates two questions about a topic (slides 2 to 4). Researchable: can you get the participants, data and time to study it? Worth researching: does it add to knowledge, replicate a result in a new population, give voice to people not studied, or inform a decision? English self-efficacy in FIGRI passes both: students are reachable, scales exist, and the Faculty must decide how to support English learning.
+
+::: {.callout-warning title="Common mistake"}
+Choosing a topic that is worth researching but not researchable in a semester, such as the long-run effect of English on careers. Narrow it until the data are within reach.
+:::
+
+## 2. What the review is for
+
+A review shares the results of related studies, connects your study to the ongoing conversation, and gives a benchmark to compare your results with (slide 5). It is not a summary of everything you read. Each paragraph should answer one question: what is known about this part of my problem, how was it measured, and what is missing?
+
+The structure depends on the approach (slides 9 to 11):
+
+| Approach | Where the literature goes | What it does |
+|---|---|---|
+| Quantitative | Up front, organized around the variables | Justifies the question, the hypotheses and the measures |
+| Qualitative | Lighter at the start; returns in the discussion | Frames the problem without imposing categories on the participants |
+| Mixed | Depends on the design | Frames both strands and the point where they meet |
+
+## 3. Steps 1 to 3: protocol and search
+
+The protocol is to a review what a design is to a study (slide 14): it fixes the question, the sources, the search terms and the inclusion criteria before searching, so that the result does not depend on what you happened to find first.
+
+| Protocol item | For the project |
+|---|---|
+| Question | What is known about the level and correlates of English-speaking self-efficacy among university students? |
+| Databases | Scopus, Web of Science, ERIC, Google Scholar for grey literature |
+| Inclusion | Empirical studies, university students, English as a foreign language, a self-efficacy measure, 2005 onwards |
+| Exclusion | School children, English as a first language, no self-efficacy measure |
+
+A search string combines synonyms within a concept with OR, and concepts with AND (slide 15). Build one:
+
+```{ojs}
+//| echo: false
+viewof c1 = Inputs.text({label: "Concept 1 (synonyms, comma separated)", value: "self-efficacy, self efficacy, perceived competence", width: 420})
+viewof c2 = Inputs.text({label: "Concept 2", value: "English as a foreign language, EFL, English speaking, foreign language", width: 420})
+viewof c3 = Inputs.text({label: "Concept 3", value: "university students, undergraduate*, higher education", width: 420})
+```
+
+```{ojs}
+//| echo: false
+group = s => { const t = s.split(",").map(x => x.trim()).filter(x => x.length); return t.length ? "(" + t.map(x => x.includes(" ") ? `"${x}"` : x).join(" OR ") + ")" : null }
+query = [c1, c2, c3].map(group).filter(x => x).join(" AND ")
+html`<div class="reading"><span class="key">Search string</span><br><code style="white-space: normal">${query}</code><br>Phrases go in quotes; the asterisk finds word endings (undergraduate, undergraduates). Paste it into the advanced search of Scopus or Web of Science and record the date and the number of results in your protocol.</div>`
+```
+
+::: {.callout-warning title="Common mistake"}
+Searching with the words of your own question only. Use a thesaurus such as the ERIC descriptors, and read the keywords of the first good papers you find: other fields may call your concept "perceived competence" or "foreign language anxiety".
+:::
+
+## 4. Steps 4 and 5: screening and quality
+
+Screen in two passes (slides 17 to 18): titles and abstracts against the inclusion criteria, then full texts. Record how many studies you drop at each pass and why. Then appraise each study you keep:
+
+| Question | Why it matters |
+|---|---|
+| Is the sample described and comparable to FIGRI students? | External validity: can the result travel to your population? |
+| Is self-efficacy measured with a validated scale, and which? | Construct validity: are studies measuring the same thing? |
+| Does the design support the claim (association or effect)? | Internal validity: is a correlation being read as a cause? |
+| Are the effect sizes reported, not only p-values? | You need magnitudes to compare and to plan your sample |
+
+## 5. Step 6: the literature map
+
+A literature map organizes studies visually (slides 19 to 21). A hierarchical map runs from the broad topic down to the gap your study fills:
+
+```{ojs}
+//| echo: false
+html`<div style="font-family: Aptos, sans-serif; line-height: 1.5; border-left: 4px solid #800000; padding: 8px 14px; background: #FDF2F2">
+<b>Self-efficacy (Bandura)</b><br>
+&nbsp;&nbsp;├─ Sources: mastery experiences, vicarious experiences, verbal persuasion, emotional states<br>
+&nbsp;&nbsp;└─ Self-efficacy in foreign language learning<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;├─ By skill: reading, listening, speaking, writing<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;├─ Correlates: anxiety, exposure, prior schooling<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└─ Interventions: conversation practice, feedback<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└─ <span class="key">Gap:</span> speaking self-efficacy among Colombian undergraduates in non-language programs
+</div>`
+```
+
+::: reading
+The map shows the reader, and you, where your study sits: which theory it uses, which branch of evidence it extends, and what is missing. A set-based map groups studies into overlapping themes instead, which suits a topic where the literatures of several fields meet.
+:::
+
+## Practice
+
+::: question
+1. Is "the effect of English on the diplomatic careers of FIGRI graduates" researchable in one semester? Narrow it.
+2. Write a search string for the conversation club question: club or speaking practice, self-efficacy, university students.
+3. A study reports p < 0.05 for the association between anxiety and self-efficacy, with 30 students from one class and no scale reported. List two weaknesses.
+4. Where would the literature review go in a qualitative study of how students experience speaking in class, and why?
+:::
+
+::: {.callout-tip collapse="true" title="Answers"}
+1. Not in a semester: careers take years. For example: "How do final-year FIGRI students assess their readiness to use English at work?"
+2. `("conversation club" OR "speaking practice" OR "conversation practice") AND (self-efficacy OR "self efficacy") AND ("university students" OR undergraduate*)`.
+3. A small, non-random sample from one class limits generalization; without a validated scale we cannot know what was measured; and no effect size is reported.
+4. Light at the start, to frame the problem, and mostly in the discussion, so that the categories come from the participants rather than from previous studies.
+:::
+
+## Going deeper {#going-deeper}
+
+::: {.callout-note collapse="true" title="1. Systematic reviews (Xiao and Watson, 2019)"}
+A systematic review applies the protocol of section 3 strictly and reports it: the full search strings, the databases and dates, and a flow diagram with the number of records found, screened, excluded (with reasons) and included. The point is reproducibility: another researcher following your protocol should reach the same set of studies. A narrative review, the usual choice for a project, can borrow the protocol and the flow diagram without claiming to be exhaustive.
+:::
+
+::: {.callout-note collapse="true" title="2. From the review to the hypotheses"}
+In a quantitative study the review must end in what you will test. Each hypothesis should trace back to a branch of the map: "prior studies find that anxiety lowers speaking self-efficacy (branch: correlates); we expect club members to report less anxiety and higher self-efficacy". If a hypothesis has no branch, either the review is incomplete or the hypothesis is not grounded.
+:::
+
+::: {.callout-note collapse="true" title="3. Snowballing"}
+Two quick ways to complete a search: backward snowballing reads the references of your best studies; forward snowballing looks for later studies that cite them (the "cited by" link in Google Scholar or Scopus). Record both in the protocol so the reader knows how each study entered the review.
+:::
+
+## Readings {#readings}
+
+| Reading | Sections | What to look for |
+|---|---|---|
+| Creswell and Creswell (2023), *Research design* | Chapter 2, Review of the literature | Steps, the literature map and the placement of the review by approach |
+| Xiao and Watson (2019), Guidance on conducting a systematic literature review | Whole paper | Protocol, search, screening, quality appraisal and synthesis |
+| Vogt (2008), The dictatorship of the problem | Whole paper | Why the review must serve the problem, not the method |

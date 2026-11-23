@@ -1,0 +1,204 @@
+---
+title: "W2. Exploratory analysis, regression and statistical significance"
+subtitle: "Looking at the data, modelling it, and judging what the model says"
+execute:
+  freeze: auto
+  warning: false
+  message: false
+format:
+  html:
+    code-fold: true
+    code-summary: "Show the code"
+knitr:
+  opts_chunk:
+    dev: ragg_png
+    dpi: 150
+    fig.width: 7
+    fig.height: 4.2
+    fig.align: center
+---
+
+[EDA and regression]{.pill-section} [Week 2]{.pill-amber}
+
+::: materials
+[Slides: EDA and linear regression (PDF)](slides/W2_EDA_and_linear_regression.pdf)
+[Slides: inference and significance (PDF)](slides/W2_inference_and_significance.pdf)
+[Lab: EDA and multiple regression](labs/W2_labs_eda_regression.qmd)
+[Going deeper](#going-deeper)
+[Readings](#readings)
+:::
+
+::: task
+You are tasked with deciding whether armed-group presence is associated with the 2026 vote once other factors are held fixed, and with saying how much weight the evidence can bear.
+:::
+
+**By the end of this page you can:** run an exploratory analysis that matches each variable to the right summary; choose a model from the type of the outcome; read a regression slope, with and without controls; and explain what a p-value measures, with the experiment that gave birth to it.
+
+## In class: map of the decks
+
+| Block | Slides | What the decks do |
+|---|---|---|
+| Exploratory analysis | [EDA, 4 to 26](slides/W2_EDA_and_linear_regression.pdf#page=4) | Purposes of an EDA, graphical and non-graphical techniques by data type, cross tables, covariance and correlation |
+| Data types and models | [EDA, 27 to 29](slides/W2_EDA_and_linear_regression.pdf#page=27) | From the study objective and the data types to the model |
+| Linear regression | [EDA, 30 to 59](slides/W2_EDA_and_linear_regression.pdf#page=30) | Simple regression, the population function, OLS, assumptions, unbiasedness, reading an output |
+| Sampling and tests | [Inference, 2 to 12](slides/W2_inference_and_significance.pdf#page=2) | Sampling uncertainty, the logic of a test, the population under the null, the two errors |
+| The p-value | [Inference, 13 to 25](slides/W2_inference_and_significance.pdf#page=13) | What a p-value is, the fake news example, the lady tasting tea, Fisher and Neyman-Pearson |
+| P-hacking | [Inference, 26 to 28](slides/W2_inference_and_significance.pdf#page=26) | Optional stopping and researcher degrees of freedom |
+
+```{r}
+#| label: setup
+#| code-summary: "Set-up: packages, data and the course theme"
+library(readxl)
+library(ggplot2)
+ipp <- read_excel("../../05.data/DataSet_IPP_VF_210626.xlsx", sheet = "Datos")
+ipp <- ipp[!is.na(ipp$Dummy_GAO_26) & !is.na(ipp$P_SISBEN_A), ]
+
+maroon <- "#800000"; coral <- "#E2504A"; red <- "#C00000"
+amber  <- "#FAC228"; ink   <- "#404040"; grey <- "#A6A6A6"
+fonts <- systemfonts::system_fonts()$family
+body_font <- if ("Aptos" %in% fonts) "Aptos" else "sans"
+theme_set(theme_minimal(base_size = 12, base_family = body_font) +
+  theme(panel.grid = element_blank(),
+        axis.line = element_line(colour = "#BFBFBF", linewidth = 0.5,
+                                 arrow = grid::arrow(length = unit(2, "mm"), type = "closed")),
+        axis.title = element_text(colour = maroon, face = "bold"),
+        axis.text = element_text(colour = "#595959"),
+        legend.position = "top", legend.title = element_blank(),
+        plot.background = element_rect(fill = "white", colour = NA)))
+num <- function(x, d = 2) formatC(unname(x), format = "f", digits = d, big.mark = ",")
+```
+
+## 1. Exploratory analysis is a design step
+
+The deck lists what an EDA examines: distributions, relations, missing values and extremes (slides 4 to 5). Its purpose is not to produce charts but to learn enough about the data to choose a model and to know where it can fail. The technique follows the data type:
+
+| You have | Summarize with | Plot with |
+|---|---|---|
+| One categorical variable | Frequencies and shares | Bar chart |
+| One continuous variable | Median and IQR if skewed, mean and SD if not | Histogram, boxplot, violin |
+| Two categorical variables | Cross table with row or column shares | Grouped bars |
+| One categorical, one continuous | The continuous summary by group | Grouped boxplots |
+| Two continuous variables | Covariance and correlation | Scatterplot |
+
+::: {.callout-warning title="Common mistake"}
+Skipping the EDA because "the regression will tell". A regression summarizes a conditional mean. It will not tell you that a variable has 30% missing values, that one municipality has a rate ten times the rest, or that the relation is U-shaped.
+:::
+
+## 2. The outcome decides the model
+
+The deck ends the EDA with a step most courses skip: identify the study objective and the type of the outcome, then choose the model (slides 27 to 29). This is the map for the rest of the semester:
+
+| Outcome | Example in the course | Model | Week |
+|---|---|---|---|
+| Continuous | Vote share, self-efficacy score | Linear regression (OLS) | 2 |
+| Binary | A business survives or closes | Logit, probit, linear probability model | 3 |
+| Ordered categories | Not, partially or fully satisfied | Ordered logit | 3 |
+| Continuous, with a mechanism | Self-efficacy through anxiety | Mediation and moderation | 3 |
+| Text and numbers together | Survey scores and interview themes | Mixed methods, joint displays | 4 |
+
+## 3. What a regression slope says, and how controls change it
+
+The slope of a simple regression is the change in the average of $y$ for one more unit of $x$ (slides 32 to 37). With a dummy regressor it is the difference between two group means. A multiple regression answers a different question: the difference in $y$ between units that have the same values of the other regressors.
+
+```{r}
+#| label: controls
+m1 <- lm(P_CEPEDA_2DA ~ Dummy_GAO_26, data = ipp)
+m2 <- lm(P_CEPEDA_2DA ~ Dummy_GAO_26 + P_SISBEN_A + log(Pob_2026), data = ipp)
+rbind(simple = coef(summary(m1))["Dummy_GAO_26", c(1, 2)],
+      with_controls = coef(summary(m2))["Dummy_GAO_26", c(1, 2)])
+```
+
+::: reading
+Without controls, municipalities with armed groups gave Cepeda `r num(coef(m1)[2], 1)` more points. Comparing municipalities with the same share of SISBEN A households and the same population, the gap is `r num(coef(m2)[2], 1)` points. The difference between the two numbers is the part of the raw gap that went with poverty and size, not with armed presence. The [lab](labs/W2_labs_eda_regression.qmd) adds more controls and checks the assumptions step by step.
+:::
+
+::: {.callout-warning title="Common mistake"}
+"Controlling for poverty makes the estimate causal." It removes the part of the gap explained by the controls you measured. Anything correlated with armed presence and the vote that you did not measure, such as the history of the conflict or the presence of the state, is still in the error.
+:::
+
+## 4. Where significance comes from: the lady tasting tea
+
+The second deck tells the story behind the p-value (slides 19 to 24). A woman claims she can tell whether milk or tea was poured first. Fisher prepares 8 cups, 4 of each kind, in random order, and she must pick the 4 with milk first. If she has no ability, every choice of 4 cups out of 8 is equally likely, and there are $\binom{8}{4} = 70$ of them. Only one gets all four right.
+
+Choose how many she identifies correctly and see how surprising that would be by pure guessing:
+
+```{ojs}
+//| echo: false
+viewof k = Inputs.range([0, 4], {value: 4, step: 1, label: "Milk-first cups identified correctly (of 4)"})
+```
+
+```{ojs}
+//| echo: false
+C = (n, r) => { let x = 1; for (let i = 1; i <= r; i++) x = x * (n - r + i) / i; return x }
+pk = j => C(4, j) * C(4, 4 - j) / C(8, 4)
+dist = d3.range(0, 5).map(j => ({j, p: pk(j)}))
+pval = d3.sum(dist.filter(d => d.j >= k), d => d.p)
+Plot.plot({
+  height: 220, marginLeft: 50, x: {label: "Correct identifications under guessing", tickFormat: d => d}, y: {label: "Probability"},
+  marks: [Plot.barY(dist, {x: "j", y: "p", fill: d => d.j >= k ? "#800000" : "#E8B4B4"}), Plot.ruleY([0])]
+})
+```
+
+```{ojs}
+//| echo: false
+html`<div class="reading">If she were guessing, the probability of getting ${k} or more right is <span class="key">${pval.toFixed(3)}</span> (${(pval * 70).toFixed(0)} of the 70 possible choices). ${pval < 0.05 ? "That is rare enough to doubt that she is guessing." : "Guessing produces this often enough that it is no evidence of ability."} That probability, computed as if the null were true, is the p-value.</div>`
+```
+
+::: reading
+Notice what the p-value is not. It is not the probability that she is guessing, and it does not say how good she is. With 8 cups, even perfect performance gives p = 1/70 = 0.014; the design itself limits how strong the evidence can be. Fisher read p-values as graded evidence; Neyman and Pearson turned them into a rule at a fixed $\alpha$ (slide 25), which only controls errors if the analysis was fixed in advance.
+:::
+
+::: {.callout-warning title="Common mistake"}
+"Not significant means no effect." With few observations a real ability can fail to reach significance. Report the size of the effect and its interval, not only the verdict. Week 3 shows with a simulation how flexible analysis inflates false positives.
+:::
+
+## Practice
+
+::: question
+1. You have the variables semester (1 to 10), program (four degrees) and a self-efficacy score from 0 to 100. Which summary and plot for each, and which for score by program?
+2. An outcome records whether a student passed the English placement test. Which model, and why not OLS by default?
+3. A regression of self-efficacy on club attendance gives 8.2 points; adding semester and bilingual school gives 5.1. Read the change.
+4. In the tea experiment with 8 cups, what is the p-value if she identifies 3 of the 4 correctly?
+:::
+
+::: {.callout-tip collapse="true" title="Answers"}
+1. Semester: frequencies and a bar chart (few values). Program: shares and a bar chart. Score: median and IQR or mean and SD, histogram. Score by program: grouped boxplots.
+2. A logit or probit: the outcome is binary; OLS can predict outside [0, 1] and has heteroskedastic errors by construction.
+3. About 3.1 of the 8.2 points went with differences in semester and bilingual schooling between members and non-members. Among comparable students the gap is 5.1.
+4. $P(\ge 3) = [\binom{4}{3}\binom{4}{1} + 1]/70 = 17/70 = 0.243$: no evidence against guessing.
+:::
+
+## Going deeper {#going-deeper}
+
+::: {.callout-note collapse="true" title="1. What a control does: partialling out (Wooldridge 3-2)"}
+In $y = \beta_0 + \beta_1 x_1 + \beta_2 x_2 + u$, the OLS estimate of $\beta_1$ equals the slope of a simple regression of $y$ on $\hat r_1$, the residual of regressing $x_1$ on $x_2$:
+$$
+\hat\beta_1 = \frac{\sum_i \hat r_{i1}\, y_i}{\sum_i \hat r_{i1}^2}
+$$
+$\hat r_1$ is the part of $x_1$ that $x_2$ does not predict. So $\hat\beta_1$ uses only the variation in armed presence that is not explained by poverty and size. This is the Frisch-Waugh-Lovell result, and it is the exact meaning of "holding $x_2$ fixed".
+:::
+
+::: {.callout-note collapse="true" title="2. Fisher's exact test, in general"}
+With $N$ cups of which $K$ are milk-first and the taster choosing $K$, the number of correct choices under guessing follows a hypergeometric distribution:
+$$
+P(X = j) = \frac{\binom{K}{j}\binom{N - K}{K - j}}{\binom{N}{K}}
+$$
+The p-value adds the probabilities of results at least as extreme as the observed one. The same logic, applied to any 2 × 2 table, is `fisher.test()` in R: it needs no large-sample approximation, which makes it the right test for small samples.
+:::
+
+::: {.callout-note collapse="true" title="3. Statistical inference in the regression (Wooldridge chapter 4)"}
+Under the classical assumptions, $(\hat\beta_j - \beta_j)/se(\hat\beta_j) \sim t_{n-k-1}$, which gives the $t$ tests and intervals of each coefficient. Testing several coefficients at once, for example all the controls, uses the $F$ statistic, which compares the sum of squared residuals with and without them:
+$$
+F = \frac{(SSR_r - SSR_{ur})/q}{SSR_{ur}/(n - k - 1)}
+$$
+:::
+
+## Readings {#readings}
+
+| Reading | Sections | What to look for |
+|---|---|---|
+| Wooldridge (2018), *Introductory econometrics* | Chapter 2, The simple regression model | OLS, assumptions and unbiasedness, as in the first deck |
+| | Chapter 3, Multiple regression analysis: estimation | Interpretation with controls and partialling out |
+| | Chapter 4, Multiple regression analysis: inference | $t$ and $F$ tests, confidence intervals |
+| Creswell and Creswell (2023), *Research design* | Chapter 8, Quantitative methods | Where the data analysis plan sits in a quantitative proposal |
+| Simmons, Nelson and Simonsohn (2011) | Whole paper | The false positive problem that closes the second deck |

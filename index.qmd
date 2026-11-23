@@ -22,17 +22,27 @@ Research design and data analysis for public policy. Each method answers a quest
 
 From a problem to a research question and a design. The Design of Analysis (DOA) of the course project.
 
-[Slides in the course folder]{.soon}
+[Topic page](03.topics/W1_Intro_and_research/index.qmd)
 :::
 
 ::: topic-card
 [Week 2]{.week}
 
-### EDA and multiple regression
+### EDA, regression and significance
 
-Exploring the data before modelling, and holding other factors fixed. Literature review.
+Exploring the data before modelling, holding other factors fixed, and what a p-value says.
 
-[Lab](03.topics/W2_EDA_and_Linear_Regression/labs/W2_labs_eda_regression.qmd)
+[Topic page](03.topics/W2_EDA_and_Linear_Regression/index.qmd) · [Lab](03.topics/W2_EDA_and_Linear_Regression/labs/W2_labs_eda_regression.qmd)
+:::
+
+::: topic-card
+[Week 2]{.week}
+
+### Reviewing the literature
+
+From a topic to a review protocol, a search string, quality appraisal and a literature map.
+
+[Topic page](03.topics/W2_Literature_Review/index.qmd)
 :::
 
 ::: topic-card
@@ -52,7 +62,7 @@ Binary and ordered outcomes: odds, odds ratios, marginal effects and proportiona
 
 Mediation and moderation: through which channel, and for whom, a program works.
 
-[Lab](03.topics/W3_Use_of_Theory/labs/W3_labs_mediation_moderation.qmd)
+[Topic page](03.topics/W3_Use_of_Theory/index.qmd) · [Lab](03.topics/W3_Use_of_Theory/labs/W3_labs_mediation_moderation.qmd)
 :::
 
 ::: topic-card
@@ -62,7 +72,7 @@ Mediation and moderation: through which channel, and for whom, a program works.
 
 Integrating a survey and interviews: designs and joint displays.
 
-[Lab](03.topics/W4_Mixed_Methods/labs/W4_labs_joint_display.qmd)
+[Topic page](03.topics/W4_Mixed_Methods/index.qmd) · [Lab](03.topics/W4_Mixed_Methods/labs/W4_labs_joint_display.qmd)
 :::
 
 ::: topic-card
@@ -72,7 +82,7 @@ Integrating a survey and interviews: designs and joint displays.
 
 Instruments, reliability, sample size and power.
 
-[Instruments lab](03.topics/W5_Sampling_and_Data_Collection/labs/W5_labs_instruments.qmd) · [Sample size lab](03.topics/W5_Sampling_and_Data_Collection/labs/W5_labs_sample_size.qmd)
+[Topic page](03.topics/W5_Sampling_and_Data_Collection/index.qmd) · [Instruments lab](03.topics/W5_Sampling_and_Data_Collection/labs/W5_labs_instruments.qmd) · [Sample size lab](03.topics/W5_Sampling_and_Data_Collection/labs/W5_labs_sample_size.qmd)
 :::
 :::
 

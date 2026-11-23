@@ -1,0 +1,172 @@
+---
+title: "W3. The use of theory"
+subtitle: "Variables with roles, causal schemes, mediation and moderation"
+execute:
+  freeze: auto
+  warning: false
+  message: false
+format:
+  html:
+    code-fold: true
+    code-summary: "Show the code"
+---
+
+[Use of theory]{.pill-section} [Week 3]{.pill-amber}
+
+::: materials
+[Slides (PDF)](slides/W3_use_of_theory.pdf)
+[Lab: mediation and moderation](labs/W3_labs_mediation_moderation.qmd)
+[Going deeper](#going-deeper)
+[Readings](#readings)
+:::
+
+::: task
+You are tasked with explaining not only whether the conversation club raises speaking self-efficacy, but through which channel and for whom.
+:::
+
+**By the end of this page you can:** say what a theory is in a quantitative study; give each variable its role; draw a causal scheme; read a mediation as a decomposition of the total effect; read a moderation as an effect that changes with a third variable; and place theory in qualitative and mixed studies.
+
+## In class: map of the deck
+
+| Block | Slides | What the deck does |
+|---|---|---|
+| What a theory is | [2 to 6](slides/W3_use_of_theory.pdf#page=2) | Theory in the proposal, identifying theories in the literature, diversity across approaches |
+| Theory in quantitative designs | [7 to 24](slides/W3_use_of_theory.pdf#page=7) | Definition, types of variables, causal schemes, visual models, exogenous and endogenous variables, writing the theory section |
+| Theory in qualitative designs | [25 to 30](slides/W3_use_of_theory.pdf#page=25) | Theory as explanation, as a perspective, as an endpoint |
+| Theory in mixed methods | [31 to 34](slides/W3_use_of_theory.pdf#page=31) | A framework that organizes both strands |
+
+```{r}
+#| label: setup
+#| code-summary: "Set-up: data"
+cc <- read.csv("../../05.data/DataSet_conversation_club.csv")
+num <- function(x, d = 2) formatC(unname(x), format = "f", digits = d, big.mark = ",")
+```
+
+## 1. A theory is a set of claims about how variables relate
+
+In a quantitative study a theory is an interrelated set of constructs formed into propositions that specify how variables relate, in which direction and why (slides 8 to 10). It is what turns a list of variables into a set of testable expectations. For the project, self-efficacy theory says that people come to believe they can do something mainly through successful practice, through seeing peers succeed, through encouragement, and through how their body feels when they try. A conversation club offers practice and peers in a setting with less pressure than a graded class.
+
+## 2. Every variable has a role
+
+The deck classifies variables by the role they play in the causal scheme (slides 11 to 23):
+
+| Role | Definition | In the project |
+|---|---|---|
+| Independent (exogenous) | The presumed cause | Club attendance |
+| Dependent (endogenous) | The outcome | Speaking self-efficacy |
+| Mediating | Transmits the effect: lies on the path from cause to outcome | Speaking anxiety |
+| Moderating | Changes the size or direction of the effect | Having attended a bilingual school |
+| Control | Held fixed to compare like with like | Semester, placement score |
+| Confounding | Affects both cause and outcome; if left out, it biases the estimate | Prior confidence, which makes students join and also raises self-efficacy |
+
+```{mermaid}
+%%| fig-width: 6.5
+flowchart LR
+  C[Club attendance] -->|a| A[Speaking anxiety]
+  A -->|b| S[Speaking self-efficacy]
+  C -->|c'| S
+  B[Bilingual school] -.->|moderates| C
+  T[Semester, placement] -.->|controls| S
+```
+
+::: {.callout-warning title="Common mistake"}
+Treating a mediator as a control. If anxiety is how the club works, adding it to the regression removes part of the club's effect and makes the program look weaker than it is. Decide each role from theory before running models.
+:::
+
+## 3. Mediation: splitting the total effect
+
+The total effect of the club, $c$, has two parts: a direct effect $c'$ and an indirect effect through anxiety, $a \times b$:
+$$
+\underbrace{c}_{\text{total}} = \underbrace{c'}_{\text{direct}} + \underbrace{a \times b}_{\text{through anxiety}}
+$$
+$a$ is how much the club changes anxiety; $b$ is how much anxiety changes self-efficacy, holding club attendance fixed.
+
+```{r}
+#| label: mediation
+m_total <- lm(se_speak ~ club + semester + placement, data = cc)
+m_a     <- lm(anxiety  ~ club + semester + placement, data = cc)
+m_b     <- lm(se_speak ~ club + anxiety + semester + placement, data = cc)
+a <- coef(m_a)["club"]; b <- coef(m_b)["anxiety"]
+c_total <- coef(m_total)["club"]; c_direct <- coef(m_b)["club"]
+c(total = c_total, direct = c_direct, a = a, b = b, indirect = a * b, direct_plus_indirect = c_direct + a * b)
+```
+
+::: reading
+Club members report `r num(c_total, 1)` more points of speaking self-efficacy than comparable non-members. Of those, `r num(a * b, 1)` points (`r num(100 * a * b / c_total, 0)`%) run through lower anxiety: the club lowers anxiety by `r num(-a, 1)` points, and each point less of anxiety goes with `r num(-b, 2)` more points of self-efficacy. The remaining `r num(c_direct, 1)` points are the direct effect. In linear models estimated by OLS on the same sample the decomposition is exact, as the last two numbers show. The [lab](labs/W3_labs_mediation_moderation.qmd) adds the bootstrap interval for the indirect effect.
+:::
+
+::: {.callout-warning title="Common mistake"}
+Reading $a \times b$ as a causal channel without the assumptions it needs. Even if the club were assigned at random, anxiety was not: something that raises anxiety and lowers self-efficacy at the same time would bias $b$. Mediation is a claim about two causal links, and each needs its own argument.
+:::
+
+## 4. Moderation: an effect that depends on who you are
+
+A moderator changes the effect of the cause. In a regression it enters as an interaction:
+$$
+se = \beta_0 + \beta_1\, club + \beta_2\, bilingual + \beta_3\, (club \times bilingual) + \dots
+\;\Rightarrow\;
+\frac{\partial\, se}{\partial\, club} = \beta_1 + \beta_3\, bilingual
+$$
+The effect of the club is $\beta_1$ for students from other schools and $\beta_1 + \beta_3$ for students from bilingual schools.
+
+```{r}
+#| label: moderation
+m_mod <- lm(se_speak ~ club * bilingual_school + semester + placement, data = cc)
+bm <- coef(m_mod)
+c(effect_other_schools = bm[["club"]], effect_bilingual = bm[["club"]] + bm[["club:bilingual_school"]],
+  interaction = bm[["club:bilingual_school"]], p_interaction = summary(m_mod)$coefficients["club:bilingual_school", 4])
+```
+
+::: reading
+For students from non-bilingual schools the club goes with `r num(bm[["club"]], 1)` more points; for students from bilingual schools, `r num(bm[["club"]] + bm[["club:bilingual_school"]], 1)`. `r p_int <- summary(m_mod)$coefficients["club:bilingual_school", 4]; if (p_int < 0.05) paste0("The difference between the two effects is ", num(bm[["club:bilingual_school"]], 1), " points (p = ", num(p_int, 3), "): the effect does depend on prior schooling.") else paste0("The difference between the two effects, ", num(bm[["club:bilingual_school"]], 1), " points, is small relative to its uncertainty (p = ", num(p_int, 2), "): these data do not show that the club works differently by type of school. A moderation claim needs the interaction itself to be estimated precisely, not just two effects that look different.")`
+:::
+
+::: {.callout-warning title="Common mistake"}
+Reading $\beta_1$ as "the effect of the club" in a model with an interaction. It is the effect only for the group with $bilingual = 0$. Report the effect for each group, as above.
+:::
+
+## 5. Theory in qualitative and mixed studies
+
+In qualitative research theory can play three roles (slides 26 to 30): an explanation that frames the study, as in quantitative work; a perspective or lens, such as a gender or power lens, that shapes the questions; or an endpoint, as in grounded theory, where the theory is what the study produces from the data. In mixed methods a framework organizes both strands and tells the reader where they meet (slides 32 to 33). For the project, self-efficacy theory can organize the survey scales and the interview guide, so that the four sources of self-efficacy appear in both.
+
+## Practice
+
+::: question
+1. Give the role of each variable in: "Peer tutoring raises reading self-efficacy by improving reading test scores, especially for first-semester students, comparing students of the same program."
+2. In a mediation, $c$ = 6, $a$ = −4 and $b$ = −0.5. What are the indirect and the direct effects?
+3. A model gives $\beta_1$ = 7 for the club and $\beta_3$ = −3 for club × bilingual. What is the effect of the club for each group?
+4. Why can adding a mediator as a control make a program look ineffective?
+:::
+
+::: {.callout-tip collapse="true" title="Answers"}
+1. Peer tutoring: independent. Reading self-efficacy: dependent. Reading test scores: mediator. Semester (first or not): moderator. Program: control.
+2. Indirect $= -4 \times -0.5 = 2$; direct $= 6 - 2 = 4$.
+3. Non-bilingual schools: 7. Bilingual schools: $7 - 3 = 4$.
+4. Because the regression then compares students with the same level of the mediator, removing the part of the effect that works through it.
+:::
+
+## Going deeper {#going-deeper}
+
+::: {.callout-note collapse="true" title="1. Why c = c' + ab is exact in OLS"}
+Write the three regressions with the same controls $W$: $y = c\,x + W\gamma_1 + e_1$, $m = a\,x + W\gamma_2 + e_2$ and $y = c'\,x + b\,m + W\gamma_3 + e_3$. Substitute the second into the third:
+$$
+y = c'\,x + b\,(a\,x + W\gamma_2 + e_2) + W\gamma_3 + e_3 = (c' + ab)\,x + W(\gamma_3 + b\gamma_2) + (b\,e_2 + e_3)
+$$
+By the omitted-variable formula, the OLS slope on $x$ in the short regression equals $c' + b \times$ (slope of $m$ on $x$ given $W$) $= c' + ab$, exactly, in any sample. With nonlinear models such as the logit the identity no longer holds, and other methods are needed.
+:::
+
+::: {.callout-note collapse="true" title="2. A confidence interval for ab: the bootstrap"}
+The product $\hat a \hat b$ is not normally distributed in small samples, so its usual standard error is unreliable. The bootstrap resamples students with replacement, re-estimates $a$ and $b$ in each resample, and takes the 2.5th and 97.5th percentiles of the products as the 95% interval. The lab does it with 2,000 resamples.
+:::
+
+::: {.callout-note collapse="true" title="3. What a causal mediation needs"}
+Two conditions, often called sequential ignorability: the treatment is as good as random given the controls, and the mediator is as good as random given the treatment and the controls. The second rarely holds by design, because nobody assigns anxiety. Sensitivity analysis asks how strong an unmeasured confounder of the mediator would have to be to make the indirect effect disappear.
+:::
+
+## Readings {#readings}
+
+| Reading | Sections | What to look for |
+|---|---|---|
+| Creswell and Creswell (2023), *Research design* | Chapter 3, The use of theory | Types of variables, causal schemes, writing a theory section, theory in qualitative and mixed studies |
+| Lynham (2002), Quantitative research and theory building | Whole paper | Dubin's method: units, laws of interaction, boundaries, propositions |
+| Gioia and Pitre (1990), Multiparadigm perspectives on theory building | Whole paper | Building theory across paradigms |

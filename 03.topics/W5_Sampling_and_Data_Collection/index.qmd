@@ -1,0 +1,191 @@
+---
+title: "W5. Sampling, sample size and instruments"
+subtitle: "Whom to ask, how many, and with what questions"
+execute:
+  freeze: auto
+  warning: false
+  message: false
+format:
+  html:
+    code-fold: true
+    code-summary: "Show the code"
+---
+
+[Sampling and instruments]{.pill-section} [Week 5]{.pill-amber}
+
+::: materials
+[Slides (PDF)](slides/W5_sampling_and_instruments.pdf)
+[Lab: survey instruments](labs/W5_labs_instruments.qmd)
+[Lab: sample size and power](labs/W5_labs_sample_size.qmd)
+[Going deeper](#going-deeper)
+[Readings](#readings)
+:::
+
+::: task
+You are tasked with planning the fieldwork of the course project: whom to survey, how many students, and an instrument whose questions measure what they claim to measure.
+:::
+
+**By the end of this page you can:** choose a sampling method that matches the aim of generalization; compute a sample size from a margin of error or from the power to detect an effect; turn a construct into items; avoid the most common item-writing errors; and measure the internal consistency of a scale.
+
+## In class: map of the deck
+
+| Block | Slides | What the deck does |
+|---|---|---|
+| Quantitative designs and samples | [2 to 13](slides/W5_sampling_and_instruments.pdf#page=2) | Which sample the question needs, surveys |
+| Sampling | [14 to 26](slides/W5_sampling_and_instruments.pdf#page=14) | Uncertainty from random sampling, sampling methods, the UPI nutrition case, sampling distributions |
+| Quantitative designs | [27 to 35](slides/W5_sampling_and_instruments.pdf#page=27) | From design to analysis |
+| Sample size and power | [36 to 46](slides/W5_sampling_and_instruments.pdf#page=36) | Determining the sample size, power |
+| Instrument development | [47 to 68](slides/W5_sampling_and_instruments.pdf#page=47) | Constructs, items, scales, pilot, reliability |
+| Tests and p-values (in Spanish) | [69 to 84](slides/W5_sampling_and_instruments.pdf#page=69) | Rejection regions, tests about a mean, p-values; see [week 2](../W2_EDA_and_Linear_Regression/index.qmd) and [week 3](../W3_Logistic_Models/index.qmd) |
+
+```{r}
+#| label: setup
+#| code-summary: "Set-up: data"
+se <- read.csv("../../05.data/DataSet_english_selfefficacy.csv")
+num <- function(x, d = 2) formatC(unname(x), format = "f", digits = d, big.mark = ",")
+```
+
+## 1. The sample follows the aim
+
+If the aim is to generalize to all FIGRI undergraduates, every student must have a known, non-zero chance of selection: a probability sample (slides 16 to 22). If the aim is to understand cases in depth, as in the interviews, the sample is chosen for information, not representation.
+
+| Method | How | When it fits the project |
+|---|---|---|
+| Simple random | Every student equally likely, from a full list | A list of enrolled students exists and the population is homogeneous |
+| Stratified | Random within groups (program, semester), then combined | Ensures every program and semester is represented; more precise if strata differ |
+| Cluster | Randomly choose whole groups (classes), survey everyone in them | Cheaper fieldwork; less precise, because students in a class resemble each other |
+| Convenience | Whoever is available | Piloting the instrument; never for estimating Faculty-wide levels |
+| Purposive | Chosen for a feature | Interviews in the explanatory phase (week 4) |
+
+::: {.callout-warning title="Common mistake"}
+Surveying the students of your own classes and reporting "FIGRI students". That is a convenience sample: the estimates describe those classes, and nothing in the sample size can fix it.
+:::
+
+## 2. How many students: margin of error or power
+
+Two different questions give two different formulas (slides 36 to 45). To estimate a proportion $p$ with margin of error $e$ at 95%:
+$$
+n = \frac{z^2\,p\,(1 - p)}{e^2}
+$$
+To detect a difference $\delta$ between two group means with power $1 - \beta$:
+$$
+n_{\text{per group}} = \frac{2\,(z_{1-\alpha/2} + z_{1-\beta})^2\,\sigma^2}{\delta^2}
+$$
+The first asks how precise an estimate must be; the second asks how large an effect must be detectable.
+
+```{ojs}
+//| echo: false
+viewof mode = Inputs.radio(["Estimate a proportion", "Compare two group means"], {value: "Compare two group means", label: "Goal"})
+viewof e = Inputs.range([0.01, 0.15], {value: 0.05, step: 0.005, label: "Margin of error e (proportion)"})
+viewof p0 = Inputs.range([0.05, 0.95], {value: 0.5, step: 0.05, label: "Expected proportion p"})
+viewof delta = Inputs.range([1, 20], {value: 5, step: 0.5, label: "Difference to detect δ (points)"})
+viewof sd = Inputs.range([5, 30], {value: 15, step: 1, label: "Standard deviation σ (points)"})
+viewof pow = Inputs.radio([0.8, 0.9], {value: 0.8, label: "Power", format: x => `${x * 100}%`})
+viewof N = Inputs.number({value: 1500, label: "Population size N (for the correction)"})
+```
+
+```{ojs}
+//| echo: false
+zpow = pow === 0.8 ? 0.8416 : 1.2816
+n0 = mode.startsWith("Estimate") ? 1.96 ** 2 * p0 * (1 - p0) / e ** 2 : 2 * (1.96 + zpow) ** 2 * sd ** 2 / delta ** 2
+nfpc = n0 / (1 + (n0 - 1) / N)
+html`<div class="reading">${mode.startsWith("Estimate")
+  ? `To estimate a proportion near ${p0} within ±${(100 * e).toFixed(1)} points at 95%, you need <span class="key">${Math.ceil(n0)} students</span>, or ${Math.ceil(nfpc)} after the finite-population correction for N = ${N}.`
+  : `To detect a difference of ${delta} points with σ = ${sd}, α = 0.05 and ${pow * 100}% power, you need <span class="key">${Math.ceil(n0)} students per group</span> (${2 * Math.ceil(n0)} in total), or ${Math.ceil(nfpc)} per group after the correction for N = ${N}.`}
+Halving the margin or the detectable difference multiplies the sample by four.</div>`
+```
+
+::: {.callout-warning title="Common mistake"}
+Using the margin-of-error formula to plan a comparison. A sample that estimates the Faculty mean to within 3 points can be far too small to detect a 3-point difference between club members and non-members, because the comparison splits the sample and compares two noisy means.
+:::
+
+## 3. From a construct to items
+
+An instrument measures a construct that cannot be observed directly (slides 47 to 60). The path is: define the construct, split it into dimensions, write several items per dimension, choose a response scale, pilot, and check reliability and validity. The project's English self-efficacy scale has four dimensions (reading, listening, speaking, writing) with four items each, rated from 1 to 5.
+
+| Rule | Bad item | Better item |
+|---|---|---|
+| One idea per item | "I can speak and write in English in class." | Two items: one for speaking, one for writing |
+| No leading wording | "Don't you agree that the club helps?" | "How much has the club changed your confidence to speak?" |
+| Concrete situation | "I am good at English." | "I can ask a question in English in front of the class." |
+| Avoid double negatives | "I do not feel unable to speak." | "I feel able to speak." |
+| Match the construct | "I got a high grade in English." (ability) | "I am confident I can present in English." (belief) |
+
+## 4. Reliability: do the items move together?
+
+Items of the same dimension should rise and fall together. Cronbach's alpha summarizes that internal consistency:
+$$
+\alpha = \frac{k}{k - 1}\left(1 - \frac{\sum_{j} s_j^2}{s_X^2}\right)
+$$
+$k$ is the number of items, $s_j^2$ the variance of item $j$, and $s_X^2$ the variance of the total score.
+
+```{r}
+#| label: alpha
+alpha <- function(items) { k <- ncol(items); k / (k - 1) * (1 - sum(apply(items, 2, var)) / var(rowSums(items))) }
+speak <- se[, c("speak1", "speak2", "speak3", "speak4")]
+c(alpha_speaking = alpha(speak),
+  sapply(names(speak), function(v) alpha(speak[, setdiff(names(speak), v)])))
+round(cor(speak), 2)
+```
+
+::: reading
+The four speaking items have an alpha of `r num(alpha(speak), 2)`. The other numbers are the alpha if each item is dropped: an item whose removal raises alpha does not move with the others and is the first candidate for rewriting. `r drop <- sapply(names(speak), function(v) alpha(speak[, setdiff(names(speak), v)])); up <- names(drop)[drop > alpha(speak)]; if (length(up)) paste0("Here that item is ", paste(up, collapse = " and "), ": it has the lowest correlations with the other three.") else "Here no item raises alpha when dropped."` Alpha is about consistency, not validity: four items that all ask about grades would be very consistent and still not measure self-efficacy. The [instruments lab](labs/W5_labs_instruments.qmd) runs the full item analysis and the [sample size lab](labs/W5_labs_sample_size.qmd) plans the follow-up survey.
+:::
+
+::: {.callout-warning title="Common mistake"}
+"Alpha above 0.9 means an excellent scale." Very high alphas often mean the items are near copies of one another, which adds length without adding information. Values between 0.7 and 0.9 are usual for short scales.
+:::
+
+## Practice
+
+::: question
+1. The Faculty has 1,500 students in five programs of very different sizes. Which sampling method ensures each program is represented, and why?
+2. How many students are needed to estimate the share who feel unable to present in English within ±4 points, if you expect about 30%?
+3. How many per group to detect a 4-point difference with σ = 12, α = 0.05 and 80% power?
+4. Rewrite: "Do you think the English classes and the club are useful and well organized?"
+5. A scale has alpha 0.62, and dropping item 3 raises it to 0.78. What do you do?
+:::
+
+::: {.callout-tip collapse="true" title="Answers"}
+1. Stratified sampling by program, with random selection within each program; it guarantees every program appears and is more precise if programs differ.
+2. $n = 1.96^2 \times 0.3 \times 0.7/0.04^2 = 504.2$, so 505 students (about 378 after the correction for $N$ = 1,500).
+3. $n = 2(1.96 + 0.8416)^2 \times 144/16 = 141.3$, so 142 per group.
+4. Split into four items: classes useful; classes well organized; club useful; club well organized.
+5. Read item 3: it probably measures something else or is badly worded. Rewrite or drop it, then pilot again.
+:::
+
+## Going deeper {#going-deeper}
+
+::: {.callout-note collapse="true" title="1. Where the margin-of-error formula comes from"}
+The estimator $\hat p$ has standard error $\sqrt{p(1 - p)/n}$. A 95% interval is $\hat p \pm 1.96\sqrt{p(1 - p)/n}$. Setting the half-width equal to $e$ and solving:
+$$
+1.96\sqrt{\frac{p(1-p)}{n}} = e \;\Rightarrow\; n = \frac{1.96^2\,p(1-p)}{e^2}
+$$
+$p(1 - p)$ is largest at $p = 0.5$, which is why 0.5 is the safe choice when nothing is known. Sampling without replacement from a population of size $N$ multiplies the variance by $(N - n)/(N - 1)$, which gives the corrected size $n/(1 + (n - 1)/N)$.
+:::
+
+::: {.callout-note collapse="true" title="2. Cluster samples and the design effect"}
+Students in the same class resemble each other. With clusters of size $m$ and intraclass correlation $\rho$, the variance of a mean is inflated by the design effect
+$$
+\text{deff} = 1 + (m - 1)\,\rho
+$$
+With classes of 30 and $\rho$ = 0.05, deff = 2.45: a cluster sample of 600 students is worth a simple random sample of about 245. Multiply the simple-random size by deff when planning a cluster survey.
+:::
+
+::: {.callout-note collapse="true" title="3. Alpha and the average correlation"}
+If all $k$ items have the same variance and the average inter-item correlation is $\bar r$, alpha simplifies to
+$$
+\alpha = \frac{k\,\bar r}{1 + (k - 1)\,\bar r}
+$$
+So alpha rises with the number of items even when the items do not correlate more. Eight items with $\bar r$ = 0.3 give $\alpha$ = 0.77; four give 0.63. Report the number of items and the average correlation with alpha.
+:::
+
+## Readings {#readings}
+
+| Reading | Sections | What to look for |
+|---|---|---|
+| Fowler (2014), *Survey research methods* | Chapters on sampling and on nonresponse | Probability sampling, stratification, clusters and the cost of nonresponse |
+| | Chapters on designing questions and evaluating instruments | Item writing, pretesting and cognitive interviews |
+| Stantcheva (2023), How to run surveys | Whole paper | Practical advice on designing, testing and fielding online surveys |
+| Creswell and Creswell (2023), *Research design* | Chapter 8, Quantitative methods | Population, sampling, instrumentation and validity in a quantitative proposal |
+| Bock and Gibbons; de Ayala | Introductory chapters | Item response theory, the next step after alpha |

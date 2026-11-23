@@ -1,0 +1,161 @@
+---
+title: "W1. Research approaches, problems and questions"
+subtitle: "Choosing a design before choosing a method"
+---
+
+[Research design]{.pill-section} [Week 1]{.pill-amber}
+
+::: materials
+[Slides: research approaches (PDF)](slides/W1_intro_and_research_approaches.pdf)
+[Slides: problem, question and design (PDF)](slides/W1_problem_and_research_questions.pdf)
+[Going deeper](#going-deeper)
+[Readings](#readings)
+:::
+
+::: task
+You are tasked with turning a concern of the Faculty, that many students do not feel able to use English in class, into a research problem, a question and a design that can answer it.
+:::
+
+**By the end of this page you can:** tell what quantitative, qualitative and mixed approaches can and cannot answer; recognize the worldview behind a study and what it implies; name the main designs; and use six decisions to move from a problem to a question to a design. This week has no lab: the examples below use the course project on English self-efficacy in FIGRI, which you will design in your Design of Analysis (DOA).
+
+## In class: map of the decks
+
+| Block | Slides | What the decks do |
+|---|---|---|
+| Course | [Approaches, 2 to 10](slides/W1_intro_and_research_approaches.pdf#page=2) | Objectives, competencies, tools, marking, calendar |
+| Large language models | [Approaches, 11 to 23](slides/W1_intro_and_research_approaches.pdf#page=11) | Next-word prediction, Be.FM, the replication crisis, rules for AI use |
+| Research approaches | [Approaches, 24 to 29](slides/W1_intro_and_research_approaches.pdf#page=24) | Quantitative, qualitative and mixed approaches |
+| Worldviews | [Approaches, 30 to 39](slides/W1_intro_and_research_approaches.pdf#page=30) | Postpositivism, constructivism, transformative and pragmatist worldviews |
+| Designs and methods | [Approaches, 40 to 49](slides/W1_intro_and_research_approaches.pdf#page=40) | Experimental and non-experimental designs, qualitative and mixed designs, methods |
+| Design before methods | [Problem, 2 to 9](slides/W1_problem_and_research_questions.pdf#page=2) | Why the question chooses the method, the university dropout example |
+| From problem to design | [Problem, 10 to 19](slides/W1_problem_and_research_questions.pdf#page=10) | Vogt's six decisions and the exercise of three topics |
+
+## 1. Three approaches, three kinds of answer
+
+An approach is not a set of techniques; it is a kind of answer (approaches deck, slides 26 to 29). The same concern produces three different questions:
+
+| Approach | What it answers | The project, framed this way | Typical evidence |
+|---|---|---|---|
+| Quantitative | How much, how many, how strongly, for whom on average | Does speaking self-efficacy rise with semesters in FIGRI, and by how much for students from bilingual schools? | A survey with validated scales, placement scores |
+| Qualitative | How and why, from the participants' point of view | How do students experience speaking English in class, and what makes them freeze? | Interviews, observation, open answers |
+| Mixed | Both, and how they fit together | Do the survey and the interviews tell the same story, and where they differ, why? | Both, integrated in a joint display |
+
+::: {.callout-warning title="Common mistake"}
+Choosing the approach by preference or by the software you know. The question decides: "how much" cannot be answered with eight interviews, and "why do students freeze" cannot be answered with a mean.
+:::
+
+## 2. Worldviews: what counts as evidence
+
+Every study rests on assumptions about what can be known and how (slides 30 to 39). They rarely appear in a paper, but they shape every choice:
+
+| Worldview | Core belief | Role of the researcher | Fits best with |
+|---|---|---|---|
+| Postpositivism | There is a reality we approximate with measurement and tests; causes can be identified, with error | Detached observer who controls bias | Experiments, surveys, regression |
+| Constructivism | Meaning is built by people in context; there are multiple realities | Interpreter who co-constructs meaning | Interviews, case studies, grounded theory |
+| Transformative | Research should address power and inequality and act on it | Advocate working with participants | Participatory and action research |
+| Pragmatism | Use whatever answers the problem; truth is what works | Problem solver | Mixed methods |
+
+::: reading
+The course project is pragmatist: it needs a number (how much self-efficacy varies, and with what) and an explanation (what students experience). Saying so in the DOA justifies combining a survey with interviews instead of looking like indecision.
+:::
+
+## 3. From problem to question to design: six decisions
+
+The second deck follows Vogt (2008): the design must come from the problem, and decisions about how to code and analyse the evidence must not determine the answer (problem deck, slide 11). Six decisions do most of the work. Answer them for your project:
+
+```{ojs}
+//| echo: false
+viewof causal = Inputs.radio(["Yes, a cause and its effect", "No, a description or an association"], {label: "1. Is the question causal?", value: "No, a description or an association"})
+viewof general = Inputs.radio(["Generalize to a population", "Understand specific cases in depth"], {label: "2. Generalize or understand cases?", value: "Generalize to a population"})
+viewof time = Inputs.radio(["One point in time is enough", "Change over time matters"], {label: "3. Does time matter?", value: "One point in time is enough"})
+viewof interact = Inputs.radio(["We can assign or manipulate the treatment", "We can only observe"], {label: "4. Can we intervene?", value: "We can only observe"})
+viewof source = Inputs.radio(["We must produce our own data", "Records or existing datasets exist"], {label: "5. Where do the data come from?", value: "We must produce our own data"})
+viewof multi = Inputs.radio(["One design", "Several designs, combined"], {label: "6. One design or several?", value: "One design"})
+```
+
+```{ojs}
+//| echo: false
+design = {
+  if (multi.startsWith("Several")) return general.startsWith("Generalize")
+    ? "A mixed methods design. If the numbers come first and need explaining, an explanatory sequential design; if both are collected at once to compare, a convergent design."
+    : "A mixed methods case study: qualitative depth in the case, with quantitative data to describe it."
+  if (general.startsWith("Understand")) return "A qualitative design: case study, phenomenology or grounded theory, with purposeful sampling of information-rich cases."
+  if (causal.startsWith("Yes") && interact.startsWith("We can assign")) return "An experiment, or a field experiment, with random assignment of the treatment."
+  if (causal.startsWith("Yes")) return "A quasi-experimental or observational causal design: comparison groups, controls in a regression, before and after with a comparison group. State the assumption that replaces random assignment."
+  if (time.startsWith("Change")) return "A longitudinal survey or panel, following the same students across semesters."
+  return "A cross-sectional survey with a probability sample, analysed with descriptive statistics and regression."
+}
+html`<div class="reading"><span class="key">Suggested design family.</span> ${design} ${source.startsWith("Records") ? "Check first whether existing records answer the question before collecting new data." : "Producing your own data means designing and piloting an instrument (week 5)."}</div>`
+```
+
+::: reading
+Each decision rules out designs. A causal question that cannot intervene needs an argument for comparability; a wish to generalize needs a probability sample; a question about change needs repeated measurement. Vogt's sixth decision is a cost-benefit one: combining designs buys strengths and costs time (slide 17).
+:::
+
+::: {.callout-warning title="Common mistake"}
+Starting from the method ("I want to do a survey") and fitting a question to it. The dropout example of the deck shows the problem: a survey of students who stayed cannot tell why others left.
+:::
+
+## 4. Writing the question and the hypothesis
+
+A good research question names the population, the concept to be measured and the relation of interest, and it can be answered with data you can obtain.
+
+| Weak | Why | Stronger |
+|---|---|---|
+| What do students think about English? | No concept, no relation, no population | How does speaking self-efficacy differ across semesters among FIGRI undergraduates? |
+| Does English matter? | Not answerable | Is speaking self-efficacy associated with participation in the conversation club, holding semester fixed? |
+| Why are students anxious? | Fine for a qualitative study, but too broad | How do FIGRI students describe the situations in which they avoid speaking English in class? |
+
+A quantitative question becomes a testable hypothesis by stating a direction and a comparison: "students who attend the conversation club report higher speaking self-efficacy than comparable students who do not". The DOA asks you to write the question, the hypothesis and the variables that operationalize each concept.
+
+## 5. Language models and research
+
+The first deck discusses how language models work and how they may and may not be used (slides 11 to 23). The point for research design is simple: a model predicts plausible text, it does not observe the world. It can help draft code or summarize a paper you have read; it cannot be a source of data, a citation you have not checked, or a substitute for your own analysis. Every number in your DOA must come from data you can show.
+
+## Practice
+
+::: question
+1. Classify by approach and design: (a) a lottery assigns places in the conversation club and self-efficacy is measured after a semester; (b) twelve interviews with students who dropped English courses; (c) a survey of 400 students across all semesters.
+2. Which worldview fits a study that works with student representatives to change how English is taught, and why?
+3. Rewrite as a researchable question: "Is the English policy of the Faculty good?"
+4. A study wants to know whether self-efficacy changes as students advance. Which of the six decisions matters most, and what design follows?
+:::
+
+::: {.callout-tip collapse="true" title="Answers"}
+1. (a) Quantitative, experimental. (b) Qualitative, phenomenological or case study. (c) Quantitative, cross-sectional survey.
+2. Transformative: the research is tied to acting on a situation with participants.
+3. For example: "Is the English requirement of the Faculty associated with higher speaking self-efficacy among students who have completed it, compared with students who have not?"
+4. Time: a longitudinal design or a panel following the same students; a cross section across semesters confounds change with differences between cohorts.
+:::
+
+## Going deeper {#going-deeper}
+
+::: {.callout-note collapse="true" title="1. Four threats that a design must answer (Creswell, chapter 8)"}
+**Internal validity.** Could something other than the treatment explain the result? History, maturation, selection and attrition are the usual suspects.
+
+**External validity.** Would the result hold in other people, places or times? It depends on how the sample was drawn.
+
+**Construct validity.** Do the measures capture the concepts? A self-efficacy scale must measure belief in one's ability, not ability itself.
+
+**Statistical conclusion validity.** Are the inferences from the data sound? Low power, violated assumptions and many tests threaten it.
+
+A design is a plan to answer these four questions before the data arrive.
+:::
+
+::: {.callout-note collapse="true" title="2. Why design, not analysis, makes a causal claim"}
+The causal effect of the club on a student is the difference between her self-efficacy with and without the club; only one is ever observed. A comparison of members and non-members estimates the effect only if the two groups would have had the same self-efficacy without the club. Random assignment makes that true by construction. No regression after the fact can create it; it can only adjust for differences that were measured. That is why Vogt insists on causal considerations at the planning stage (problem deck, slide 12).
+:::
+
+::: {.callout-note collapse="true" title="3. Multiparadigm research (Gioia and Pitre, 1990)"}
+Paradigms are not only labels for studies; they are lenses that see different parts of the same phenomenon. Gioia and Pitre propose using several lenses on purpose and building theory in the zones where they meet. This is the philosophical basis for treating a quantitative and a qualitative strand as complementary rather than rival.
+:::
+
+## Readings {#readings}
+
+| Reading | Sections | What to look for |
+|---|---|---|
+| Creswell and Creswell (2023), *Research design* | Chapter 1, The selection of a research approach | The three approaches, the four worldviews and the designs, as in the first deck |
+| | Chapter 6, The purpose statement; chapter 7, Research questions and hypotheses | Scripts for writing purpose statements, questions and hypotheses in each approach |
+| | Chapter 8, Quantitative methods | Threats to validity, for "Going deeper" 1 |
+| Vogt (2008), The dictatorship of the problem | Whole paper | The argument that the problem, not the method, must choose the design |
+| Gioia and Pitre (1990), Multiparadigm perspectives on theory building | Whole paper | Using several paradigms as complementary lenses |
