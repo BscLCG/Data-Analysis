@@ -271,7 +271,14 @@ window.Quarto = {
   <li><a href="#is-one-β-enough-proportional-odds" id="toc-is-one-β-enough-proportional-odds" class="nav-link" data-scroll-target="#is-one-β-enough-proportional-odds">6. Is one β enough? Proportional odds</a></li>
   <li><a href="#what-a-p-value-can-and-cannot-carry" id="toc-what-a-p-value-can-and-cannot-carry" class="nav-link" data-scroll-target="#what-a-p-value-can-and-cannot-carry">7. What a p-value can and cannot carry</a></li>
   <li><a href="#practice" id="toc-practice" class="nav-link" data-scroll-target="#practice">Practice</a></li>
-  <li><a href="#going-deeper" id="toc-going-deeper" class="nav-link" data-scroll-target="#going-deeper">Going deeper</a></li>
+  <li><a href="#going-deeper" id="toc-going-deeper" class="nav-link" data-scroll-target="#going-deeper">Going deeper</a>
+  <ul class="collapse">
+  <li><a href="#maximum-likelihood-how-a-logit-is-estimated" id="toc-maximum-likelihood-how-a-logit-is-estimated" class="nav-link" data-scroll-target="#maximum-likelihood-how-a-logit-is-estimated">1. Maximum likelihood: how a logit is estimated</a></li>
+  <li><a href="#testing-several-coefficients-at-once-the-likelihood-ratio-test" id="toc-testing-several-coefficients-at-once-the-likelihood-ratio-test" class="nav-link" data-scroll-target="#testing-several-coefficients-at-once-the-likelihood-ratio-test">2. Testing several coefficients at once: the likelihood ratio test</a></li>
+  <li><a href="#how-precise-is-a-marginal-effect-the-delta-method" id="toc-how-precise-is-a-marginal-effect-the-delta-method" class="nav-link" data-scroll-target="#how-precise-is-a-marginal-effect-the-delta-method">3. How precise is a marginal effect? The delta method</a></li>
+  <li><a href="#the-linear-probability-model-done-right" id="toc-the-linear-probability-model-done-right" class="nav-link" data-scroll-target="#the-linear-probability-model-done-right">4. The linear probability model, done right</a></li>
+  <li><a href="#when-proportional-odds-fails-the-partial-proportional-odds-model" id="toc-when-proportional-odds-fails-the-partial-proportional-odds-model" class="nav-link" data-scroll-target="#when-proportional-odds-fails-the-partial-proportional-odds-model">5. When proportional odds fails: the partial proportional odds model</a></li>
+  </ul></li>
   <li><a href="#readings" id="toc-readings" class="nav-link" data-scroll-target="#readings">Readings</a></li>
   </ul>
 </nav>
@@ -891,99 +898,290 @@ wait      -0.024  -0.024  -0.028</code></pre>
 </section>
 <section id="going-deeper" class="level2">
 <h2 class="anchored" data-anchor-id="going-deeper">Going deeper</h2>
-<p>These results are not in the deck. Each one is developed in the reading shown.</p>
-<div class="callout callout-style-default callout-note callout-titled" title="1. Maximum likelihood and the score equations (Wooldridge 17-1b)">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<p>The sections above explain what the models say. This part explains how they are estimated and how to judge them, at the level of Wooldridge (2018), chapter 17, and Cameron and Trivedi (2005), chapters 14 and 15. Each section starts from a question the page left open, builds the idea, develops it step by step and reproduces with the course data what R does inside <code>glm()</code> and <code>polr()</code>.</p>
+<section id="maximum-likelihood-how-a-logit-is-estimated" class="level3">
+<h3 class="anchored" data-anchor-id="maximum-likelihood-how-a-logit-is-estimated">1. Maximum likelihood: how a logit is estimated</h3>
+<p><strong>Why it matters here.</strong> Section 1 showed that OLS is a poor tool for a 0/1 outcome, and every logit on this page was fitted with <code>glm()</code>. But <code>glm()</code> does not minimize squared residuals. It solves a different problem, and the standard errors, tests and pseudo-<span class="math inline">\(R^2\)</span> that it reports all come from that problem.</p>
+<p><strong>The idea.</strong> Choose the parameters that make the data you observed as probable as possible. If 45 of 100 businesses survived, a model that says “each business survives with probability 0.9” makes that outcome very unlikely, and so does one that says 0.1. The value that makes 45 out of 100 most likely is 0.45. Maximum likelihood formalizes that intuition and extends it to probabilities that depend on covariates.</p>
+<p><strong>Step 1: one parameter.</strong> Each business <span class="math inline">\(i\)</span> survives (<span class="math inline">\(y_i = 1\)</span>) with probability <span class="math inline">\(p\)</span>, independently. The probability of the whole sample is the product of the individual probabilities: <span class="math display">\[
+L(p) = \prod_{i=1}^{n} p^{y_i}(1 - p)^{1 - y_i}
+\]</span> Each survivor contributes <span class="math inline">\(p\)</span> and each closure contributes <span class="math inline">\(1 - p\)</span>.</p>
+<p>Products of many small numbers are awkward, so we maximize the logarithm, which has its maximum at the same place: <span class="math display">\[
+\ell(p) = \log L(p) = \sum_i \big[y_i \log p + (1 - y_i)\log(1 - p)\big] = n_1 \log p + n_0 \log(1 - p)
+\]</span> where <span class="math inline">\(n_1\)</span> is the number of survivors and <span class="math inline">\(n_0\)</span> the number of closures.</p>
+<p>Set the derivative to zero: <span class="math display">\[
+\frac{d\ell}{dp} = \frac{n_1}{p} - \frac{n_0}{1 - p} = 0 \;\Rightarrow\; n_1(1 - p) = n_0\,p \;\Rightarrow\; \hat p = \frac{n_1}{n_0 + n_1} = \bar y
+\]</span> The maximum likelihood estimate of a probability is the sample share. Nothing exotic: in the simplest case MLE gives the obvious answer.</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>n1 <span class="ot">&lt;-</span> <span class="fu">sum</span>(firms<span class="sc">$</span>survival); n0 <span class="ot">&lt;-</span> <span class="fu">sum</span>(<span class="dv">1</span> <span class="sc">-</span> firms<span class="sc">$</span>survival)</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>ll <span class="ot">&lt;-</span> <span class="cf">function</span>(p) n1 <span class="sc">*</span> <span class="fu">log</span>(p) <span class="sc">+</span> n0 <span class="sc">*</span> <span class="fu">log</span>(<span class="dv">1</span> <span class="sc">-</span> p)</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>grid <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">p =</span> <span class="fu">seq</span>(<span class="fl">0.30</span>, <span class="fl">0.60</span>, <span class="at">by =</span> <span class="fl">0.001</span>)); grid<span class="sc">$</span>ll <span class="ot">&lt;-</span> <span class="fu">ll</span>(grid<span class="sc">$</span>p)</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(grid, <span class="fu">aes</span>(p, ll)) <span class="sc">+</span> <span class="fu">geom_line</span>(<span class="at">colour =</span> maroon, <span class="at">linewidth =</span> <span class="fl">1.1</span>) <span class="sc">+</span></span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="fu">mean</span>(firms<span class="sc">$</span>survival), <span class="at">colour =</span> amber, <span class="at">linewidth =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Candidate probability of survival p"</span>, <span class="at">y =</span> <span class="st">"Log-likelihood"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="index_files/figure-html/mle-one-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="1050"></p>
+</figure>
+</div>
+</div>
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">share_surviving =</span> <span class="fu">mean</span>(firms<span class="sc">$</span>survival), <span class="at">argmax_on_grid =</span> grid<span class="sc">$</span>p[<span class="fu">which.max</span>(grid<span class="sc">$</span>ll)])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>share_surviving  argmax_on_grid 
+        0.43375         0.43400 </code></pre>
+</div>
+</div>
+<p><strong>Step 2: the logit.</strong> Now the probability depends on covariates, <span class="math inline">\(p_i = \Lambda(x_i^\top\beta) = 1/(1 + e^{-x_i^\top\beta})\)</span>. The log-likelihood keeps the same form, with <span class="math inline">\(p_i\)</span> in place of <span class="math inline">\(p\)</span>: <span class="math display">\[
+\ell(\beta) = \sum_i \big[y_i \log \Lambda(x_i^\top\beta) + (1 - y_i)\log\big(1 - \Lambda(x_i^\top\beta)\big)\big]
+\]</span></p>
+<p><strong>Step 3: the score.</strong> Differentiate with respect to <span class="math inline">\(\beta\)</span>. The logistic function has the convenient derivative <span class="math inline">\(\Lambda'(z) = \Lambda(z)[1 - \Lambda(z)]\)</span>, so <span class="math display">\[
+\frac{\partial \ell}{\partial \beta} = \sum_i \left[y_i \frac{\Lambda_i(1 - \Lambda_i)}{\Lambda_i} - (1 - y_i)\frac{\Lambda_i(1 - \Lambda_i)}{1 - \Lambda_i}\right]x_i = \sum_i \big(y_i - \Lambda(x_i^\top\beta)\big)\,x_i
+\]</span> The score is the sum of the prediction errors weighted by the covariates. Setting it to zero gives the first-order conditions <span class="math display">\[
+\sum_i \big(y_i - \hat p_i\big)\,x_i = 0
+\]</span> They have the same form as the OLS normal equations, <span class="math inline">\(\sum_i (y_i - \hat y_i)x_i = 0\)</span>, but <span class="math inline">\(\hat p_i\)</span> is a nonlinear function of <span class="math inline">\(\beta\)</span>, so there is no formula to solve them.</p>
+<p><strong>Step 4: solving them, Newton-Raphson.</strong> Start from a guess and improve it using the curvature of <span class="math inline">\(\ell\)</span>. The second derivative (the Hessian) is <span class="math display">\[
+H(\beta) = \frac{\partial^2 \ell}{\partial\beta\,\partial\beta^\top} = -\sum_i \Lambda_i(1 - \Lambda_i)\,x_i x_i^\top = -X^\top W X
+\]</span> with <span class="math inline">\(W\)</span> a diagonal matrix of weights <span class="math inline">\(\Lambda_i(1 - \Lambda_i)\)</span>. Each step moves the estimate by the score divided by the curvature: <span class="math display">\[
+\beta^{(t+1)} = \beta^{(t)} + (X^\top W X)^{-1} X^\top (y - \hat p)
+\]</span> This is a weighted least squares regression repeated until nothing changes, which is why <code>glm()</code> calls its algorithm iteratively reweighted least squares.</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>X <span class="ot">&lt;-</span> <span class="fu">model.matrix</span>(logit); y <span class="ot">&lt;-</span> firms<span class="sc">$</span>survival</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>b_nr <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="dv">0</span>, <span class="fu">ncol</span>(X)); path <span class="ot">&lt;-</span> <span class="fu">c</span>()</span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (it <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">8</span>) {</span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>  p  <span class="ot">&lt;-</span> <span class="fu">as.vector</span>(<span class="fu">plogis</span>(X <span class="sc">%*%</span> b_nr))</span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>  W  <span class="ot">&lt;-</span> p <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> p)</span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>  H  <span class="ot">&lt;-</span> <span class="fu">crossprod</span>(X, X <span class="sc">*</span> W)                        <span class="co"># X'WX</span></span>
+<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a>  b_nr <span class="ot">&lt;-</span> b_nr <span class="sc">+</span> <span class="fu">solve</span>(H, <span class="fu">crossprod</span>(X, y <span class="sc">-</span> p))      <span class="co"># Newton step</span></span>
+<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a>  path[it] <span class="ot">&lt;-</span> <span class="fu">sum</span>(y <span class="sc">*</span> <span class="fu">log</span>(p) <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">-</span> y) <span class="sc">*</span> <span class="fu">log</span>(<span class="dv">1</span> <span class="sc">-</span> p))</span>
+<span id="cb26-9"><a href="#cb26-9" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb26-10"><a href="#cb26-10" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">rbind</span>(<span class="at">newton_raphson =</span> <span class="fu">as.vector</span>(b_nr), <span class="at">glm =</span> <span class="fu">coef</span>(logit)), <span class="dv">5</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>               (Intercept) program informal ln_revenue program:informal
+newton_raphson     -6.3724 0.69346 -0.75286    0.76585         -0.35632
+glm                -6.3724 0.69346 -0.75286    0.76585         -0.35632</code></pre>
+</div>
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(path, <span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] -2218.071 -1881.052 -1873.078 -1873.040 -1873.040 -1873.040 -1873.040
+[8] -1873.040</code></pre>
+</div>
+</div>
+<div class="reading">
+<p>Starting from all coefficients at zero, eight Newton steps reproduce <code>glm()</code> to the fifth decimal. The log-likelihood rises at each step and then stops changing: by the fourth or fifth iteration the estimate has converged. This is all that happens when you call <code>glm(family = binomial)</code>.</p>
+</div>
+<p><strong>Step 5: where the standard errors come from.</strong> The curvature of the log-likelihood at its maximum measures how much information the data carry about <span class="math inline">\(\beta\)</span>: a sharp peak means the data pin <span class="math inline">\(\beta\)</span> down, a flat one means they do not. Maximum likelihood theory gives the variance of the estimator as the inverse of that information: <span class="math display">\[
+\widehat{\mathrm{Var}}(\hat\beta) = \left(X^\top \hat W X\right)^{-1}
+\]</span></p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>p_hat <span class="ot">&lt;-</span> <span class="fu">fitted</span>(logit); Wh <span class="ot">&lt;-</span> p_hat <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> p_hat)</span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>se_manual <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(<span class="fu">diag</span>(<span class="fu">solve</span>(<span class="fu">crossprod</span>(X, X <span class="sc">*</span> Wh))))</span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">rbind</span>(<span class="at">manual =</span> se_manual, <span class="at">glm =</span> <span class="fu">summary</span>(logit)<span class="sc">$</span>coefficients[, <span class="st">"Std. Error"</span>]), <span class="dv">5</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>       (Intercept) program informal ln_revenue program:informal
+manual     0.39645 0.11546  0.11091    0.04642          0.15877
+glm        0.39643 0.11545  0.11091    0.04642          0.15877</code></pre>
+</div>
+</div>
+<p><strong>Step 6: properties.</strong> Under correct specification the MLE is consistent, approximately normal in large samples, and efficient: no other consistent estimator has a smaller variance in large samples. “Large” matters. With few observations, or with an outcome that is almost always 0 or always 1, the approximation can be poor and the estimates can even fail to exist (perfect separation: a covariate that predicts the outcome exactly makes the likelihood keep rising as the coefficient goes to infinity).</p>
+<p><strong>What to report.</strong> The log-likelihood of the fitted model, <span class="math inline">\(\ell(\hat\beta)\)</span>, and McFadden’s pseudo-<span class="math inline">\(R^2 = 1 - \ell(\hat\beta)/\ell_0\)</span>, where <span class="math inline">\(\ell_0\)</span> is the log-likelihood with only an intercept. It is not a share of explained variance; values between 0.2 and 0.4 already indicate a good fit for a logit.</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>ll_full <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(<span class="fu">logLik</span>(logit)); ll_null <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(<span class="fu">logLik</span>(<span class="fu">update</span>(logit, . <span class="sc">~</span> <span class="dv">1</span>)))</span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">logLik =</span> ll_full, <span class="at">logLik_intercept_only =</span> ll_null, <span class="at">McFadden_R2 =</span> <span class="dv">1</span> <span class="sc">-</span> ll_full <span class="sc">/</span> ll_null)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>               logLik logLik_intercept_only           McFadden_R2 
+        -1873.0394875         -2189.8982026             0.1446911 </code></pre>
+</div>
+</div>
+<div class="callout callout-style-default callout-warning callout-titled" title="Common confusion">
+<div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Maximum likelihood and the score equations (Wooldridge 17-1b)
+<span class="screen-reader-only">Warning</span>Common confusion
 </div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-7" class="callout-7-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>For observation <span class="math inline">\(i\)</span> the probability of what we observed is <span class="math inline">\(\Lambda(x_i^\top\beta)\)</span> if <span class="math inline">\(y_i = 1\)</span> and <span class="math inline">\(1 - \Lambda(x_i^\top\beta)\)</span> if <span class="math inline">\(y_i = 0\)</span>. Both cases in one expression: <span class="math display">\[
-\ell_i(\beta) = y_i \log \Lambda(x_i^\top\beta) + (1 - y_i)\log[1 - \Lambda(x_i^\top\beta)]
-\]</span> The estimator maximizes <span class="math inline">\(\mathcal{L}(\beta) = \sum_i \ell_i(\beta)\)</span>. Using <span class="math inline">\(\Lambda'(z) = \Lambda(z)[1 - \Lambda(z)]\)</span>: <span class="math display">\[
-\frac{\partial \ell_i}{\partial \beta} = y_i \frac{\Lambda_i(1 - \Lambda_i)}{\Lambda_i}x_i - (1 - y_i)\frac{\Lambda_i(1 - \Lambda_i)}{1 - \Lambda_i}x_i = \big(y_i - \Lambda(x_i^\top\beta)\big)\,x_i
-\]</span> The first-order conditions are <span class="math display">\[
-\sum_{i=1}^{n}\big(y_i - \Lambda(x_i^\top\hat\beta)\big)\,x_i = 0
-\]</span> the same form as the OLS normal equations, with the fitted probability in place of the fitted value. There is no closed form; <code>glm()</code> solves them by iteratively reweighted least squares. One consequence: with an intercept, the average fitted probability equals the sample share of ones.</p>
+<p>“Maximum likelihood assumes normal errors.” It assumes whatever distribution you write down. For the logit that is a Bernoulli outcome with a logistic link; for OLS with normal errors, MLE and least squares happen to give the same coefficients.</p>
 </div>
 </div>
+</section>
+<section id="testing-several-coefficients-at-once-the-likelihood-ratio-test" class="level3">
+<h3 class="anchored" data-anchor-id="testing-several-coefficients-at-once-the-likelihood-ratio-test">2. Testing several coefficients at once: the likelihood ratio test</h3>
+<p><strong>Why it matters here.</strong> The output gives a <span class="math inline">\(z\)</span> test for each coefficient. Some questions involve several at once: does the program work differently for informal firms at all, or does a group of controls matter? The tool for that in maximum likelihood is the likelihood ratio test (Wooldridge 17-1c).</p>
+<p><strong>The idea.</strong> Fit the model with the restriction and without it. If the restriction is true, imposing it should cost little likelihood. If the fit drops a lot, the data reject it.</p>
+<p><strong>The statistic.</strong> With <span class="math inline">\(\ell_{ur}\)</span> the log-likelihood of the unrestricted model and <span class="math inline">\(\ell_r\)</span> that of the restricted one, and <span class="math inline">\(q\)</span> restrictions: <span class="math display">\[
+LR = 2\,(\ell_{ur} - \ell_r) \;\overset{a}{\sim}\; \chi^2_q \quad \text{under } H_0
+\]</span> The factor 2 makes the statistic follow a chi-square distribution in large samples. <span class="math inline">\(LR\)</span> is never negative, because adding parameters can only raise the maximized likelihood.</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>restricted <span class="ot">&lt;-</span> <span class="fu">glm</span>(survival <span class="sc">~</span> program <span class="sc">+</span> informal <span class="sc">+</span> ln_revenue, <span class="at">family =</span> binomial, <span class="at">data =</span> firms)</span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>LR <span class="ot">&lt;-</span> <span class="dv">2</span> <span class="sc">*</span> (<span class="fu">as.numeric</span>(<span class="fu">logLik</span>(logit)) <span class="sc">-</span> <span class="fu">as.numeric</span>(<span class="fu">logLik</span>(restricted)))</span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a>z_int <span class="ot">&lt;-</span> <span class="fu">summary</span>(logit)<span class="sc">$</span>coefficients[<span class="st">"program:informal"</span>, <span class="st">"z value"</span>]</span>
+<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">LR =</span> LR, <span class="at">p_LR =</span> <span class="fu">pchisq</span>(LR, <span class="at">df =</span> <span class="dv">1</span>, <span class="at">lower.tail =</span> <span class="cn">FALSE</span>), <span class="at">wald_z_squared =</span> z_int<span class="sc">^</span><span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>            LR           p_LR wald_z_squared 
+    5.04312624     0.02472383     5.03699292 </code></pre>
 </div>
-<div class="callout callout-style-default callout-note callout-titled" title="2. The likelihood ratio test (Wooldridge 17-1c)">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>The likelihood ratio test (Wooldridge 17-1c)
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-8" class="callout-8-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<p>To test <span class="math inline">\(q\)</span> restrictions, fit the model with and without them and compare the maximized log-likelihoods: <span class="math display">\[
-LR = 2\,(\mathcal{L}_{ur} - \mathcal{L}_r) \;\sim\; \chi^2_q \text{ under } H_0
-\]</span> In R: <code>anova(restricted, unrestricted, test = "LRT")</code>. For one coefficient the LR test and the <span class="math inline">\(z\)</span> test of the output usually agree; for several at once, such as all the sector dummies, the LR test is the right tool.</p>
-</div>
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="fu">anova</span>(restricted, logit, <span class="at">test =</span> <span class="st">"LRT"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Analysis of Deviance Table
+
+Model 1: survival ~ program + informal + ln_revenue
+Model 2: survival ~ program * informal + ln_revenue
+  Resid. Df Resid. Dev Df Deviance Pr(&gt;Chi)  
+1      3196     3751.1                       
+2      3195     3746.1  1   5.0431  0.02472 *
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
 </div>
 </div>
-<div class="callout callout-style-default callout-note callout-titled" title="3. Standard error of a marginal effect: the delta method">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
+<div class="reading">
+<p>Dropping the interaction lowers the log-likelihood by 2.52, so <span class="math inline">\(LR\)</span> = 5.04 with one restriction. For a single coefficient the LR statistic and the square of the Wald <span class="math inline">\(z\)</span> (5.04) are close, as theory predicts in large samples. When they disagree, which happens in small samples, the LR test is the more reliable of the two. <code>anova(..., test = "LRT")</code> computes it directly.</p>
 </div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Standard error of a marginal effect: the delta method
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-9" class="callout-9-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<p>The PEA <span class="math inline">\(g(\hat\beta) = \lambda(\bar x^\top\hat\beta)\,\hat\beta_k\)</span> is a nonlinear function of the estimates. A first-order expansion around <span class="math inline">\(\beta\)</span> gives <span class="math display">\[
+</section>
+<section id="how-precise-is-a-marginal-effect-the-delta-method" class="level3">
+<h3 class="anchored" data-anchor-id="how-precise-is-a-marginal-effect-the-delta-method">3. How precise is a marginal effect? The delta method</h3>
+<p><strong>Why it matters here.</strong> Section 4 reported average partial effects in percentage points, the numbers a ministry would use. A number without a standard error cannot support a decision, and <code>glm()</code> does not give one, because the APE is a nonlinear function of the coefficients.</p>
+<p><strong>The idea.</strong> Near the estimate, any smooth function of <span class="math inline">\(\hat\beta\)</span> behaves like a straight line. The variance of a linear function of <span class="math inline">\(\hat\beta\)</span> is easy to compute, so we approximate the function by its tangent.</p>
+<p><strong>The derivation.</strong> Let <span class="math inline">\(g(\beta)\)</span> be the quantity of interest, here the APE of log revenue, <span class="math inline">\(g(\beta) = \frac{1}{n}\sum_i \lambda(x_i^\top\beta)\,\beta_k\)</span>. A first-order Taylor expansion around the true <span class="math inline">\(\beta\)</span> gives <span class="math display">\[
+g(\hat\beta) \approx g(\beta) + \nabla g(\beta)^\top(\hat\beta - \beta)
+\]</span> The first term is a constant and the second is linear in <span class="math inline">\(\hat\beta\)</span>, so <span class="math display">\[
 \mathrm{Var}\big(g(\hat\beta)\big) \approx \nabla g(\beta)^\top\,\mathrm{Var}(\hat\beta)\,\nabla g(\beta)
-\]</span> where <span class="math inline">\(\nabla g\)</span> is the gradient of <span class="math inline">\(g\)</span> with respect to <span class="math inline">\(\beta\)</span> and <span class="math inline">\(\mathrm{Var}(\hat\beta)\)</span> is <code>vcov(logit)</code>. The same logic gives the standard error of the APE, averaging the gradients over the sample. The <code>marginaleffects</code> package computes them.</p>
+\]</span> In words: the uncertainty of the coefficients, <span class="math inline">\(\mathrm{Var}(\hat\beta)\)</span>, is transmitted to the APE through the sensitivity of the APE to each coefficient, the gradient <span class="math inline">\(\nabla g\)</span>. We evaluate the gradient at <span class="math inline">\(\hat\beta\)</span> numerically.</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>ape_fun <span class="ot">&lt;-</span> <span class="cf">function</span>(b) { pr <span class="ot">&lt;-</span> <span class="fu">plogis</span>(X <span class="sc">%*%</span> b); <span class="fu">mean</span>(pr <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> pr)) <span class="sc">*</span> b[<span class="fu">which</span>(<span class="fu">colnames</span>(X) <span class="sc">==</span> <span class="st">"ln_revenue"</span>)] }</span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>grad <span class="ot">&lt;-</span> numDeriv<span class="sc">::</span><span class="fu">grad</span>(ape_fun, <span class="fu">coef</span>(logit))</span>
+<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a>se_ape <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(<span class="fu">as.numeric</span>(<span class="fu">t</span>(grad) <span class="sc">%*%</span> <span class="fu">vcov</span>(logit) <span class="sc">%*%</span> grad))</span>
+<span id="cb38-4"><a href="#cb38-4" aria-hidden="true" tabindex="-1"></a>ape_hat <span class="ot">&lt;-</span> <span class="fu">ape_fun</span>(<span class="fu">coef</span>(logit))</span>
+<span id="cb38-5"><a href="#cb38-5" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">APE =</span> ape_hat, <span class="at">se =</span> se_ape, <span class="at">lower =</span> ape_hat <span class="sc">-</span> <span class="fl">1.96</span> <span class="sc">*</span> se_ape, <span class="at">upper =</span> ape_hat <span class="sc">+</span> <span class="fl">1.96</span> <span class="sc">*</span> se_ape)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>  APE.ln_revenue               se lower.ln_revenue upper.ln_revenue 
+     0.153250769      0.007802384      0.137958096      0.168543441 </code></pre>
 </div>
 </div>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>boot <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">500</span>, { s <span class="ot">&lt;-</span> firms[<span class="fu">sample</span>(<span class="fu">nrow</span>(firms), <span class="at">replace =</span> <span class="cn">TRUE</span>), ]</span>
+<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a>  m <span class="ot">&lt;-</span> <span class="fu">glm</span>(survival <span class="sc">~</span> program <span class="sc">*</span> informal <span class="sc">+</span> ln_revenue, <span class="at">family =</span> binomial, <span class="at">data =</span> s)</span>
+<span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a>  pr <span class="ot">&lt;-</span> <span class="fu">fitted</span>(m); <span class="fu">mean</span>(pr <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> pr)) <span class="sc">*</span> <span class="fu">coef</span>(m)[<span class="st">"ln_revenue"</span>] })</span>
+<span id="cb40-5"><a href="#cb40-5" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">delta_se =</span> se_ape, <span class="at">bootstrap_se =</span> <span class="fu">sd</span>(boot))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>    delta_se bootstrap_se 
+ 0.007802384  0.007718264 </code></pre>
 </div>
-<div class="callout callout-style-default callout-note callout-titled" title="4. The linear probability model with robust standard errors (Wooldridge 7-5 and 8-5)">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
+</div>
+<div class="reading">
+<p>The APE of log revenue is 0.1533 with a delta-method standard error of 0.0078, so the 95% interval is [0.1380, 0.1685]. A bootstrap that re-estimates the model on 500 resamples gives almost the same standard error (0.0077): two very different routes to the same answer. In practice <code>marginaleffects::avg_slopes(logit)</code> does the delta method for every variable.</p>
+</div>
+</section>
+<section id="the-linear-probability-model-done-right" class="level3">
+<h3 class="anchored" data-anchor-id="the-linear-probability-model-done-right">4. The linear probability model, done right</h3>
+<p><strong>Why it matters here.</strong> Section 1 said the linear probability model is a fair first estimate if the standard errors are robust. This section shows why the usual ones are wrong and how the robust ones are built (Wooldridge 7-5 and 8-5).</p>
+<p><strong>The problem.</strong> In the linear probability model, <span class="math inline">\(\mathrm{Var}(u_i \mid x_i) = p_i(1 - p_i)\)</span>, different for each firm. The usual OLS formula assumes one common variance <span class="math inline">\(\sigma^2\)</span>, so it averages very different variances into one number and misstates the precision of each coefficient.</p>
+<p><strong>The fix.</strong> The variance of the OLS estimator without assuming a common variance is <span class="math display">\[
+\mathrm{Var}(\hat\beta \mid X) = (X^\top X)^{-1}\left(\sum_i \sigma_i^2\, x_i x_i^\top\right)(X^\top X)^{-1}
+\]</span> Two pieces of bread, <span class="math inline">\((X^\top X)^{-1}\)</span>, around a filling that lets each observation have its own variance; hence the name sandwich estimator. White’s idea is to estimate each <span class="math inline">\(\sigma_i^2\)</span> with the squared residual, <span class="math inline">\(\hat u_i^2\)</span>, which is noisy for one observation but averages out in the sum. The version used by most software multiplies by <span class="math inline">\(n/(n - k)\)</span> (HC1).</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a>Xl <span class="ot">&lt;-</span> <span class="fu">model.matrix</span>(lpm); e <span class="ot">&lt;-</span> <span class="fu">residuals</span>(lpm); n <span class="ot">&lt;-</span> <span class="fu">nrow</span>(Xl); k <span class="ot">&lt;-</span> <span class="fu">ncol</span>(Xl)</span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>bread <span class="ot">&lt;-</span> <span class="fu">solve</span>(<span class="fu">crossprod</span>(Xl)); meat <span class="ot">&lt;-</span> <span class="fu">crossprod</span>(Xl, Xl <span class="sc">*</span> e<span class="sc">^</span><span class="dv">2</span>)</span>
+<span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a>V_hc1 <span class="ot">&lt;-</span> n <span class="sc">/</span> (n <span class="sc">-</span> k) <span class="sc">*</span> bread <span class="sc">%*%</span> meat <span class="sc">%*%</span> bread</span>
+<span id="cb42-4"><a href="#cb42-4" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">cbind</span>(<span class="at">classical =</span> <span class="fu">sqrt</span>(<span class="fu">diag</span>(<span class="fu">vcov</span>(lpm))), <span class="at">robust_manual =</span> <span class="fu">sqrt</span>(<span class="fu">diag</span>(V_hc1)),</span>
+<span id="cb42-5"><a href="#cb42-5" aria-hidden="true" tabindex="-1"></a>            <span class="at">sandwich_pkg =</span> <span class="fu">sqrt</span>(<span class="fu">diag</span>(sandwich<span class="sc">::</span><span class="fu">vcovHC</span>(lpm, <span class="at">type =</span> <span class="st">"HC1"</span>)))), <span class="dv">5</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>                 classical robust_manual sandwich_pkg
+(Intercept)        0.07324       0.06908      0.06908
+program            0.02367       0.02417      0.02417
+informal           0.02262       0.02301      0.02301
+ln_revenue         0.00851       0.00797      0.00797
+program:informal   0.03189       0.03201      0.03201</code></pre>
+</div>
+</div>
+<div class="reading">
+<p>The manual sandwich reproduces <code>sandwich::vcovHC()</code> exactly. The robust and classical standard errors differ, and the coefficients do not change: heteroskedasticity is a problem of inference, not of bias. With robust standard errors the linear probability model gives valid tests for the average effect of the program, which is why many evaluations report it next to the logit.</p>
+</div>
+</section>
+<section id="when-proportional-odds-fails-the-partial-proportional-odds-model" class="level3">
+<h3 class="anchored" data-anchor-id="when-proportional-odds-fails-the-partial-proportional-odds-model">5. When proportional odds fails: the partial proportional odds model</h3>
+<p><strong>Why it matters here.</strong> Section 6 compared split logits and found that one <span class="math inline">\(\beta\)</span> may not fit both cut-points. The ordered logit lab confirms it with the Brant test: the training violates proportional odds. What do we report then?</p>
+<p><strong>The idea.</strong> Keep one coefficient for the variables that satisfy the assumption, and let the offending variable have one coefficient per cut-point. For the training: <span class="math display">\[
+\mathrm{logit}\,P(Y &gt; j \mid x) = \alpha_j + \beta_{1j}\,training + \beta_2\,senior + \beta_3\,rural + \beta_4\,wait, \qquad j = 1, 2
+\]</span> The model is written for <span class="math inline">\(P(Y &gt; j)\)</span>, so positive coefficients mean higher satisfaction, as in <code>polr</code>.</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(VGAM)</span>
+<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a>ppo <span class="ot">&lt;-</span> <span class="fu">vglm</span>(sat <span class="sc">~</span> training <span class="sc">+</span> senior <span class="sc">+</span> rural <span class="sc">+</span> wait, <span class="at">data =</span> lc,</span>
+<span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a>            <span class="at">family =</span> <span class="fu">cumulative</span>(<span class="at">parallel =</span> <span class="cn">FALSE</span> <span class="sc">~</span> training, <span class="at">reverse =</span> <span class="cn">TRUE</span>))</span>
+<span id="cb44-4"><a href="#cb44-4" aria-hidden="true" tabindex="-1"></a>co <span class="ot">&lt;-</span> <span class="fu">coef</span>(ppo)</span>
+<span id="cb44-5"><a href="#cb44-5" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(<span class="at">training_cut1 =</span> co[[<span class="st">"training:1"</span>]], <span class="at">training_cut2 =</span> co[[<span class="st">"training:2"</span>]],</span>
+<span id="cb44-6"><a href="#cb44-6" aria-hidden="true" tabindex="-1"></a>        <span class="at">polr_single =</span> <span class="fu">unname</span>(<span class="fu">coef</span>(m)[<span class="st">"training"</span>]), <span class="at">split_logit_1 =</span> <span class="fu">unname</span>(<span class="fu">coef</span>(a1)[<span class="st">"training"</span>]),</span>
+<span id="cb44-7"><a href="#cb44-7" aria-hidden="true" tabindex="-1"></a>        <span class="at">split_logit_2 =</span> <span class="fu">unname</span>(<span class="fu">coef</span>(a2)[<span class="st">"training"</span>])), <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>training_cut1 training_cut2   polr_single split_logit_1 split_logit_2 
+        1.008         0.169         0.693         1.007         0.170 </code></pre>
+</div>
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a>lr_ppo <span class="ot">&lt;-</span> <span class="dv">2</span> <span class="sc">*</span> (<span class="fu">as.numeric</span>(<span class="fu">logLik</span>(ppo)) <span class="sc">-</span> <span class="fu">as.numeric</span>(<span class="fu">logLik</span>(m)))</span>
+<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">LR_vs_polr =</span> lr_ppo, <span class="at">p =</span> <span class="fu">pchisq</span>(lr_ppo, <span class="at">df =</span> <span class="dv">1</span>, <span class="at">lower.tail =</span> <span class="cn">FALSE</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>  LR_vs_polr            p 
+5.759278e+01 3.224061e-14 </code></pre>
+</div>
+</div>
+<div class="reading">
+<p>The training effect is 1.01 at the first cut-point (leaving at least partially satisfied) and 0.17 at the second (leaving fully satisfied), close to the two split logits. The single <code>polr</code> coefficient, 0.69, averages two different effects. The partial model is nested in <code>polr</code> (it adds one parameter), so a likelihood ratio test compares them: <span class="math inline">\(LR\)</span> = 57.6. For policy the reading changes: the training mainly moves citizens out of “not satisfied”, and much less into “fully satisfied”.</p>
+</div>
+<div class="callout callout-style-default callout-warning callout-titled" title="Common confusion">
+<div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>The linear probability model with robust standard errors (Wooldridge 7-5 and 8-5)
+<span class="screen-reader-only">Warning</span>Common confusion
 </div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-10" class="callout-10-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>Since <span class="math inline">\(\mathrm{Var}(u \mid x) = p(x)[1 - p(x)]\)</span> is known in form, two fixes exist. Robust (White) standard errors keep OLS and correct the inference. Weighted least squares uses <span class="math inline">\(\hat h_i = \hat y_i(1 - \hat y_i)\)</span> as weights, but only works if every <span class="math inline">\(\hat y_i\)</span> is strictly between 0 and 1. Robust standard errors are the safe default.</p>
+<p>Fixing a failed proportional odds assumption by switching to a multinomial logit. It solves the problem by throwing away the order and estimating a full set of coefficients per category. The partial model keeps the order and relaxes only what the data reject.</p>
 </div>
 </div>
-</div>
-<div class="callout callout-style-default callout-note callout-titled" title="5. When proportional odds fails: partial proportional odds and multinomial logit">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-11-contents" aria-controls="callout-11" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>When proportional odds fails: partial proportional odds and multinomial logit
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-11" class="callout-11-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<p>The partial proportional odds model lets selected coefficients vary by cut-point: <span class="math display">\[
-\mathrm{logit}\,P(Y \le j \mid x) = \zeta_j - x_1^\top\beta - x_2^\top\gamma_j
-\]</span> <span class="math inline">\(x_1\)</span> keeps a common effect and <span class="math inline">\(x_2\)</span> gets one effect per threshold. In R, <code>VGAM::vglm(..., family = cumulative(parallel = FALSE ~ x2))</code>. If the order itself is doubtful, the multinomial logit drops it and estimates one coefficient vector per category against a base. See Cameron and Trivedi (2005), chapter 15, and Croissant (2024).</p>
-</div>
-</div>
-</div>
+</section>
 </section>
 <section id="readings" class="level2">
 <h2 class="anchored" data-anchor-id="readings">Readings</h2>

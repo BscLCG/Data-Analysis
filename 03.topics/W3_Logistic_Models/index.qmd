@@ -353,50 +353,231 @@ With no true effect, `r pp(mean(stops))`% of these studies end with a significan
 
 ## Going deeper {#going-deeper}
 
-These results are not in the deck. Each one is developed in the reading shown.
+The sections above explain what the models say. This part explains how they are estimated and how to judge them, at the level of Wooldridge (2018), chapter 17, and Cameron and Trivedi (2005), chapters 14 and 15. Each section starts from a question the page left open, builds the idea, develops it step by step and reproduces with the course data what R does inside `glm()` and `polr()`.
 
-::: {.callout-note collapse="true" title="1. Maximum likelihood and the score equations (Wooldridge 17-1b)"}
-For observation $i$ the probability of what we observed is $\Lambda(x_i^\top\beta)$ if $y_i = 1$ and $1 - \Lambda(x_i^\top\beta)$ if $y_i = 0$. Both cases in one expression:
+### 1. Maximum likelihood: how a logit is estimated
+
+**Why it matters here.** Section 1 showed that OLS is a poor tool for a 0/1 outcome, and every logit on this page was fitted with `glm()`. But `glm()` does not minimize squared residuals. It solves a different problem, and the standard errors, tests and pseudo-$R^2$ that it reports all come from that problem.
+
+**The idea.** Choose the parameters that make the data you observed as probable as possible. If 45 of 100 businesses survived, a model that says "each business survives with probability 0.9" makes that outcome very unlikely, and so does one that says 0.1. The value that makes 45 out of 100 most likely is 0.45. Maximum likelihood formalizes that intuition and extends it to probabilities that depend on covariates.
+
+**Step 1: one parameter.** Each business $i$ survives ($y_i = 1$) with probability $p$, independently. The probability of the whole sample is the product of the individual probabilities:
 $$
-\ell_i(\beta) = y_i \log \Lambda(x_i^\top\beta) + (1 - y_i)\log[1 - \Lambda(x_i^\top\beta)]
+L(p) = \prod_{i=1}^{n} p^{y_i}(1 - p)^{1 - y_i}
 $$
-The estimator maximizes $\mathcal{L}(\beta) = \sum_i \ell_i(\beta)$. Using $\Lambda'(z) = \Lambda(z)[1 - \Lambda(z)]$:
+Each survivor contributes $p$ and each closure contributes $1 - p$.
+
+Products of many small numbers are awkward, so we maximize the logarithm, which has its maximum at the same place:
 $$
-\frac{\partial \ell_i}{\partial \beta} = y_i \frac{\Lambda_i(1 - \Lambda_i)}{\Lambda_i}x_i - (1 - y_i)\frac{\Lambda_i(1 - \Lambda_i)}{1 - \Lambda_i}x_i = \big(y_i - \Lambda(x_i^\top\beta)\big)\,x_i
+\ell(p) = \log L(p) = \sum_i \big[y_i \log p + (1 - y_i)\log(1 - p)\big] = n_1 \log p + n_0 \log(1 - p)
 $$
-The first-order conditions are
+where $n_1$ is the number of survivors and $n_0$ the number of closures.
+
+Set the derivative to zero:
 $$
-\sum_{i=1}^{n}\big(y_i - \Lambda(x_i^\top\hat\beta)\big)\,x_i = 0
+\frac{d\ell}{dp} = \frac{n_1}{p} - \frac{n_0}{1 - p} = 0 \;\Rightarrow\; n_1(1 - p) = n_0\,p \;\Rightarrow\; \hat p = \frac{n_1}{n_0 + n_1} = \bar y
 $$
-the same form as the OLS normal equations, with the fitted probability in place of the fitted value. There is no closed form; `glm()` solves them by iteratively reweighted least squares. One consequence: with an intercept, the average fitted probability equals the sample share of ones.
+The maximum likelihood estimate of a probability is the sample share. Nothing exotic: in the simplest case MLE gives the obvious answer.
+
+```{r}
+#| label: mle-one
+#| fig-height: 3.4
+n1 <- sum(firms$survival); n0 <- sum(1 - firms$survival)
+ll <- function(p) n1 * log(p) + n0 * log(1 - p)
+grid <- data.frame(p = seq(0.30, 0.60, by = 0.001)); grid$ll <- ll(grid$p)
+ggplot(grid, aes(p, ll)) + geom_line(colour = maroon, linewidth = 1.1) +
+  geom_vline(xintercept = mean(firms$survival), colour = amber, linewidth = 1) +
+  labs(x = "Candidate probability of survival p", y = "Log-likelihood")
+c(share_surviving = mean(firms$survival), argmax_on_grid = grid$p[which.max(grid$ll)])
+```
+
+**Step 2: the logit.** Now the probability depends on covariates, $p_i = \Lambda(x_i^\top\beta) = 1/(1 + e^{-x_i^\top\beta})$. The log-likelihood keeps the same form, with $p_i$ in place of $p$:
+$$
+\ell(\beta) = \sum_i \big[y_i \log \Lambda(x_i^\top\beta) + (1 - y_i)\log\big(1 - \Lambda(x_i^\top\beta)\big)\big]
+$$
+
+**Step 3: the score.** Differentiate with respect to $\beta$. The logistic function has the convenient derivative $\Lambda'(z) = \Lambda(z)[1 - \Lambda(z)]$, so
+$$
+\frac{\partial \ell}{\partial \beta} = \sum_i \left[y_i \frac{\Lambda_i(1 - \Lambda_i)}{\Lambda_i} - (1 - y_i)\frac{\Lambda_i(1 - \Lambda_i)}{1 - \Lambda_i}\right]x_i = \sum_i \big(y_i - \Lambda(x_i^\top\beta)\big)\,x_i
+$$
+The score is the sum of the prediction errors weighted by the covariates. Setting it to zero gives the first-order conditions
+$$
+\sum_i \big(y_i - \hat p_i\big)\,x_i = 0
+$$
+They have the same form as the OLS normal equations, $\sum_i (y_i - \hat y_i)x_i = 0$, but $\hat p_i$ is a nonlinear function of $\beta$, so there is no formula to solve them.
+
+**Step 4: solving them, Newton-Raphson.** Start from a guess and improve it using the curvature of $\ell$. The second derivative (the Hessian) is
+$$
+H(\beta) = \frac{\partial^2 \ell}{\partial\beta\,\partial\beta^\top} = -\sum_i \Lambda_i(1 - \Lambda_i)\,x_i x_i^\top = -X^\top W X
+$$
+with $W$ a diagonal matrix of weights $\Lambda_i(1 - \Lambda_i)$. Each step moves the estimate by the score divided by the curvature:
+$$
+\beta^{(t+1)} = \beta^{(t)} + (X^\top W X)^{-1} X^\top (y - \hat p)
+$$
+This is a weighted least squares regression repeated until nothing changes, which is why `glm()` calls its algorithm iteratively reweighted least squares.
+
+```{r}
+#| label: newton
+X <- model.matrix(logit); y <- firms$survival
+b_nr <- rep(0, ncol(X)); path <- c()
+for (it in 1:8) {
+  p  <- as.vector(plogis(X %*% b_nr))
+  W  <- p * (1 - p)
+  H  <- crossprod(X, X * W)                        # X'WX
+  b_nr <- b_nr + solve(H, crossprod(X, y - p))      # Newton step
+  path[it] <- sum(y * log(p) + (1 - y) * log(1 - p))
+}
+round(rbind(newton_raphson = as.vector(b_nr), glm = coef(logit)), 5)
+round(path, 4)
+```
+
+::: reading
+Starting from all coefficients at zero, eight Newton steps reproduce `glm()` to the fifth decimal. The log-likelihood rises at each step and then stops changing: by the fourth or fifth iteration the estimate has converged. This is all that happens when you call `glm(family = binomial)`.
 :::
 
-::: {.callout-note collapse="true" title="2. The likelihood ratio test (Wooldridge 17-1c)"}
-To test $q$ restrictions, fit the model with and without them and compare the maximized log-likelihoods:
+**Step 5: where the standard errors come from.** The curvature of the log-likelihood at its maximum measures how much information the data carry about $\beta$: a sharp peak means the data pin $\beta$ down, a flat one means they do not. Maximum likelihood theory gives the variance of the estimator as the inverse of that information:
 $$
-LR = 2\,(\mathcal{L}_{ur} - \mathcal{L}_r) \;\sim\; \chi^2_q \text{ under } H_0
+\widehat{\mathrm{Var}}(\hat\beta) = \left(X^\top \hat W X\right)^{-1}
 $$
-In R: `anova(restricted, unrestricted, test = "LRT")`. For one coefficient the LR test and the $z$ test of the output usually agree; for several at once, such as all the sector dummies, the LR test is the right tool.
+
+```{r}
+#| label: mle-se
+p_hat <- fitted(logit); Wh <- p_hat * (1 - p_hat)
+se_manual <- sqrt(diag(solve(crossprod(X, X * Wh))))
+round(rbind(manual = se_manual, glm = summary(logit)$coefficients[, "Std. Error"]), 5)
+```
+
+**Step 6: properties.** Under correct specification the MLE is consistent, approximately normal in large samples, and efficient: no other consistent estimator has a smaller variance in large samples. "Large" matters. With few observations, or with an outcome that is almost always 0 or always 1, the approximation can be poor and the estimates can even fail to exist (perfect separation: a covariate that predicts the outcome exactly makes the likelihood keep rising as the coefficient goes to infinity).
+
+**What to report.** The log-likelihood of the fitted model, $\ell(\hat\beta)$, and McFadden's pseudo-$R^2 = 1 - \ell(\hat\beta)/\ell_0$, where $\ell_0$ is the log-likelihood with only an intercept. It is not a share of explained variance; values between 0.2 and 0.4 already indicate a good fit for a logit.
+
+```{r}
+#| label: mcfadden
+ll_full <- as.numeric(logLik(logit)); ll_null <- as.numeric(logLik(update(logit, . ~ 1)))
+c(logLik = ll_full, logLik_intercept_only = ll_null, McFadden_R2 = 1 - ll_full / ll_null)
+```
+
+::: {.callout-warning title="Common confusion"}
+"Maximum likelihood assumes normal errors." It assumes whatever distribution you write down. For the logit that is a Bernoulli outcome with a logistic link; for OLS with normal errors, MLE and least squares happen to give the same coefficients.
 :::
 
-::: {.callout-note collapse="true" title="3. Standard error of a marginal effect: the delta method"}
-The PEA $g(\hat\beta) = \lambda(\bar x^\top\hat\beta)\,\hat\beta_k$ is a nonlinear function of the estimates. A first-order expansion around $\beta$ gives
+### 2. Testing several coefficients at once: the likelihood ratio test
+
+**Why it matters here.** The output gives a $z$ test for each coefficient. Some questions involve several at once: does the program work differently for informal firms at all, or does a group of controls matter? The tool for that in maximum likelihood is the likelihood ratio test (Wooldridge 17-1c).
+
+**The idea.** Fit the model with the restriction and without it. If the restriction is true, imposing it should cost little likelihood. If the fit drops a lot, the data reject it.
+
+**The statistic.** With $\ell_{ur}$ the log-likelihood of the unrestricted model and $\ell_r$ that of the restricted one, and $q$ restrictions:
+$$
+LR = 2\,(\ell_{ur} - \ell_r) \;\overset{a}{\sim}\; \chi^2_q \quad \text{under } H_0
+$$
+The factor 2 makes the statistic follow a chi-square distribution in large samples. $LR$ is never negative, because adding parameters can only raise the maximized likelihood.
+
+```{r}
+#| label: lr-test
+restricted <- glm(survival ~ program + informal + ln_revenue, family = binomial, data = firms)
+LR <- 2 * (as.numeric(logLik(logit)) - as.numeric(logLik(restricted)))
+z_int <- summary(logit)$coefficients["program:informal", "z value"]
+c(LR = LR, p_LR = pchisq(LR, df = 1, lower.tail = FALSE), wald_z_squared = z_int^2)
+anova(restricted, logit, test = "LRT")
+```
+
+::: reading
+Dropping the interaction lowers the log-likelihood by `r num(LR / 2, 2)`, so $LR$ = `r num(LR, 2)` with one restriction. For a single coefficient the LR statistic and the square of the Wald $z$ (`r num(z_int^2, 2)`) are close, as theory predicts in large samples. When they disagree, which happens in small samples, the LR test is the more reliable of the two. `anova(..., test = "LRT")` computes it directly.
+:::
+
+### 3. How precise is a marginal effect? The delta method
+
+**Why it matters here.** Section 4 reported average partial effects in percentage points, the numbers a ministry would use. A number without a standard error cannot support a decision, and `glm()` does not give one, because the APE is a nonlinear function of the coefficients.
+
+**The idea.** Near the estimate, any smooth function of $\hat\beta$ behaves like a straight line. The variance of a linear function of $\hat\beta$ is easy to compute, so we approximate the function by its tangent.
+
+**The derivation.** Let $g(\beta)$ be the quantity of interest, here the APE of log revenue, $g(\beta) = \frac{1}{n}\sum_i \lambda(x_i^\top\beta)\,\beta_k$. A first-order Taylor expansion around the true $\beta$ gives
+$$
+g(\hat\beta) \approx g(\beta) + \nabla g(\beta)^\top(\hat\beta - \beta)
+$$
+The first term is a constant and the second is linear in $\hat\beta$, so
 $$
 \mathrm{Var}\big(g(\hat\beta)\big) \approx \nabla g(\beta)^\top\,\mathrm{Var}(\hat\beta)\,\nabla g(\beta)
 $$
-where $\nabla g$ is the gradient of $g$ with respect to $\beta$ and $\mathrm{Var}(\hat\beta)$ is `vcov(logit)`. The same logic gives the standard error of the APE, averaging the gradients over the sample. The `marginaleffects` package computes them.
+In words: the uncertainty of the coefficients, $\mathrm{Var}(\hat\beta)$, is transmitted to the APE through the sensitivity of the APE to each coefficient, the gradient $\nabla g$. We evaluate the gradient at $\hat\beta$ numerically.
+
+```{r}
+#| label: delta
+ape_fun <- function(b) { pr <- plogis(X %*% b); mean(pr * (1 - pr)) * b[which(colnames(X) == "ln_revenue")] }
+grad <- numDeriv::grad(ape_fun, coef(logit))
+se_ape <- sqrt(as.numeric(t(grad) %*% vcov(logit) %*% grad))
+ape_hat <- ape_fun(coef(logit))
+c(APE = ape_hat, se = se_ape, lower = ape_hat - 1.96 * se_ape, upper = ape_hat + 1.96 * se_ape)
+```
+
+```{r}
+#| label: delta-boot
+set.seed(2026)
+boot <- replicate(500, { s <- firms[sample(nrow(firms), replace = TRUE), ]
+  m <- glm(survival ~ program * informal + ln_revenue, family = binomial, data = s)
+  pr <- fitted(m); mean(pr * (1 - pr)) * coef(m)["ln_revenue"] })
+c(delta_se = se_ape, bootstrap_se = sd(boot))
+```
+
+::: reading
+The APE of log revenue is `r num(ape_hat, 4)` with a delta-method standard error of `r num(se_ape, 4)`, so the 95% interval is [`r num(ape_hat - 1.96 * se_ape, 4)`, `r num(ape_hat + 1.96 * se_ape, 4)`]. A bootstrap that re-estimates the model on 500 resamples gives almost the same standard error (`r num(sd(boot), 4)`): two very different routes to the same answer. In practice `marginaleffects::avg_slopes(logit)` does the delta method for every variable.
 :::
 
-::: {.callout-note collapse="true" title="4. The linear probability model with robust standard errors (Wooldridge 7-5 and 8-5)"}
-Since $\mathrm{Var}(u \mid x) = p(x)[1 - p(x)]$ is known in form, two fixes exist. Robust (White) standard errors keep OLS and correct the inference. Weighted least squares uses $\hat h_i = \hat y_i(1 - \hat y_i)$ as weights, but only works if every $\hat y_i$ is strictly between 0 and 1. Robust standard errors are the safe default.
+### 4. The linear probability model, done right
+
+**Why it matters here.** Section 1 said the linear probability model is a fair first estimate if the standard errors are robust. This section shows why the usual ones are wrong and how the robust ones are built (Wooldridge 7-5 and 8-5).
+
+**The problem.** In the linear probability model, $\mathrm{Var}(u_i \mid x_i) = p_i(1 - p_i)$, different for each firm. The usual OLS formula assumes one common variance $\sigma^2$, so it averages very different variances into one number and misstates the precision of each coefficient.
+
+**The fix.** The variance of the OLS estimator without assuming a common variance is
+$$
+\mathrm{Var}(\hat\beta \mid X) = (X^\top X)^{-1}\left(\sum_i \sigma_i^2\, x_i x_i^\top\right)(X^\top X)^{-1}
+$$
+Two pieces of bread, $(X^\top X)^{-1}$, around a filling that lets each observation have its own variance; hence the name sandwich estimator. White's idea is to estimate each $\sigma_i^2$ with the squared residual, $\hat u_i^2$, which is noisy for one observation but averages out in the sum. The version used by most software multiplies by $n/(n - k)$ (HC1).
+
+```{r}
+#| label: robust
+Xl <- model.matrix(lpm); e <- residuals(lpm); n <- nrow(Xl); k <- ncol(Xl)
+bread <- solve(crossprod(Xl)); meat <- crossprod(Xl, Xl * e^2)
+V_hc1 <- n / (n - k) * bread %*% meat %*% bread
+round(cbind(classical = sqrt(diag(vcov(lpm))), robust_manual = sqrt(diag(V_hc1)),
+            sandwich_pkg = sqrt(diag(sandwich::vcovHC(lpm, type = "HC1")))), 5)
+```
+
+::: reading
+The manual sandwich reproduces `sandwich::vcovHC()` exactly. The robust and classical standard errors differ, and the coefficients do not change: heteroskedasticity is a problem of inference, not of bias. With robust standard errors the linear probability model gives valid tests for the average effect of the program, which is why many evaluations report it next to the logit.
 :::
 
-::: {.callout-note collapse="true" title="5. When proportional odds fails: partial proportional odds and multinomial logit"}
-The partial proportional odds model lets selected coefficients vary by cut-point:
+### 5. When proportional odds fails: the partial proportional odds model
+
+**Why it matters here.** Section 6 compared split logits and found that one $\beta$ may not fit both cut-points. The ordered logit lab confirms it with the Brant test: the training violates proportional odds. What do we report then?
+
+**The idea.** Keep one coefficient for the variables that satisfy the assumption, and let the offending variable have one coefficient per cut-point. For the training:
 $$
-\mathrm{logit}\,P(Y \le j \mid x) = \zeta_j - x_1^\top\beta - x_2^\top\gamma_j
+\mathrm{logit}\,P(Y > j \mid x) = \alpha_j + \beta_{1j}\,training + \beta_2\,senior + \beta_3\,rural + \beta_4\,wait, \qquad j = 1, 2
 $$
-$x_1$ keeps a common effect and $x_2$ gets one effect per threshold. In R, `VGAM::vglm(..., family = cumulative(parallel = FALSE ~ x2))`. If the order itself is doubtful, the multinomial logit drops it and estimates one coefficient vector per category against a base. See Cameron and Trivedi (2005), chapter 15, and Croissant (2024).
+The model is written for $P(Y > j)$, so positive coefficients mean higher satisfaction, as in `polr`.
+
+```{r}
+#| label: ppo
+library(VGAM)
+ppo <- vglm(sat ~ training + senior + rural + wait, data = lc,
+            family = cumulative(parallel = FALSE ~ training, reverse = TRUE))
+co <- coef(ppo)
+round(c(training_cut1 = co[["training:1"]], training_cut2 = co[["training:2"]],
+        polr_single = unname(coef(m)["training"]), split_logit_1 = unname(coef(a1)["training"]),
+        split_logit_2 = unname(coef(a2)["training"])), 3)
+lr_ppo <- 2 * (as.numeric(logLik(ppo)) - as.numeric(logLik(m)))
+c(LR_vs_polr = lr_ppo, p = pchisq(lr_ppo, df = 1, lower.tail = FALSE))
+```
+
+::: reading
+The training effect is `r num(co[["training:1"]], 2)` at the first cut-point (leaving at least partially satisfied) and `r num(co[["training:2"]], 2)` at the second (leaving fully satisfied), close to the two split logits. The single `polr` coefficient, `r num(coef(m)["training"], 2)`, averages two different effects. The partial model is nested in `polr` (it adds one parameter), so a likelihood ratio test compares them: $LR$ = `r num(lr_ppo, 1)`. For policy the reading changes: the training mainly moves citizens out of "not satisfied", and much less into "fully satisfied".
+:::
+
+::: {.callout-warning title="Common confusion"}
+Fixing a failed proportional odds assumption by switching to a multinomial logit. It solves the problem by throwing away the order and estimating a full set of coefficients per category. The partial model keeps the order and relaxes only what the data reject.
 :::
 
 ## Readings {#readings}
