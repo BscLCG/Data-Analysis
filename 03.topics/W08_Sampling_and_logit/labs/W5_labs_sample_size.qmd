@@ -1,0 +1,428 @@
+---
+title: "Lab: sample size and power in R"
+subtitle: "How many citizens should the follow-up survey reach?"
+author: "Data analysis · Universidad Externado de Colombia"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    toc-title: "Index"
+    number-sections: false
+    embed-resources: true
+    grid:
+      body-width: 1500px
+      margin-width: 230px
+      sidebar-width: 40px
+    code-copy: true
+    df-print: default
+    include-in-header:
+      text: |
+        <style>
+        body { font-family: "Aptos", "Segoe UI", Arial, sans-serif; font-size: 15px; color: #000000; }
+        h1.title { font-family: "Aptos Black", "Arial Black", sans-serif; color: #000000; }
+        .subtitle { color: #000000; }
+        h2 { font-family: "Aptos Black", "Arial Black", sans-serif; color: #000000; border-bottom: 1px solid #D9D9D9; padding-bottom: 4px; margin-top: 2.2em; }
+        h3 { font-weight: 700; color: #000000; font-size: 1.15em; }
+        .pill-coral  { background: #D73632; color: #FFFFFF; font-weight: 700; font-size: 12px; padding: 2px 10px; border-radius: 10px; }
+        .pill-amber { background: #FAC228; color: #000000; font-size: 12px; padding: 2px 10px; border-radius: 10px; }
+        .key { background: #FAC228; font-weight: 700; padding: 0 3px; }
+        .case { background: linear-gradient(135deg, #D83A35, #D32D29); color: #FFFFFF; padding: 18px 22px; border-radius: 6px; margin: 1em 0; }
+        .case p, .case li, .case strong { color: #FFFFFF; }
+        .case hr { border-top: 1px solid #FFFFFF; opacity: 1; margin: 10px 0; }
+        .task { font-family: "Aptos Black", "Arial Black", sans-serif; color: #000000; font-size: 20px; line-height: 1.3; margin: 0.6em 0 1em 0; }
+        .question { border-left: 4px solid #D73632; padding: 4px 0 4px 14px; margin: 1em 0; }
+        .reading { background: #FDF2F2; border-left: 4px solid #D73632; padding: 10px 16px 4px 16px; margin: 1em 0 1.6em 0; }
+        .reading::before { content: "How to read it"; display: block; font-weight: 700; color: #D73632; margin-bottom: 6px; }
+        table colgroup col { width: auto !important; }
+        @media (min-width: 1700px) { body { font-size: 16.5px; } }
+        @media (min-width: 2200px) { body { font-size: 18.5px; } }
+        </style>
+knitr:
+  opts_chunk:
+    dev: ragg_png
+    dpi: 150
+    fig.width: 7
+    fig.height: 4.2
+    fig.align: center
+execute:
+  warning: false
+  message: false
+---
+
+## The task
+
+[Sample size]{.pill-coral} [Case study]{.pill-amber}
+
+::: task
+You are tasked with deciding how many citizens the DNP follow-up survey of the Lenguaje Claro training must reach, using a simulated population of citizens served after the training.
+:::
+
+The intern of the DNP read an ordered logit: citizens served by trained public servants reported higher satisfaction. Six months later the Programa Nacional de Servicio al Ciudadano wants to know if the difference persists, and it must pay for every interview. This lab takes the G*Power inputs of the week 8 deck ($\alpha$, power and effect size) to R, checks the answer with a simulation, and turns it into a number of citizens to contact.
+
+::: case
+**Population.** The 12,000 citizens served in the follow-up period, half of them in offices with trained staff. The data are simulated.
+
+**Parameter.** $\mu_1 - \mu_0$, the difference in mean satisfaction (0 to 10 scale) between citizens served by trained and untrained staff.
+
+------------------------------------------------------------------------
+
+**Sample.** A pilot of 60 citizens to guess the standard deviation, then $n$ citizens per group drawn at random.
+
+**Tools.** `pwr::pwr.t.test()` (the same calculation as G*Power), `t.test()`, a power simulation with `replicate()` and a `for` loop.
+:::
+
+[Download the R script](W5_labs_sample_size.R)
+
+### Set-up
+
+```{r}
+#| label: setup
+# install.packages(c("pwr", "ggplot2"))
+library(pwr)
+library(ggplot2)
+
+followup <- read.csv("../../../05.data/W5_followup_lenguaje_claro.csv")
+```
+
+The course look for the plots. Run this chunk as it is.
+
+```{r}
+#| label: theme
+#| code-fold: true
+#| code-summary: "Show the theme code"
+dark  <- "#000000"; accent <- "#D73632"; tint <- "#F2ABA9"
+amber <- "#FAC228"; ink  <- "#404040"; grey <- "#A6A6A6"
+
+fonts <- systemfonts::system_fonts()$family
+body_font <- if ("Aptos" %in% fonts) "Aptos" else "sans"
+math_font <- if ("Cambria" %in% fonts) "Cambria" else "serif"
+
+theme_da <- function() {
+  theme_minimal(base_size = 12, base_family = body_font) +
+    theme(
+      panel.grid       = element_blank(),
+      axis.line        = element_line(colour = "#BFBFBF", linewidth = 0.5,
+                                      arrow = grid::arrow(length = unit(2, "mm"),
+                                                          type = "closed")),
+      axis.ticks       = element_line(colour = "#BFBFBF"),
+      axis.title       = element_text(colour = dark, face = "bold"),
+      axis.text        = element_text(colour = "#595959"),
+      plot.title       = element_text(colour = dark, face = "bold", size = 14),
+      plot.subtitle    = element_text(colour = "#595959"),
+      legend.position  = "top",
+      legend.title     = element_blank(),
+      plot.background  = element_rect(fill = "white", colour = NA)
+    )
+}
+theme_set(theme_da())
+```
+
+| Variable | Meaning |
+|---|---|
+| `training` | 1 if the office staff took the Lenguaje Claro training |
+| `senior` | 1 if the citizen is 60 or older |
+| `rural` | 1 if the office is rural |
+| `wait` | Waiting time in minutes |
+| `score` | Satisfaction with the clarity of the answer, 0 (none) to 10 (full) |
+| `understood` | 1 if the citizen understood the written answer without help |
+
+## Step 1. Look at the population we will sample from
+
+[Sample size]{.pill-coral} [The truth]{.pill-amber}
+
+In real fieldwork nobody sees the population. Here we do, so every decision can be checked against the truth.
+
+```{r}
+#| label: truth
+table(followup$training)
+
+score_1 <- followup$score[followup$training == 1]   # trained staff
+score_0 <- followup$score[followup$training == 0]   # untrained staff
+
+diff_true <- mean(score_1) - mean(score_0)
+sd_true   <- sd(followup$score)
+d_true    <- diff_true / sd_true
+c(diff = diff_true, sd = sd_true, d = d_true)
+```
+
+::: reading
+1.  Citizens served by trained staff score `r round(diff_true, 2)` points higher on the 0 to 10 scale. The standard deviation of the score is `r round(sd_true, 2)` points.
+2.  The standardized difference is $d = `r round(d_true, 2)`$: the gap is `r round(d_true, 2)` standard deviations. By Cohen's rules that is a `r if (d_true < 0.35) "small" else if (d_true < 0.65) "medium" else "large"` effect.
+3.  [The survey team does not know these numbers. It must choose $n$ before seeing any data.]{.key}
+:::
+
+## Step 2. Turn the minimum effect into an effect size
+
+[Sample size]{.pill-coral} [Effect size]{.pill-amber}
+
+G*Power asks for $d$, not for points on the scale. The DNP sets the smallest difference worth detecting, and a pilot gives the standard deviation.
+
+```{r}
+#| label: pilot
+set.seed(5)
+pilot <- followup[sample(nrow(followup), 60), ]
+sd_pilot <- sd(pilot$score)
+
+mde <- 0.5                     # minimum detectable effect, points on the 0-10 scale
+d_plan <- mde / sd_pilot
+c(sd_pilot = sd_pilot, d_plan = d_plan)
+```
+
+$$d = \frac{MDE}{SD}$$
+
+The effect size is the minimum difference that matters for policy, measured in standard deviations of the outcome.
+
+::: reading
+1.  The DNP decides that a gain below `r mde` points does not justify the cost of the training. That is the minimum detectable effect (MDE).
+2.  The pilot of `r nrow(pilot)` citizens gives a standard deviation of `r round(sd_pilot, 2)` points, so $d = `r mde` / `r round(sd_pilot, 2)` = `r round(d_plan, 2)`$.
+3.  [The MDE is a policy choice. The standard deviation is a guess from the pilot. Both move $n$.]{.key}
+:::
+
+## Step 3. Compute the sample size with pwr
+
+[Sample size]{.pill-coral} [G*Power in R]{.pill-amber}
+
+With $\alpha$, power and $d$ fixed, `pwr.t.test()` returns the number of citizens per group. In G*Power this is "t tests, Means: Difference between two independent means (two groups)", a priori, two tails, allocation ratio 1.
+
+```{r}
+#| label: pwr-n
+alpha <- 0.05
+power_target <- 0.8
+
+plan <- pwr.t.test(d = d_plan, sig.level = alpha, power = power_target,
+                   type = "two.sample", alternative = "two.sided")
+plan
+
+n_group <- ceiling(plan$n)     # round up: citizens are whole
+n_group
+```
+
+::: reading
+1.  With $\alpha = `r alpha`$, power $1 - \beta = `r power_target`$ and $d = `r round(d_plan, 2)`$, the survey needs `r n_group` citizens per group, `r 2 * n_group` in total. The value of `n` in the output is per group, as the note says.
+2.  Power is the probability of rejecting $H_0: \mu_1 = \mu_0$ when the true gap equals the MDE. With `r n_group` per group, a gap of `r mde` points is detected in `r round(100 * power_target)` of every 100 surveys.
+3.  [We always round $n$ up. Rounding down leaves power below the target.]{.key}
+:::
+
+## Step 4. Check the power with a simulation
+
+[Sample size]{.pill-coral} [Simulation]{.pill-amber}
+
+Power is a share of surveys. We can count it: draw many surveys of `r n_group` per group from the population, run the t test in each one, and count the rejections.
+
+```{r}
+#| label: one-survey
+one_survey <- function(n) {
+  s1 <- sample(score_1, n)
+  s0 <- sample(score_0, n)
+  t.test(s1, s0, var.equal = TRUE)$p.value < alpha    # TRUE if we reject H0
+}
+
+set.seed(123)
+R <- 1000
+rejections <- replicate(R, one_survey(n_group))
+power_sim <- mean(rejections)
+power_sim
+```
+
+`replicate(R, one_survey(n_group))` runs one survey `R` times and keeps each `TRUE` or `FALSE`. The same with a `for` loop: create an empty logical vector, and in iteration `i` store the result of survey `i` in position `i`.
+
+```{r}
+#| label: one-survey-for
+set.seed(123)
+rejections_for <- logical(R)
+for (i in 1:R) {
+  rejections_for[i] <- one_survey(n_group)
+}
+all.equal(rejections, rejections_for)
+```
+
+```{r}
+#| label: pwr-true
+power_true <- pwr.t.test(n = n_group, d = d_true, sig.level = alpha)$power
+c(simulated = power_sim, pwr = power_true)
+```
+
+::: reading
+1.  With the same seed both versions draw the same surveys, and `all.equal()` returns `TRUE`.
+2.  The population gap is `r round(diff_true, 2)` points, not the MDE. Against that gap, `r round(100 * power_sim)`% of the `r R` simulated surveys reject $H_0$, and `pwr.t.test()` gives a power of `r round(power_true, 3)`. The two agree within simulation error.
+3.  [Power is the share of surveys that detect the effect. `pwr` computes it with a formula; the simulation counts it.]{.key}
+:::
+
+## Step 5. Plot power against sample size
+
+[Sample size]{.pill-coral} [Power curve]{.pill-amber}
+
+The curve shows what the DNP buys with each extra interview.
+
+```{r}
+#| label: power-curve
+n_grid <- seq(20, 600, by = 10)
+curve <- data.frame(
+  n     = n_grid,
+  plan  = pwr.t.test(n = n_grid, d = d_plan, sig.level = alpha)$power,
+  truth = pwr.t.test(n = n_grid, d = d_true, sig.level = alpha)$power
+)
+
+# simulated power at a few sample sizes (500 surveys each)
+sim_power <- function(n, R = 500) {
+  hits <- logical(R)
+  for (i in 1:R) hits[i] <- one_survey(n)
+  mean(hits)
+}
+set.seed(321)
+n_points <- c(50, 100, 200, 300, 400, 500)
+points <- data.frame(n = n_points, power = sapply(n_points, sim_power))
+
+ggplot(curve, aes(n)) +
+  geom_hline(yintercept = power_target, colour = amber, linewidth = 0.8) +
+  geom_vline(xintercept = n_group, colour = grey, linetype = "dashed") +
+  geom_line(aes(y = plan, colour = "If the gap equals the MDE"), linewidth = 1) +
+  geom_line(aes(y = truth, colour = "If the gap equals the population gap"), linewidth = 1) +
+  geom_point(data = points, aes(y = power, colour = "Simulated, population gap"), size = 2.5) +
+  scale_colour_manual(values = c(dark, accent, ink)) +
+  scale_y_continuous(limits = c(0, 1)) +
+  labs(x = "Citizens per group", y = "Power")
+```
+
+::: reading
+1.  Power grows fast at small $n$ and slowly near 1. Going from 100 to 200 citizens per group raises power (at the MDE) from `r round(curve$plan[curve$n == 100], 2)` to `r round(curve$plan[curve$n == 200], 2)`; going from 400 to 500 raises it from `r round(curve$plan[curve$n == 400], 2)` to `r round(curve$plan[curve$n == 500], 2)`.
+2.  The dashed line marks the plan of `r n_group` per group. It crosses the black curve at the amber line, the target power of `r power_target`.
+3.  The dark grey points from the simulation lie on the red curve from `pwr`. [Each extra interview buys less power than the one before.]{.key}
+:::
+
+## Step 6. Check how the plan depends on the pilot and on non-response
+
+[Sample size]{.pill-coral} [Sensitivity]{.pill-amber}
+
+The standard deviation came from a pilot of 60 citizens. Another pilot gives another guess and another $n$.
+
+```{r}
+#| label: pilot-sds
+set.seed(42)
+sd_pilots <- replicate(R, sd(sample(followup$score, 60)))
+```
+
+`replicate()` draws `R` pilots and keeps each standard deviation. The same with a `for` loop:
+
+```{r}
+#| label: pilot-sds-for
+set.seed(42)
+sd_pilots_for <- numeric(R)
+for (i in 1:R) {
+  sd_pilots_for[i] <- sd(sample(followup$score, 60))
+}
+all.equal(sd_pilots, sd_pilots_for)
+```
+
+```{r}
+#| label: pilot-n
+n_from_pilot <- sapply(sd_pilots, function(s)
+  ceiling(pwr.t.test(d = mde / s, sig.level = alpha, power = power_target)$n))
+n_with_true_sd <- ceiling(pwr.t.test(d = mde / sd_true, sig.level = alpha,
+                                     power = power_target)$n)
+
+quantile(n_from_pilot, c(0.05, 0.5, 0.95))
+n_with_true_sd
+mean(n_from_pilot < n_with_true_sd)    # share of pilots that ask for too few citizens
+```
+
+::: reading
+1.  With the same seed both versions draw the same pilots, and `all.equal()` returns `TRUE`.
+2.  Across `r R` pilots of 60 citizens, the plan ranges from `r quantile(n_from_pilot, 0.05)` to `r quantile(n_from_pilot, 0.95)` citizens per group (5th and 95th percentiles). With the true standard deviation the plan would be `r n_with_true_sd`.
+3.  In `r round(100 * mean(n_from_pilot < n_with_true_sd))`% of the pilots the plan falls short of `r n_with_true_sd`, and the survey would have less power than it promises. [A small pilot gives a noisy standard deviation. Round the guess up, or take a larger pilot.]{.key}
+:::
+
+Not every citizen contacted answers. The DNP must contact more people than it needs.
+
+```{r}
+#| label: contacts
+response_rate <- 0.55          # assumed share of contacted citizens who complete the survey
+contacts_group <- ceiling(n_group / response_rate)
+c(per_group = contacts_group, total = 2 * contacts_group)
+```
+
+::: reading
+1.  If `r round(100 * response_rate)`% of contacted citizens answer, the DNP must contact `r contacts_group` citizens per group, `r format(2 * contacts_group, big.mark = ",")` in total, to end with `r n_group` complete interviews per group.
+2.  The response rate is an assumption, not data. If the citizens who refuse differ in satisfaction from those who answer, a larger sample does not fix the bias.
+:::
+
+## Step 7. Run the planned survey once
+
+[Sample size]{.pill-coral} [Decision]{.pill-amber}
+
+The DNP runs one survey, not a thousand. We draw it and test.
+
+```{r}
+#| label: one-run
+set.seed(77)
+survey_1 <- sample(score_1, n_group)
+survey_0 <- sample(score_0, n_group)
+test <- t.test(survey_1, survey_0, var.equal = TRUE)
+test
+```
+
+::: reading
+1.  The survey estimates a gap of `r round(mean(survey_1) - mean(survey_0), 2)` points, with a 95% confidence interval from `r round(test$conf.int[1], 2)` to `r round(test$conf.int[2], 2)` points. The p-value is `r format.pval(test$p.value, eps = 0.001, digits = 2)`, so `r if (test$p.value < alpha) "we reject" else "we do not reject"` $H_0$ at $\alpha = `r alpha`$.
+2.  The population gap of `r round(diff_true, 2)` points is `r if (test$conf.int[1] <= diff_true && diff_true <= test$conf.int[2]) "inside" else "outside"` the interval.
+3.  [A planned survey can still miss the effect: power says how often, not whether this survey will.]{.key}
+:::
+
+::: case
+**Decision.** Interview `r n_group` citizens per group (`r 2 * n_group` in total) and contact `r contacts_group` per group to allow for a response rate of `r round(100 * response_rate)`%.
+
+------------------------------------------------------------------------
+
+**Reading for policy.** With that sample, a gap of `r mde` points on the 0 to 10 scale is detected with probability `r power_target`. A smaller true gap is detected less often, so a non-rejection does not show that the training stopped working. The comparison is causal only if offices were assigned to the training at random; if the DNP trained the offices that already served citizens better, office quality confounds the gap.
+:::
+
+## Optional. Proportions and the formula behind pwr
+
+[Sample size]{.pill-coral} [Optional reading]{.pill-amber}
+
+::: question
+This section goes beyond what workshops and quizzes evaluate. The week 8 deck uses G*Power without formulas. Read it to see what `pwr` computes.
+:::
+
+The DNP may also track the share of citizens who understood the written answer without help. For two proportions, the effect size is Cohen's $h$, and `pwr.2p.test()` gives $n$ per group. In G*Power this is "z tests, Proportions: Difference between two independent proportions".
+
+```{r}
+#| label: prop-n
+p_0 <- 0.60                    # guess for untrained offices
+p_1 <- 0.68                    # smallest share that justifies the training
+h <- ES.h(p_1, p_0)
+plan_prop <- pwr.2p.test(h = h, sig.level = alpha, power = power_target)
+c(h = h, n = ceiling(plan_prop$n))
+
+prop.table(table(followup$training, followup$understood), 1)   # the population, for comparison
+```
+
+$$h = 2\arcsin\sqrt{p_1} - 2\arcsin\sqrt{p_0}$$
+
+Cohen's $h$ is the gap between the two shares on the arcsine scale. On that scale an equal $h$ is equally hard to detect whether the shares are near one half or near 0 or 1.
+
+For the difference in means, a normal approximation gives $n$ by hand:
+
+$$n \approx \frac{2\,(z_{1-\alpha/2} + z_{1-\beta})^2}{d^2}$$
+
+The citizens per group grow with the square of $1/d$: halving the effect size multiplies $n$ by four.
+
+```{r}
+#| label: n-by-hand
+n_hand <- 2 * (qnorm(1 - alpha / 2) + qnorm(power_target))^2 / d_plan^2
+c(by_hand = n_hand, pwr = plan$n)
+```
+
+::: reading
+1.  To detect a rise from `r round(100 * p_0)`% to `r round(100 * p_1)`% in the share who understood, the survey needs `r ceiling(plan_prop$n)` citizens per group.
+2.  The formula gives `r round(n_hand, 1)` per group and `pwr` gives `r round(plan$n, 1)`. `pwr` uses the t distribution, which adds a few citizens when $n$ is small.
+:::
+
+## Practice questions
+
+1.  The DNP lowers the MDE to 0.3 points. How many citizens per group does the survey need? How many contacts at a response rate of `r round(100 * response_rate)`%?
+2.  Repeat Step 3 with power 0.9 and with $\alpha = 0.01$. Which change costs more interviews?
+3.  Run `one_survey()` on a population with no gap: replace `score_1` with a sample of `score_0`. What share of surveys rejects $H_0$? Why is that number close to $\alpha$?
+4.  The DNP wants a separate result for rural offices. Use `followup$rural == 1` to compute the population gap and standard deviation among rural citizens, and the $n$ per group a rural-only survey would need.
+5.  Repeat Step 6 with pilots of 30 and of 150 citizens. How does the spread of the planned $n$ change?
+
+[Return to Topics overview](https://bsclcg.github.io/Data-Analysis/)

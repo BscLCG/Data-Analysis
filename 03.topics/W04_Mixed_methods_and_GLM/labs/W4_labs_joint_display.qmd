@@ -1,0 +1,438 @@
+---
+title: "Lab: joint displays in R"
+subtitle: "Do the survey and the interviews tell the same story about English self-efficacy?"
+author: "Data analysis · Universidad Externado de Colombia"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    toc-title: "Index"
+    number-sections: false
+    embed-resources: true
+    grid:
+      body-width: 1500px
+      margin-width: 230px
+      sidebar-width: 40px
+    code-copy: true
+    df-print: default
+    include-in-header:
+      text: |
+        <style>
+        body { font-family: "Aptos", "Segoe UI", Arial, sans-serif; font-size: 15px; color: #000000; }
+        h1.title { font-family: "Aptos Black", "Arial Black", sans-serif; color: #000000; }
+        .subtitle { color: #000000; }
+        h2 { font-family: "Aptos Black", "Arial Black", sans-serif; color: #000000; border-bottom: 1px solid #D9D9D9; padding-bottom: 4px; margin-top: 2.2em; }
+        h3 { font-weight: 700; color: #000000; font-size: 1.15em; }
+        .pill-coral  { background: #D73632; color: #FFFFFF; font-weight: 700; font-size: 12px; padding: 2px 10px; border-radius: 10px; }
+        .pill-amber { background: #FAC228; color: #000000; font-size: 12px; padding: 2px 10px; border-radius: 10px; }
+        .key { background: #FAC228; font-weight: 700; padding: 0 3px; }
+        .case { background: linear-gradient(135deg, #D83A35, #D32D29); color: #FFFFFF; padding: 18px 22px; border-radius: 6px; margin: 1em 0; }
+        .case p, .case li, .case strong { color: #FFFFFF; }
+        .case hr { border-top: 1px solid #FFFFFF; opacity: 1; margin: 10px 0; }
+        .task { font-family: "Aptos Black", "Arial Black", sans-serif; color: #000000; font-size: 20px; line-height: 1.3; margin: 0.6em 0 1em 0; }
+        .question { border-left: 4px solid #D73632; padding: 4px 0 4px 14px; margin: 1em 0; }
+        .reading { background: #FDF2F2; border-left: 4px solid #D73632; padding: 10px 16px 4px 16px; margin: 1em 0 1.6em 0; }
+        .reading::before { content: "How to read it"; display: block; font-weight: 700; color: #D73632; margin-bottom: 6px; }
+        table colgroup col { width: auto !important; }
+        @media (min-width: 1700px) { body { font-size: 16.5px; } }
+        @media (min-width: 2200px) { body { font-size: 18.5px; } }
+        </style>
+knitr:
+  opts_chunk:
+    dev: ragg_png
+    dpi: 150
+    fig.width: 7
+    fig.height: 4.2
+    fig.align: center
+execute:
+  warning: false
+  message: false
+---
+
+## The task
+
+[Mixed methods]{.pill-coral} [Case study]{.pill-amber}
+
+::: task
+You are tasked with evaluating whether the survey and the interviews of the course project tell the same story about where FIGRI students feel least able in English, and which survey items must change before fieldwork.
+:::
+
+The logit labs read one closed outcome at a time. This lab works with two databases from the same study: survey scores, which are closed data, and coded interviews, which are open data. It merges them in a convergent design and builds the joint display that Creswell and Creswell (2023, pp. 235 to 280) use to reach meta-inferences. All data are simulated with a fixed seed. They do not come from real students.
+
+::: case
+**Population.** Undergraduate students of FIGRI, Universidad Externado de Colombia, 2027-I.
+
+**Parameter.** Mean English self-efficacy by skill (reading, listening, speaking, writing), each on a 0 to 100 scale, and the share of students who hold each interview theme.
+
+------------------------------------------------------------------------
+
+**Sample.** A survey of 240 students and a nested subsample of 24 interviewees, 8 drawn at random within each tercile of the overall self-efficacy index. Interviews coded for four themes.
+
+**Tools.** Descriptive statistics and confidence intervals, `merge()`, tables of theme counts by level, a joint display built as a data frame, and a follow-up check against a placement test.
+:::
+
+[Download the R script](W4_labs_joint_display.R) · [Return to the course home](https://bsclcg.github.io/Data-Analysis/)
+
+### Set-up
+
+```{r}
+#| label: setup
+# install.packages(c("ggplot2", "knitr"))
+library(ggplot2)
+library(knitr)
+
+survey     <- read.csv("../../../05.data/DataSet_selfefficacy_survey.csv")
+interviews <- read.csv("../../../05.data/DataSet_selfefficacy_interviews.csv")
+quotes     <- read.csv("../../../05.data/DataSet_selfefficacy_quotes.csv")
+```
+
+| Variable | File | Meaning |
+|---|---|---|
+| `id` | all | Student identifier, the key that links the two strands |
+| `se_read`, `se_listen`, `se_speak`, `se_write` | survey | Self-efficacy by skill, 0 to 100 (mean of four items each) |
+| `exposure` | survey | Hours per week of English outside class |
+| `bilingual_school` | survey | 1 if the student attended a bilingual school |
+| `placement_read` | survey | Reading score in the FIGRI placement test, 0 to 100 |
+| `interviewed` | survey | 1 if the student was in the interview subsample |
+| `judged`, `media`, `revise`, `translator` | interviews | 1 if the interview was coded with the theme |
+| `theme`, `quote` | quotes | One illustrative quote per theme and interviewee |
+
+The course look for the plots. Run this chunk as it is.
+
+```{r}
+#| label: theme
+#| code-fold: true
+#| code-summary: "Show the theme code"
+dark  <- "#000000"; accent <- "#D73632"; tint <- "#F2ABA9"
+amber <- "#FAC228"; ink  <- "#404040"; grey <- "#A6A6A6"
+
+fonts <- systemfonts::system_fonts()$family
+body_font <- if ("Aptos" %in% fonts) "Aptos" else "sans"
+math_font <- if ("Cambria" %in% fonts) "Cambria" else "serif"
+
+theme_da <- function() {
+  theme_minimal(base_size = 12, base_family = body_font) +
+    theme(
+      panel.grid       = element_blank(),
+      axis.line        = element_line(colour = "#BFBFBF", linewidth = 0.5,
+                                      arrow = grid::arrow(length = unit(2, "mm"),
+                                                          type = "closed")),
+      axis.ticks       = element_line(colour = "#BFBFBF"),
+      axis.title       = element_text(colour = dark, face = "bold"),
+      axis.text        = element_text(colour = "#595959"),
+      plot.title       = element_text(colour = dark, face = "bold", size = 14),
+      plot.subtitle    = element_text(colour = "#595959"),
+      legend.position  = "top",
+      legend.title     = element_blank(),
+      plot.background  = element_rect(fill = "white", colour = NA)
+    )
+}
+theme_set(theme_da())
+```
+
+## Step 1. Describe the survey strand by skill
+
+[Mixed methods]{.pill-coral} [Quantitative strand]{.pill-amber}
+
+Where do students feel least able? First the 95% confidence interval by hand, then `t.test()` to confirm it.
+
+```{r}
+#| label: by-skill
+skills <- c(Reading = "se_read", Listening = "se_listen",
+            Speaking = "se_speak", Writing = "se_write")
+n <- nrow(survey)
+
+by_skill <- data.frame(
+  skill = names(skills),
+  mean  = sapply(skills, function(v) mean(survey[[v]])),
+  sd    = sapply(skills, function(v) sd(survey[[v]]))
+)
+by_skill$se    <- by_skill$sd / sqrt(n)
+by_skill$lower <- by_skill$mean - qt(0.975, n - 1) * by_skill$se
+by_skill$upper <- by_skill$mean + qt(0.975, n - 1) * by_skill$se
+kable(by_skill, digits = 1, row.names = FALSE)
+
+# The same interval for speaking with t.test()
+ci_speak <- t.test(survey$se_speak)$conf.int
+ci_speak
+```
+
+```{r}
+#| label: by-skill-plot
+#| fig.height: 3
+by_skill$skill <- factor(by_skill$skill, levels = by_skill$skill[order(by_skill$mean)])
+ggplot(by_skill, aes(x = mean, y = skill)) +
+  geom_errorbar(aes(xmin = lower, xmax = upper), width = 0.2, orientation = "y", colour = dark) +
+  geom_point(size = 3, colour = accent) +
+  scale_x_continuous(limits = c(40, 80)) +
+  labs(x = "Mean self-efficacy (0 to 100)", y = NULL)
+```
+
+::: reading
+1.  Speaking has the lowest mean, `r round(by_skill$mean[by_skill$skill == "Speaking"], 1)` points out of 100, with a 95% interval from `r round(ci_speak[1], 1)` to `r round(ci_speak[2], 1)`. Reading has the highest, `r round(by_skill$mean[by_skill$skill == "Reading"], 1)` points.
+2.  The interval by hand and the one from `t.test()` are the same: `t.test()` uses the same mean, standard error and t critical value with `r n - 1` degrees of freedom.
+3.  The survey tells how much confidence students report and how it varies. It does not tell why speaking is low. [A closed scale gives magnitude and frequency; the reasons need open data.]{.key}
+:::
+
+## Step 2. Locate the interview subsample in the survey
+
+[Mixed methods]{.pill-coral} [Sampling]{.pill-amber}
+
+In a convergent design the qualitative participants are a subset of the survey sample. Did the subsample cover low, medium and high self-efficacy?
+
+```{r}
+#| label: levels
+survey$se_index <- rowMeans(survey[, skills])
+cuts <- quantile(survey$se_index, c(1/3, 2/3))
+survey$level <- cut(survey$se_index, c(-Inf, cuts, Inf),
+                    labels = c("Low", "Medium", "High"))
+
+table(level = survey$level, interviewed = survey$interviewed)
+
+# Mean index of interviewees and of the other students, by level
+idx <- tapply(survey$se_index, list(survey$level, survey$interviewed), mean)
+round(idx, 1)
+```
+
+::: reading
+1.  The terciles cut the overall index at `r round(cuts[1], 1)` and `r round(cuts[2], 1)` points. Each level has `r sum(survey$interviewed[survey$level == "Low"])` interviewees out of `r sum(survey$level == "Low")` students.
+2.  In the Low and Medium levels the mean index of interviewees is within `r round(max(abs(idx[1:2, "1"] - idx[1:2, "0"])), 1)` points of the other students. In the High level it is `r round(idx["High", "0"] - idx["High", "1"], 1)` points lower: a random draw of 8 can miss the top of a level, and the joint display should say so.
+3.  [Sampling across levels lets the joint display compare themes between low and high scorers.]{.key} Twenty-four interviews describe mechanisms; they do not estimate population shares.
+:::
+
+## Step 3. Turn the interview codes into counts
+
+[Mixed methods]{.pill-coral} [Data transformation]{.pill-amber}
+
+How many interviewees hold each theme? Counting codes is the data transformation the deck describes: open data become a number that can sit next to a survey score.
+
+```{r}
+#| label: counts
+themes <- data.frame(
+  code     = c("judged", "media", "revise", "translator"),
+  theme    = c("Fear of being judged when speaking in class",
+               "Learning English through series, music and games",
+               "Time to revise makes writing feel safe",
+               "Reading with a translator at hand"),
+  skill    = c("Speaking", "Listening", "Writing", "Reading"),
+  variable = c("se_speak", "se_listen", "se_write", "se_read"),
+  expected = c(-1, 1, 1, -1)   # sign the theme predicts for the linked survey score
+)
+k <- nrow(interviews)
+themes$n_with <- sapply(themes$code, function(cd) sum(interviews[[cd]]))
+themes$share  <- themes$n_with / k
+kable(themes[, c("theme", "skill", "n_with", "share")], digits = 2, row.names = FALSE)
+```
+
+```{r}
+#| label: counts-plot
+#| fig.height: 2.8
+ggplot(themes, aes(x = n_with, y = reorder(theme, n_with))) +
+  geom_col(fill = accent, width = 0.6) +
+  labs(x = paste("Interviewees with the theme (of", k, ")"), y = NULL)
+```
+
+::: reading
+1.  The most frequent theme is "`r themes$theme[which.max(themes$n_with)]`", in `r max(themes$n_with)` of `r k` interviews. The least frequent is "`r themes$theme[which.min(themes$n_with)]`", in `r min(themes$n_with)`.
+2.  Each theme is linked to one subscale of the survey. The column `expected` writes down, before looking at scores, what the theme predicts: fear of being judged and dependence on a translator should go with lower scores; media use and time to revise, with higher scores.
+3.  [Stating the expected sign before merging is what makes convergence or divergence a finding and not a story told afterwards.]{.key}
+:::
+
+## Step 4. Merge the strands and read themes by level
+
+[Mixed methods]{.pill-coral} [Integration]{.pill-amber}
+
+The two databases connect through the student `id`. Which themes appear among low and high scorers?
+
+```{r}
+#| label: merge
+mm <- merge(interviews, survey, by = "id")
+c(interviews = k, merged = nrow(mm), all_interviewed = all(mm$interviewed == 1))
+
+by_level <- sapply(themes$code, function(cd) tapply(mm[[cd]], mm$level, sum))
+colnames(by_level) <- themes$skill
+by_level
+```
+
+::: reading
+1.  All `r nrow(mm)` interviews found their survey record. A merge with fewer rows than interviews means an `id` was typed differently in one of the files.
+2.  This table has the shape of the convergent joint display in the deck: rows are survey levels, columns are themes, cells are counts out of 8. Fear of being judged appears in `r by_level["Low", "Speaking"]` low scorers and in `r by_level["High", "Speaking"]` high scorers.
+3.  The translator theme appears in `r by_level["Low", "Reading"]` low, `r by_level["Medium", "Reading"]` medium and `r by_level["High", "Reading"]` high scorers. [Read each column against the level: a theme concentrated in one level is a candidate explanation for that level's scores.]{.key}
+:::
+
+## Step 5. Compare survey scores of students with and without each theme
+
+[Mixed methods]{.pill-coral} [Integration]{.pill-amber}
+
+Does the linked subscale move in the direction the theme predicts?
+
+```{r}
+#| label: gaps
+themes$mean_with    <- mapply(function(cd, v) mean(mm[[v]][mm[[cd]] == 1]), themes$code, themes$variable)
+themes$mean_without <- mapply(function(cd, v) mean(mm[[v]][mm[[cd]] == 0]), themes$code, themes$variable)
+themes$gap <- themes$mean_with - themes$mean_without
+themes$fit <- ifelse(sign(themes$gap) == themes$expected, "Convergence", "Divergence")
+kable(themes[, c("skill", "n_with", "mean_with", "mean_without", "gap", "expected", "fit")],
+      digits = 1, row.names = FALSE)
+
+# Survey-wide counterpart for the media theme: exposure and listening, all 240 students
+r_media <- cor(survey$exposure, survey$se_listen)
+r_media
+```
+
+```{r}
+#| label: gaps-plot
+#| fig.height: 3.2
+ggplot(themes, aes(x = gap, y = skill, fill = fit)) +
+  geom_col(width = 0.6) +
+  geom_vline(xintercept = 0, colour = grey) +
+  scale_fill_manual(values = c(Convergence = accent, Divergence = amber)) +
+  labs(x = "Gap in the linked subscale (with theme minus without, points)", y = NULL)
+```
+
+::: reading
+1.  Interviewees who fear being judged report speaking self-efficacy `r round(abs(themes$gap[1]), 1)` points `r if (themes$gap[1] < 0) "lower" else "higher"` than the rest (`r round(themes$mean_with[1], 1)` against `r round(themes$mean_without[1], 1)`). The fit is `r tolower(themes$fit[1])`.
+2.  Media use goes with listening self-efficacy `r round(themes$gap[2], 1)` points higher, and in the full survey exposure outside class correlates with listening at r = `r round(r_media, 2)`. Time to revise goes with writing `r round(themes$gap[3], 1)` points higher.
+3.  The translator theme predicts lower reading confidence, yet those interviewees report reading self-efficacy `r round(themes$gap[4], 1)` points `r if (themes$gap[4] > 0) "higher" else "lower"`. [The fit for reading is `r tolower(themes$fit[4])`: the two strands disagree.]{.key}
+4.  These are comparisons between `r themes$n_with[4]` to `r max(themes$n_with)` interviewees and the rest of a subsample of `r k`. They locate patterns; they do not show that a theme causes a score.
+:::
+
+## Step 6. Build the joint display
+
+[Mixed methods]{.pill-coral} [Joint display]{.pill-amber}
+
+One row per theme: the qualitative finding, the survey result, the fit and the meta-inference, which is the conclusion neither strand gives alone.
+
+```{r}
+#| label: joint-display
+first_quote <- sapply(themes$code, function(cd) quotes$quote[quotes$theme == cd][1])
+
+meta_conv <- c(
+  judged     = "Low speaking scores go with fear of evaluation in class. Low confidence in speaking is partly about the setting, not only the skill.",
+  media      = "Exposure outside class goes with listening confidence. A survey item on media use can capture this.",
+  revise     = "Writing confidence is tied to having time to revise. Timed writing tasks may yield lower confidence.",
+  translator = "Translator users feel less able to read. The reading subscale captures the difficulty they describe."
+)
+meta_div <- c(
+  judged     = "Fear of evaluation does not show in speaking scores. Follow up before drawing a conclusion.",
+  media      = "Media use does not show in listening scores. Follow up before drawing a conclusion.",
+  revise     = "Time to revise does not show in writing scores. Follow up before drawing a conclusion.",
+  translator = "High reading scores may measure confidence with a translator, not reading on one's own. Follow up before trusting the reading subscale."
+)
+
+joint <- data.frame(
+  Theme = themes$theme,
+  `Qualitative finding` = paste0(themes$n_with, " of ", k, " interviews. \"", first_quote, "\""),
+  `Survey result` = paste0(themes$skill, " self-efficacy ", round(themes$mean_with, 1), " with the theme and ",
+                           round(themes$mean_without, 1), " without (gap ", sprintf("%+.1f", themes$gap), " points)"),
+  Fit = themes$fit,
+  `Meta-inference` = ifelse(themes$fit == "Convergence", meta_conv[themes$code], meta_div[themes$code]),
+  check.names = FALSE
+)
+kable(joint, row.names = FALSE)
+```
+
+::: reading
+1.  `r sum(themes$fit == "Convergence")` of `r nrow(themes)` themes converge with the survey. For those rows the interviews add the reason behind a score, which the scale alone could not give.
+2.  `r sum(themes$fit == "Divergence")` theme diverges: `r paste(themes$skill[themes$fit == "Divergence"], collapse = ", ")`. Divergence is not a failure of the study. The deck says it calls for a follow-up analysis, which is the next step.
+3.  [A joint display is integration only if each row ends in a meta-inference.]{.key} Two tables printed side by side, with no last column, are two separate studies.
+:::
+
+## Step 7. Follow up the divergence with a third source
+
+[Mixed methods]{.pill-coral} [Follow-up]{.pill-amber}
+
+If reading self-efficacy is inflated by the translator, students who use it should not score higher in a reading test taken without one.
+
+```{r}
+#| label: follow-up
+place_with    <- mean(mm$placement_read[mm$translator == 1])
+place_without <- mean(mm$placement_read[mm$translator == 0])
+c(with_translator = place_with, without = place_without)
+
+r_read <- cor(survey$se_read, survey$placement_read)
+r_read
+```
+
+```{r}
+#| label: follow-up-plot
+mm$translator_lab <- ifelse(mm$translator == 1, "Translator theme", "No translator theme")
+ggplot(survey, aes(x = placement_read, y = se_read)) +
+  geom_point(colour = grey, alpha = 0.5) +
+  geom_point(data = mm, aes(colour = translator_lab), size = 2.6) +
+  scale_colour_manual(values = c(`Translator theme` = accent, `No translator theme` = ink)) +
+  labs(x = "Reading score in the placement test (0 to 100)",
+       y = "Reading self-efficacy (0 to 100)")
+```
+
+::: reading
+1.  Interviewees with the translator theme score `r round(place_with, 1)` in the placement reading test, against `r round(place_without, 1)` for the rest: `r round(abs(place_with - place_without), 1)` points `r if (place_with < place_without) "lower" else "higher"`, while their reading self-efficacy was `r round(themes$gap[4], 1)` points higher.
+2.  In the full survey, reading self-efficacy and the placement score correlate at r = `r round(r_read, 2)`. In the plot the red points sit above the grey cloud: high confidence for their test score.
+3.  [The follow-up supports one reading of the divergence: the reading items measure confidence when a translator is at hand.]{.key} This is a validity problem of the instrument (Fowler): the answer does not measure the construct the study wants.
+:::
+
+::: case
+**Decision.** The survey and the interviews converge on speaking, listening and writing and diverge on reading. Before fieldwork in weeks 10 and 11, the group rewrites the reading items so that each states the condition, for example "I can understand a one-page text in English without a translator or a dictionary", and pilots them against the placement test.
+
+------------------------------------------------------------------------
+
+**Reading for policy.** Speaking is the lowest skill (`r round(by_skill$mean[by_skill$skill == "Speaking"], 1)` points), and the interviews tie it to fear of being judged in class. For FIGRI's English support, this points to speaking practice in low-stakes settings as an option to test, not as a proven fix: the design shows that the two go together in `r k` interviews, not that fear causes low scores. Testing it would need, for example, a pilot that varies the setting and measures speaking self-efficacy before and after.
+:::
+
+## Optional. How fragile is a gap with 24 interviews?
+
+[Mixed methods]{.pill-coral} [Optional reading]{.pill-amber}
+
+::: question
+This section goes beyond what quizzes and project submissions evaluate. It asks whether the speaking gap of Step 5 could appear by chance if the theme had nothing to do with scores.
+:::
+
+A permutation shuffles the `judged` codes among the `r k` interviewees, keeps the scores fixed and recomputes the gap. Repeating it many times gives the gaps that chance alone produces.
+
+```{r}
+#| label: perm
+set.seed(2026)
+gap_obs <- themes$gap[themes$code == "judged"]
+perm_gap <- function() {
+  g <- sample(mm$judged)
+  mean(mm$se_speak[g == 1]) - mean(mm$se_speak[g == 0])
+}
+R <- 5000
+gaps <- replicate(R, perm_gap())
+p_perm <- mean(abs(gaps) >= abs(gap_obs))
+```
+
+`replicate(R, perm_gap())` runs the function `R` times and keeps each gap. The same with a `for` loop: create an empty vector, and in iteration `i` store the gap in position `i`.
+
+```{r}
+#| label: perm-for
+set.seed(2026)
+gaps_for <- numeric(R)
+for (i in 1:R) {
+  gaps_for[i] <- perm_gap()
+}
+all.equal(gaps, gaps_for)
+```
+
+```{r}
+#| label: perm-plot
+#| fig.height: 3
+ggplot(data.frame(gap = gaps), aes(x = gap)) +
+  geom_histogram(bins = 40, fill = grey, colour = "white") +
+  geom_vline(xintercept = c(-1, 1) * abs(gap_obs), colour = accent, linewidth = 0.8) +
+  labs(x = "Speaking gap under shuffled codes (points)", y = "Count")
+```
+
+::: reading
+1.  With the same seed both versions draw the same shuffles, and `all.equal()` returns `TRUE`.
+2.  Of the `r R` shuffled gaps, a share of `r format(round(p_perm, 3), nsmall = 3)` is as large as the observed `r round(abs(gap_obs), 1)` points (a permutation p-value). The speaking gap is unlikely to be chance alone.
+3.  The test only speaks about these `r k` interviewees. It does not turn 24 interviews into an estimate for FIGRI.
+:::
+
+## Practice questions
+
+1.  Repeat Step 5 with the overall index `se_index` instead of the linked subscale. Which themes still converge, and why is the linked subscale the better comparison?
+2.  In the full survey, compare `se_speak` between students with and without `bilingual_school`. Write the row this result would add to the joint display. Which interview theme or question would you need to complete it?
+3.  Keep only 4 interviewees per level (use `set.seed(1)` and `sample()` within each level of `mm`) and recompute the gaps of Step 5. Does any fit change? What does that say about the size of the qualitative subsample?
+4.  Redesign the study as explanatory sequential: interview only students in the Low and High levels after the survey. Build the joint display with the shape of the deck (survey level, follow-up themes, meta-inference) using the counts of Step 4.
+5.  Write one survey item for the media theme, with its response scale, and say which subscale it complements.

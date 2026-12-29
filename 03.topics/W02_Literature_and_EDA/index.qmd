@@ -1,0 +1,43 @@
+---
+title: "W02. Literature and EDA"
+subtitle: "What is known, and what the data look like"
+---
+
+[Literature and EDA]{.pill-section} [Week 2]{.pill-amber}
+
+::: task
+You are tasked with two reviews before any model: what other studies found, and what your own data contain.
+:::
+
+::: topic-grid
+::: topic-card
+[Monday]{.week}
+
+### Reviewing the literature
+
+From a topic to a review protocol, a search string, quality appraisal and a literature map.
+
+[Topic page](literature_review.qmd)
+:::
+
+::: topic-card
+[Wednesday]{.week}
+
+### Exploratory data analysis
+
+Exploring the data before modelling. The same page holds the inference and the regression of weeks 3, 6 and 7.
+
+[Topic page](eda_regression.qmd)
+:::
+
+::: topic-card
+[Lab]{.week}
+
+### EDA and multiple linear regression
+
+Is armed-group presence associated with the vote once other factors are held fixed?
+
+[Lab](labs/W2_labs_eda_regression.qmd)
+:::
+
+:::

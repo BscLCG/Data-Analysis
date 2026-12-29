@@ -1,0 +1,43 @@
+---
+title: "W06. Causal roles and multiple regression"
+subtitle: "Which variables to control for, and what a coefficient then says"
+---
+
+[Causal roles and regression]{.pill-section} [Week 6]{.pill-amber}
+
+::: task
+You are tasked with deciding which variables belong in a regression before estimating it.
+:::
+
+::: topic-grid
+::: topic-card
+[Monday]{.week}
+
+### Causal roles of X
+
+The role of each variable, and the difference between confounders, mediators and colliders.
+
+[Roles](../W03_Theory_and_inference/index.qmd#every-variable-has-a-role) · [What to control](../W03_Theory_and_inference/index.qmd#which-variables-to-control-confounders-mediators-and-colliders)
+:::
+
+::: topic-card
+[Wednesday]{.week}
+
+### Multiple regression
+
+What a slope says, and how it changes when controls enter.
+
+[Topic page](../W02_Literature_and_EDA/eda_regression.qmd#what-a-regression-slope-says-and-how-controls-change-it)
+:::
+
+::: topic-card
+[Lab]{.week}
+
+### Mediation and moderation
+
+Does the conversation club raise speaking self-efficacy, through which channel and for whom?
+
+[Lab](labs/W3_labs_mediation_moderation.qmd)
+:::
+
+:::

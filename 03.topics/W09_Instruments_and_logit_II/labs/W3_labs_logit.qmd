@@ -1,0 +1,522 @@
+---
+title: "Lab: logit models in R"
+subtitle: "Does the DNP micro-credit program keep informal businesses open?"
+author: "Data analysis · Universidad Externado de Colombia"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    toc-title: "Index"
+    number-sections: false
+    embed-resources: true
+    grid:
+      body-width: 1500px
+      margin-width: 230px
+      sidebar-width: 40px
+    code-copy: true
+    df-print: default
+    include-in-header:
+      text: |
+        <style>
+        body { font-family: "Aptos", "Segoe UI", Arial, sans-serif; font-size: 15px; color: #000000; }
+        h1.title { font-family: "Aptos Black", "Arial Black", sans-serif; color: #000000; }
+        .subtitle { color: #000000; }
+        h2 { font-family: "Aptos Black", "Arial Black", sans-serif; color: #000000; border-bottom: 1px solid #D9D9D9; padding-bottom: 4px; margin-top: 2.2em; }
+        h3 { font-weight: 700; color: #000000; font-size: 1.15em; }
+        .pill-coral  { background: #D73632; color: #FFFFFF; font-weight: 700; font-size: 12px; padding: 2px 10px; border-radius: 10px; }
+        .pill-amber { background: #FAC228; color: #000000; font-size: 12px; padding: 2px 10px; border-radius: 10px; }
+        .key { background: #FAC228; font-weight: 700; padding: 0 3px; }
+        .case { background: linear-gradient(135deg, #D83A35, #D32D29); color: #FFFFFF; padding: 18px 22px; border-radius: 6px; margin: 1em 0; }
+        .case p, .case li, .case strong { color: #FFFFFF; }
+        .case hr { border-top: 1px solid #FFFFFF; opacity: 1; margin: 10px 0; }
+        .task { font-family: "Aptos Black", "Arial Black", sans-serif; color: #000000; font-size: 20px; line-height: 1.3; margin: 0.6em 0 1em 0; }
+        .question { border-left: 4px solid #D73632; padding: 4px 0 4px 14px; margin: 1em 0; }
+        .reading { background: #FDF2F2; border-left: 4px solid #D73632; padding: 10px 16px 4px 16px; margin: 1em 0 1.6em 0; }
+        .reading::before { content: "How to read it"; display: block; font-weight: 700; color: #D73632; margin-bottom: 6px; }
+        table colgroup col { width: auto !important; }
+        @media (min-width: 1700px) { body { font-size: 16.5px; } }
+        @media (min-width: 2200px) { body { font-size: 18.5px; } }
+        </style>
+knitr:
+  opts_chunk:
+    dev: ragg_png
+    dpi: 150
+    fig.width: 7
+    fig.height: 4.2
+    fig.align: center
+execute:
+  warning: false
+  message: false
+---
+
+## The task
+
+[Logit models]{.pill-coral} [Case study]{.pill-amber}
+
+::: task
+You are tasked with evaluating whether the DNP Emergency Micro-Credit and Business Mentorship Program keeps small enterprises open, and whether it works as well for informal businesses as for formal ones.
+:::
+
+The linear regression lab modelled a continuous outcome. Here the outcome is binary: a business either survived 18 months after the intervention or it closed. This is the evaluation that the intern of the DNP misread. You will fit the model yourself, read it in log-odds, odds ratios and probabilities, and write the decision the intern should have written.
+
+::: case
+**Population.** The register of 40,000 small enterprises that applied to the program. A lottery assigned half of them to credit and mentorship. The data are simulated.
+
+**Parameter.** $\beta_1$, the change in the log-odds of survival from the program for formal firms, and $\beta_3$, how much that change differs for informal firms.
+
+------------------------------------------------------------------------
+
+**Sample.** A simple random sample of 3,200 enterprises from the register, the size of the intern's evaluation.
+
+**Tools.** `lm()` for the linear probability model, `glm(family = binomial)`, `exp(coef())`, `confint()`, `predict()`, `plogis()` and `dlogis()`.
+:::
+
+[Download the R script](W3_labs_logit.R)
+
+### Set-up
+
+```{r}
+#| label: setup
+# install.packages(c("ggplot2", "patchwork"))
+library(ggplot2)
+library(patchwork)
+
+register <- read.csv("../../../05.data/DataSet_microcredit_dnp.csv")
+
+# the evaluation sample: 3,200 enterprises drawn from the register
+set.seed(2026)
+n <- 3200
+firms <- register[sample(nrow(register), n), ]
+firms$ln_revenue <- log(firms$revenue)
+
+pp  <- function(x) formatC(100 * x, format = "f", digits = 1)   # proportion to percentage points
+num <- function(x, d = 2) formatC(unname(x), format = "f", digits = d)  # fixed decimals for the text
+```
+
+| Variable | Meaning |
+|---|---|
+| `survival` | 1 if the business was still operating 18 months after the intervention, 0 if it closed |
+| `program` | 1 if the enterprise won the lottery and received credit and mentorship, 0 if control |
+| `informal` | 1 if the business was unregistered at baseline, 0 if formally registered |
+| `revenue` | Baseline monthly revenue, thousands of COP |
+| `ln_revenue` | Natural logarithm of `revenue` |
+| `employees` | Number of workers, owner included |
+| `owner_woman` | 1 if the owner is a woman |
+| `sector` | Commerce, Services or Manufacturing |
+
+The course look for the plots. Run this chunk as it is.
+
+```{r}
+#| label: theme
+#| code-fold: true
+#| code-summary: "Show the theme code"
+dark  <- "#000000"; accent <- "#D73632"; tint <- "#F2ABA9"
+amber <- "#FAC228"; ink  <- "#404040"; grey <- "#A6A6A6"
+
+fonts <- systemfonts::system_fonts()$family
+body_font <- if ("Aptos" %in% fonts) "Aptos" else "sans"
+math_font <- if ("Cambria" %in% fonts) "Cambria" else "serif"
+
+theme_da <- function() {
+  theme_minimal(base_size = 12, base_family = body_font) +
+    theme(
+      panel.grid       = element_blank(),
+      axis.line        = element_line(colour = "#BFBFBF", linewidth = 0.5,
+                                      arrow = grid::arrow(length = unit(2, "mm"),
+                                                          type = "closed")),
+      axis.ticks       = element_line(colour = "#BFBFBF"),
+      axis.title       = element_text(colour = dark, face = "bold"),
+      axis.text        = element_text(colour = "#595959"),
+      plot.title       = element_text(colour = dark, face = "bold", size = 14),
+      plot.subtitle    = element_text(colour = "#595959"),
+      legend.position  = "top",
+      legend.title     = element_blank(),
+      plot.background  = element_rect(fill = "white", colour = NA)
+    )
+}
+theme_set(theme_da())
+```
+
+## Step 1. Describe the outcome before any model
+
+[Logit models]{.pill-coral} [Describe]{.pill-amber}
+
+How many businesses survived, and how does survival differ by program and by formality?
+
+```{r}
+#| label: outcome-table
+table(firms$survival)
+mean(firms$survival)
+
+# survival rate by group: rows informal (0, 1), columns program (0, 1)
+rates <- tapply(firms$survival, list(informal = firms$informal, program = firms$program), mean)
+round(rates, 3)
+```
+
+```{r}
+#| label: outcome-values
+#| include: false
+gap_formal   <- rates["0", "1"] - rates["0", "0"]
+gap_informal <- rates["1", "1"] - rates["1", "0"]
+```
+
+::: reading
+1.  `r sum(firms$survival)` of the `r format(n, big.mark = ",")` businesses survived, a rate of `r pp(mean(firms$survival))`%. The outcome takes only two values, so its mean is a proportion.
+2.  Among formal firms, survival is `r pp(rates["0", "1"])`% with the program and `r pp(rates["0", "0"])`% without it, a gap of `r pp(gap_formal)` percentage points. Among informal firms the gap is `r pp(gap_informal)` percentage points.
+3.  The lottery makes program and control groups comparable, so these raw gaps already estimate the program effect within each group. Formality was not assigned by lottery.
+:::
+
+```{r}
+#| label: outcome-plot
+#| fig-height: 3.6
+bars <- as.data.frame(as.table(rates))
+bars$informal <- factor(bars$informal, labels = c("Formal", "Informal"))
+bars$program  <- factor(bars$program, labels = c("Control", "Program"))
+
+ggplot(bars, aes(x = informal, y = Freq, fill = program)) +
+  geom_col(position = position_dodge(width = 0.7), width = 0.6) +
+  scale_fill_manual(values = c(grey, accent)) +
+  scale_y_continuous(labels = function(x) paste0(100 * x, "%"), limits = c(0, 1)) +
+  labs(x = NULL, y = "Survival at 18 months")
+```
+
+::: reading
+1.  The red bar is higher than the grey bar in both groups: the program raises survival for formal and informal firms.
+2.  [The program gap among informal firms is smaller than among formal firms. A smaller gain is still a gain.]{.key}
+:::
+
+## Step 2. Fit a linear probability model and see where it fails
+
+[Logit models]{.pill-coral} [LPM]{.pill-amber}
+
+What goes wrong if we fit the binary outcome with ordinary least squares?
+
+```{r}
+#| label: lpm
+lpm <- lm(survival ~ program * informal + ln_revenue, data = firms)
+round(coef(summary(lpm)), 4)
+
+below_0 <- sum(fitted(lpm) < 0)
+above_1 <- sum(fitted(lpm) > 1)
+out_of_range <- below_0 + above_1
+c(below_0 = below_0, above_1 = above_1)
+```
+
+::: reading
+1.  The LPM reads coefficients directly in probability units. The program coefficient says formal firms in the program survive `r pp(coef(lpm)["program"])` percentage points more, the same at any revenue level.
+2.  `r out_of_range` of the `r format(n, big.mark = ",")` fitted values are not probabilities: `r below_0` are below 0 and `r above_1` are above 1.
+3.  The constant effect is also hard to believe. A firm already at 95% survival cannot gain as many points as a firm at 50%.
+:::
+
+```{r}
+#| label: lpm-plot
+#| fig-height: 3.6
+firms$lpm_fit <- fitted(lpm)
+ggplot(firms, aes(x = ln_revenue, y = lpm_fit)) +
+  geom_hline(yintercept = c(0, 1), colour = grey, linetype = "dashed") +
+  geom_point(aes(colour = factor(informal, labels = c("Formal", "Informal"))),
+             alpha = 0.3, size = 0.8) +
+  scale_colour_manual(values = c(dark, accent)) +
+  guides(colour = guide_legend(override.aes = list(alpha = 1, size = 2))) +
+  labs(x = "Log of baseline monthly revenue", y = "LPM fitted probability")
+```
+
+::: reading
+1.  The fitted values lie on straight lines, one per combination of program and formality. The lines keep rising with revenue and leave the band between the dashed lines at 0 and 1.
+2.  [The LPM is a straight line through an outcome bounded between 0 and 1. The logit replaces the line with an S-shaped curve that stays inside the bounds.]{.key}
+:::
+
+## Step 3. Fit the logit model and read it in log-odds
+
+[Logit models]{.pill-coral} [Estimate]{.pill-amber}
+
+The model is
+
+$$
+\text{logit}\,P(\text{survival} = 1 \mid x) = \beta_0 + \beta_1\,\text{program} + \beta_2\,\text{informal} + \beta_3\,(\text{program} \times \text{informal}) + \beta_4 \ln(\text{revenue})
+$$
+
+The log of the odds of survival is a linear function of the program, formality, their interaction and log revenue. The probability itself is $\Lambda(x\beta) = e^{x\beta}/(1 + e^{x\beta})$, which stays between 0 and 1.
+
+```{r}
+#| label: logit
+logit <- glm(survival ~ program * informal + ln_revenue,
+             family = binomial, data = firms)
+round(coef(summary(logit)), 4)
+```
+
+The z statistic and p-value of the interaction, first by hand and then from the table.
+
+```{r}
+#| label: logit-z
+b  <- coef(logit)
+se <- sqrt(diag(vcov(logit)))
+
+z3 <- b["program:informal"] / se["program:informal"]
+p3 <- 2 * pnorm(-abs(z3))
+c(z = unname(z3), p = unname(p3))
+coef(summary(logit))["program:informal", c("z value", "Pr(>|z|)")]
+```
+
+::: reading
+1.  Coefficients are in log-odds. The program adds `r num(b["program"], 3)` to the log-odds of survival of a formal firm. The interaction is `r num(b["program:informal"], 3)`: for informal firms the program adds `r num(b["program"], 3)` + (`r num(b["program:informal"], 3)`) = `r num(b["program"] + b["program:informal"], 3)`.
+2.  $H_0: \beta_3 = 0$ says formal and informal firms gain the same from the program. With $z$ = `r num(z3, 2)` and p = `r format.pval(p3, digits = 2, eps = 0.001)`, `r if (p3 < 0.05) "we reject" else "we do not reject"` $H_0$ at $\alpha = 0.05$.
+3.  [A log-odds coefficient is not a change in percentage points. The intern read the program coefficient as percentage points. Steps 4 and 5 correct that reading.]{.key}
+:::
+
+## Step 4. Turn coefficients into odds ratios
+
+[Logit models]{.pill-coral} [Odds ratios]{.pill-amber}
+
+By how much does the program multiply the odds of survival, for formal and for informal firms?
+
+```{r}
+#| label: odds-ratios
+or <- exp(b)
+round(cbind(OR = or, exp(confint(logit))), 3)
+
+# Wald interval by hand for the program odds ratio
+exp(b["program"] + c(-1.96, 1.96) * se["program"])
+```
+
+`confint()` on a `glm` gives profile-likelihood intervals. The interval by hand uses $\hat\beta \pm 1.96\, se(\hat\beta)$ and is close to it.
+
+The odds ratio for informal firms is $e^{\beta_1 + \beta_3}$, the product of two odds ratios. To get its interval, refit the model with formal firms as the indicator: then the program coefficient is the effect for informal firms.
+
+```{r}
+#| label: odds-informal
+or_informal <- exp(b["program"] + b["program:informal"])
+or_informal
+or["program"] * or["program:informal"]   # the same number
+
+firms$formal <- 1 - firms$informal
+logit_inf <- glm(survival ~ program * formal + ln_revenue,
+                 family = binomial, data = firms)
+ci_informal <- exp(confint(logit_inf)["program", ])
+ci_informal
+```
+
+::: reading
+1.  For formal firms the program multiplies the odds of survival by `r num(or["program"], 3)`, an increase of `r round(100 * (or["program"] - 1))`% in the odds.
+2.  The interaction odds ratio is `r num(or["program:informal"], 3)`. It is a ratio of odds ratios: the program's odds ratio for informal firms is `r num(or["program:informal"], 3)` times the one for formal firms. It does not say that survival drops.
+3.  For informal firms the program odds ratio is `r num(or_informal, 3)`, with a 95% interval from `r num(ci_informal[1], 3)` to `r num(ci_informal[2], 3)`. The interval `r if (ci_informal[1] > 1) "lies above 1: the program raises the odds for informal firms too" else "contains 1: we cannot rule out no effect for informal firms"`.
+4.  [Odds ratio, change in odds and change in probability are three different numbers. An odds ratio of `r num(or_informal, 2)` is a `r round(100 * (or_informal - 1))`% rise in the odds, and Step 5 shows how many percentage points it means.]{.key}
+:::
+
+## Step 5. Predict survival for named profiles
+
+[Logit models]{.pill-coral} [Predicted probabilities]{.pill-amber}
+
+What is the survival probability of a typical formal shop and a typical informal vendor, with and without the program?
+
+```{r}
+#| label: profiles
+med_formal   <- median(firms$revenue[firms$informal == 0])
+med_informal <- median(firms$revenue[firms$informal == 1])
+
+profiles <- data.frame(
+  profile  = c("Formal shop", "Formal shop", "Informal vendor", "Informal vendor"),
+  program  = c(0, 1, 0, 1),
+  informal = c(0, 0, 1, 1),
+  revenue  = c(med_formal, med_formal, med_informal, med_informal)
+)
+profiles$ln_revenue <- log(profiles$revenue)
+
+# by hand: the linear index, then the logistic function
+X <- cbind(1, profiles$program, profiles$informal, profiles$ln_revenue,
+           profiles$program * profiles$informal)
+profiles$index   <- drop(X %*% b)
+profiles$p_hand  <- plogis(profiles$index)
+
+# the same with predict()
+profiles$p_hat <- predict(logit, newdata = profiles, type = "response")
+profiles
+```
+
+```{r}
+#| label: profile-gaps
+#| include: false
+gain_formal   <- profiles$p_hat[2] - profiles$p_hat[1]
+gain_informal <- profiles$p_hat[4] - profiles$p_hat[3]
+```
+
+::: reading
+1.  The formal shop has the median revenue of formal firms, `r format(round(med_formal), big.mark = ",")` thousand COP per month. The informal vendor has the median of informal firms, `r format(round(med_informal), big.mark = ",")` thousand COP per month.
+2.  The column `p_hand` is $\Lambda(x\hat\beta)$ computed with `plogis()`. It equals `p_hat` from `predict()`.
+3.  The program raises the formal shop's survival from `r pp(profiles$p_hat[1])`% to `r pp(profiles$p_hat[2])`%, `r pp(gain_formal)` percentage points. It raises the informal vendor's survival from `r pp(profiles$p_hat[3])`% to `r pp(profiles$p_hat[4])`%, `r pp(gain_informal)` percentage points.
+4.  [The effect in percentage points depends on where the profile starts on the S-curve. That is why a logit coefficient has no single "points" reading.]{.key}
+:::
+
+The same calculation over the whole revenue range, with a 95% band computed on the log-odds scale and then transformed.
+
+```{r}
+#| label: curves
+#| fig-height: 4
+grid <- expand.grid(revenue = exp(seq(6, 10.5, length.out = 100)),
+                    program = c(0, 1), informal = c(0, 1))
+grid$ln_revenue <- log(grid$revenue)
+link <- predict(logit, newdata = grid, type = "link", se.fit = TRUE)
+grid$p  <- plogis(link$fit)
+grid$lo <- plogis(link$fit - 1.96 * link$se.fit)
+grid$hi <- plogis(link$fit + 1.96 * link$se.fit)
+grid$formality <- factor(grid$informal, labels = c("Formal", "Informal"))
+grid$arm       <- factor(grid$program, labels = c("Control", "Program"))
+
+ggplot(grid, aes(x = revenue, y = p, colour = formality, fill = formality,
+                 linetype = arm, group = interaction(formality, arm))) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.12, colour = NA) +
+  geom_line(linewidth = 1) +
+  scale_x_log10(labels = function(x) format(x, big.mark = ",")) +
+  scale_colour_manual(values = c(dark, accent)) +
+  scale_fill_manual(values = c(dark, accent)) +
+  scale_linetype_manual(values = c("dashed", "solid")) +
+  labs(x = "Baseline monthly revenue, thousands of COP (log scale)",
+       y = "Predicted survival")
+```
+
+::: reading
+1.  Each curve is S-shaped and stays between 0 and 1. Black is formal, red is informal; solid lines are the program and dashed lines the control group. Each solid line lies above its dashed line at every revenue level.
+2.  The vertical distance between a program curve and its control curve is the program effect in percentage points. It changes along the revenue axis even though the odds ratio is the same everywhere.
+:::
+
+## Step 6. Compute marginal effects at the profiles
+
+[Logit models]{.pill-coral} [Marginal effects]{.pill-amber}
+
+How much does survival change when baseline revenue rises, for each profile?
+
+The derivative of the probability with respect to $\ln(\text{revenue})$ is
+
+$$
+\frac{\partial P}{\partial \ln(\text{revenue})} = \lambda(x\beta)\,\beta_4 = \Lambda(x\beta)\,[1 - \Lambda(x\beta)]\,\beta_4
+$$
+
+The slope of the S-curve at a point is the logistic density at that point times the coefficient. It is largest where the probability is 0.5.
+
+```{r}
+#| label: marginal
+profiles$me_hand <- profiles$p_hat * (1 - profiles$p_hat) * b["ln_revenue"]
+profiles$me_dlogis <- dlogis(profiles$index) * b["ln_revenue"]
+
+# check with a small step in ln(revenue)
+h <- 1e-5
+up <- profiles
+up$ln_revenue <- up$ln_revenue + h
+profiles$me_numeric <- (predict(logit, newdata = up, type = "response") - profiles$p_hat) / h
+
+profiles[, c("profile", "program", "p_hat", "me_hand", "me_dlogis", "me_numeric")]
+
+# a 10% rise in revenue moves ln(revenue) by log(1.1)
+profiles$pp_10pct <- pp(profiles$me_hand * log(1.1))
+profiles[, c("profile", "program", "pp_10pct")]
+```
+
+::: reading
+1.  The three columns `me_hand`, `me_dlogis` and `me_numeric` agree: $\Lambda(1 - \Lambda)$ is the logistic density `dlogis()`, and the numeric slope confirms the formula.
+2.  Without the program, a 10% rise in baseline revenue raises the formal shop's survival by `r profiles$pp_10pct[1]` percentage points and the informal vendor's by `r profiles$pp_10pct[3]`. The formal shop starts at `r pp(profiles$p_hat[1])`%, close to 50%, where the S-curve is steepest.
+3.  [The coefficient on log revenue is one number, `r num(b["ln_revenue"], 3)`. Its effect on the probability is different for each profile because $\lambda(x\beta)$ changes.]{.key}
+:::
+
+## Step 7. Compare the sample estimate with the register
+
+[Logit models]{.pill-coral} [Sampling]{.pill-amber}
+
+The evaluation used one sample of `r format(n, big.mark = ",")` firms. How far could another sample have landed?
+
+The register is the population, so we can fit the same model on all of it and draw many samples of the same size.
+
+```{r}
+#| label: population-fit
+register$ln_revenue <- log(register$revenue)
+logit_pop <- glm(survival ~ program * informal + ln_revenue,
+                 family = binomial, data = register)
+or_pop <- exp(coef(logit_pop)["program"])
+or_pop
+```
+
+::: reading
+1.  Fitted on all `r format(nrow(register), big.mark = ",")` firms of the register, the program odds ratio for formal firms is `r num(or_pop, 3)`. This is the number every sample tries to estimate.
+:::
+
+```{r}
+#| label: sim
+set.seed(321)
+R <- 300
+or_sim <- replicate(R, {
+  s <- register[sample(nrow(register), n), ]
+  exp(coef(glm(survival ~ program * informal + ln_revenue,
+               family = binomial, data = s))["program"])
+})
+```
+
+`replicate(R, {...})` runs the code between braces `R` times: draw `r format(n, big.mark = ",")` firms, fit the logit, keep the program odds ratio. The same with a `for` loop: create an empty vector of length `R`, and in iteration `i` store the odds ratio in position `i`.
+
+```{r}
+#| label: sim-for
+set.seed(321)
+or_for <- numeric(R)
+for (i in 1:R) {
+  s <- register[sample(nrow(register), n), ]
+  or_for[i] <- exp(coef(glm(survival ~ program * informal + ln_revenue,
+                            family = binomial, data = s))["program"])
+}
+all.equal(unname(or_sim), or_for)
+```
+
+```{r}
+#| label: sim-plot
+#| fig-height: 3.4
+ggplot(data.frame(or = or_sim), aes(x = or)) +
+  geom_histogram(bins = 30, fill = accent, colour = "white") +
+  geom_vline(xintercept = or_pop, colour = dark, linewidth = 1) +
+  geom_vline(xintercept = or["program"], colour = amber, linewidth = 1, linetype = "dashed") +
+  labs(x = "Program odds ratio for formal firms, one per sample", y = "Samples")
+```
+
+::: reading
+1.  With the same seed both versions draw the same samples, and `all.equal()` returns `TRUE`.
+2.  In the register the program odds ratio for formal firms is `r num(or_pop, 3)` (black line). Across `r R` samples the estimates have a standard deviation of `r num(sd(or_sim), 3)`, and 95% of them lie between `r num(quantile(or_sim, 0.025), 2)` and `r num(quantile(or_sim, 0.975), 2)`.
+3.  The intern's sample gives `r num(or["program"], 3)` (amber dashed line), inside that spread. [A single evaluation is one draw from this histogram. The confidence interval of Step 4 is the estimate of how wide the histogram is.]{.key}
+:::
+
+::: case
+**Decision.** `r if (p3 < 0.05) "We reject" else "We do not reject"` $H_0: \beta_3 = 0$ at $\alpha = 0.05$ (p = `r format.pval(p3, digits = 2, eps = 0.001)`). The program effect differs between formal and informal firms. The program odds ratio is `r num(or["program"], 2)` for formal firms and `r num(or_informal, 2)` for informal firms, with an interval from `r num(ci_informal[1], 2)` to `r num(ci_informal[2], 2)`.
+
+------------------------------------------------------------------------
+
+**Reading for policy.** The program raises survival for both groups: `r pp(gain_formal)` percentage points for a typical formal shop and `r pp(gain_informal)` for a typical informal vendor. Informal firms gain less; the program does not harm them, so barring them has no support in these results. The lottery supports a causal reading of the program effect within each group. Formality was not assigned, so the interaction tells us who gains less, not why. The next step is a mixed-methods study: interviews with informal merchants on the application and disbursement process.
+:::
+
+## Optional. Classification table
+
+[Logit models]{.pill-coral} [Optional reading]{.pill-amber}
+
+::: question
+This section goes beyond what quizzes and project submissions evaluate. Read it to see how a logit model is used to classify cases.
+:::
+
+```{r}
+#| label: classification
+firms$p_hat <- fitted(logit)
+firms$pred  <- as.integer(firms$p_hat >= 0.5)
+tab <- table(predicted = firms$pred, observed = firms$survival)
+tab
+accuracy  <- sum(diag(tab)) / sum(tab)
+base_rate <- max(mean(firms$survival), 1 - mean(firms$survival))
+c(accuracy = accuracy, base_rate = base_rate)
+```
+
+::: reading
+1.  With a cut-off of 0.5 the model classifies `r pp(accuracy)`% of firms correctly. Predicting "closed" for every firm would already get `r pp(base_rate)`% right.
+2.  The evaluation question is about the program effect, not about predicting which firm closes. A modest hit rate does not weaken the estimates of Steps 3 to 5.
+:::
+
+## Practice questions
+
+1.  Add `owner_woman` to the model of Step 3. Report its odds ratio with its 95% interval and write one sentence on what it means for survival odds.
+2.  Repeat Step 5 for an informal vendor with the 25th percentile of informal revenue (`quantile(firms$revenue[firms$informal == 1], 0.25)`). Is the program gain in percentage points larger or smaller than for the median vendor? Use the S-curve to explain why.
+3.  Run Step 7 with `n <- 800`. What happens to the standard deviation of the simulated odds ratios? What does that mean for an evaluation with a quarter of the budget?
+4.  The intern wrote: "the interaction odds ratio means an informal business that receives the credit loses a third of its survival probability". Using the numbers of Steps 4 and 5, write a three-sentence correction.
+5.  Fit `glm(survival ~ program * informal + ln_revenue + sector, family = binomial, data = firms)`. Which sector is the reference category, and how do you read the odds ratio of `sectorManufacturing`?
+
+[Return to the topics overview](https://bsclcg.github.io/Data-Analysis/)

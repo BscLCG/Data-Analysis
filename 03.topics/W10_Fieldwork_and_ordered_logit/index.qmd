@@ -1,0 +1,43 @@
+---
+title: "W10. Fieldwork and ordered logit"
+subtitle: "Collecting the data, and modelling an ordered answer"
+---
+
+[Fieldwork and ordered logit]{.pill-section} [Week 10]{.pill-amber}
+
+::: task
+You are tasked with launching the survey of the course project and choosing a model for answers that come in ordered categories.
+:::
+
+::: topic-grid
+::: topic-card
+[Monday]{.week}
+
+### Launch of fieldwork
+
+Before the form goes out: the sample, the items and their reliability.
+
+[Week 8 page](../W08_Sampling_and_logit/index.qmd)
+:::
+
+::: topic-card
+[Wednesday]{.week}
+
+### Ordered logit
+
+One latent scale, several cut-points, and the proportional odds assumption.
+
+[Topic page](../W09_Instruments_and_logit_II/index.qmd#ordered-outcomes-one-latent-scale-several-cut-points)
+:::
+
+::: topic-card
+[Lab]{.week}
+
+### Ordered logit
+
+Does the Lenguaje Claro training raise citizen satisfaction?
+
+[Lab](labs/W3_labs_ordered_logit.qmd)
+:::
+
+:::

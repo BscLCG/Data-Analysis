@@ -3,30 +3,33 @@ project:
   output-dir: docs
   render:
     - index.qmd
-    - 03.topics/W1_Intro_and_research/index.qmd
-    - 03.topics/W2_EDA_and_Linear_Regression/index.qmd
-    - 03.topics/W2_Literature_Review/index.qmd
-    - 03.topics/W3_Logistic_Models/index.qmd
-    - 03.topics/W3_Use_of_Theory/index.qmd
-    - 03.topics/W4_Mixed_Methods/index.qmd
-    - 03.topics/W5_Sampling_and_Data_Collection/index.qmd
-    - 03.topics/W2_EDA_and_Linear_Regression/labs/W2_labs_eda_regression.qmd
-    - 03.topics/W3_Logistic_Models/labs/W3_labs_logit.qmd
-    - 03.topics/W3_Logistic_Models/labs/W3_labs_ordered_logit.qmd
-    - 03.topics/W3_Use_of_Theory/labs/W3_labs_mediation_moderation.qmd
-    - 03.topics/W4_Mixed_Methods/labs/W4_labs_joint_display.qmd
-    - 03.topics/W5_Sampling_and_Data_Collection/labs/W5_labs_instruments.qmd
-    - 03.topics/W5_Sampling_and_Data_Collection/labs/W5_labs_sample_size.qmd
+    - 03.topics/W01_Research_problem/index.qmd
+    - 03.topics/W02_Literature_and_EDA/index.qmd
+    - 03.topics/W02_Literature_and_EDA/literature_review.qmd
+    - 03.topics/W02_Literature_and_EDA/eda_regression.qmd
+    - 03.topics/W03_Theory_and_inference/index.qmd
+    - 03.topics/W04_Mixed_methods_and_GLM/index.qmd
+    - 03.topics/W06_Causal_roles_and_MLR/index.qmd
+    - 03.topics/W08_Sampling_and_logit/index.qmd
+    - 03.topics/W09_Instruments_and_logit_II/index.qmd
+    - 03.topics/W10_Fieldwork_and_ordered_logit/index.qmd
+    - 03.topics/W02_Literature_and_EDA/labs/W2_labs_eda_regression.qmd
+    - 03.topics/W09_Instruments_and_logit_II/labs/W3_labs_logit.qmd
+    - 03.topics/W10_Fieldwork_and_ordered_logit/labs/W3_labs_ordered_logit.qmd
+    - 03.topics/W06_Causal_roles_and_MLR/labs/W3_labs_mediation_moderation.qmd
+    - 03.topics/W04_Mixed_methods_and_GLM/labs/W4_labs_joint_display.qmd
+    - 03.topics/W08_Sampling_and_logit/labs/W5_labs_instruments.qmd
+    - 03.topics/W08_Sampling_and_logit/labs/W5_labs_sample_size.qmd
   resources:
-    - 03.topics/W2_EDA_and_Linear_Regression/labs/W2_labs_eda_regression.R
-    - 03.topics/W3_Logistic_Models/labs/W3_labs_logit.R
-    - 03.topics/W3_Logistic_Models/labs/W3_labs_ordered_logit.R
-    - 03.topics/W3_Use_of_Theory/labs/W3_labs_mediation_moderation.R
-    - 03.topics/W4_Mixed_Methods/labs/W4_labs_joint_display.R
-    - 03.topics/W5_Sampling_and_Data_Collection/labs/W5_labs_instruments.R
-    - 03.topics/W5_Sampling_and_Data_Collection/labs/W5_labs_sample_size.R
+    - 03.topics/W02_Literature_and_EDA/labs/W2_labs_eda_regression.R
+    - 03.topics/W09_Instruments_and_logit_II/labs/W3_labs_logit.R
+    - 03.topics/W10_Fieldwork_and_ordered_logit/labs/W3_labs_ordered_logit.R
+    - 03.topics/W06_Causal_roles_and_MLR/labs/W3_labs_mediation_moderation.R
+    - 03.topics/W04_Mixed_methods_and_GLM/labs/W4_labs_joint_display.R
+    - 03.topics/W08_Sampling_and_logit/labs/W5_labs_instruments.R
+    - 03.topics/W08_Sampling_and_logit/labs/W5_labs_sample_size.R
     - 03.topics/*/slides/*.pdf
-    - 03.topics/W3_Logistic_Models/interactive_alpha_beta_tradeoff.html
+    - 03.topics/W08_Sampling_and_logit/interactive_alpha_beta_tradeoff.html
     - 05.data/*
 
 website:
@@ -38,49 +41,55 @@ website:
         href: index.qmd
       - text: "Topics"
         menu:
-          - text: "W1. Research approaches, problems and questions"
-            href: 03.topics/W1_Intro_and_research/index.qmd
-          - text: "W2. EDA, regression and significance"
-            href: 03.topics/W2_EDA_and_Linear_Regression/index.qmd
-          - text: "W2. Reviewing the literature"
-            href: 03.topics/W2_Literature_Review/index.qmd
-          - text: "W3. Logit and ordered logit"
-            href: 03.topics/W3_Logistic_Models/index.qmd
-          - text: "W3. The use of theory"
-            href: 03.topics/W3_Use_of_Theory/index.qmd
-          - text: "W4. Mixed methods"
-            href: 03.topics/W4_Mixed_Methods/index.qmd
-          - text: "W5. Sampling, sample size and instruments"
-            href: 03.topics/W5_Sampling_and_Data_Collection/index.qmd
+          - text: "W01. Research problem"
+            href: 03.topics/W01_Research_problem/index.qmd
+          - text: "W02. Literature and EDA"
+            href: 03.topics/W02_Literature_and_EDA/index.qmd
+          - text: "W03. Theory and inference"
+            href: 03.topics/W03_Theory_and_inference/index.qmd
+          - text: "W04. Mixed methods and GLM"
+            href: 03.topics/W04_Mixed_methods_and_GLM/index.qmd
+          - text: "W06. Causal roles and multiple regression"
+            href: 03.topics/W06_Causal_roles_and_MLR/index.qmd
+          - text: "W08. Sampling and logit"
+            href: 03.topics/W08_Sampling_and_logit/index.qmd
+          - text: "W09. Instruments and logit II"
+            href: 03.topics/W09_Instruments_and_logit_II/index.qmd
+          - text: "W10. Fieldwork and ordered logit"
+            href: 03.topics/W10_Fieldwork_and_ordered_logit/index.qmd
       - text: "Labs"
         menu:
-          - text: "W2. EDA and multiple regression"
-            href: 03.topics/W2_EDA_and_Linear_Regression/labs/W2_labs_eda_regression.qmd
-          - text: "W3. Logit models"
-            href: 03.topics/W3_Logistic_Models/labs/W3_labs_logit.qmd
-          - text: "W3. Ordered logit"
-            href: 03.topics/W3_Logistic_Models/labs/W3_labs_ordered_logit.qmd
-          - text: "W3. Mediation and moderation"
-            href: 03.topics/W3_Use_of_Theory/labs/W3_labs_mediation_moderation.qmd
-          - text: "W4. Joint displays"
-            href: 03.topics/W4_Mixed_Methods/labs/W4_labs_joint_display.qmd
-          - text: "W5. Survey instruments"
-            href: 03.topics/W5_Sampling_and_Data_Collection/labs/W5_labs_instruments.qmd
-          - text: "W5. Sample size and power"
-            href: 03.topics/W5_Sampling_and_Data_Collection/labs/W5_labs_sample_size.qmd
+          - text: "W02. EDA and multiple regression"
+            href: 03.topics/W02_Literature_and_EDA/labs/W2_labs_eda_regression.qmd
+          - text: "W04. Joint displays"
+            href: 03.topics/W04_Mixed_methods_and_GLM/labs/W4_labs_joint_display.qmd
+          - text: "W06. Mediation and moderation"
+            href: 03.topics/W06_Causal_roles_and_MLR/labs/W3_labs_mediation_moderation.qmd
+          - text: "W08. Survey instruments"
+            href: 03.topics/W08_Sampling_and_logit/labs/W5_labs_instruments.qmd
+          - text: "W08. Sample size and power"
+            href: 03.topics/W08_Sampling_and_logit/labs/W5_labs_sample_size.qmd
+          - text: "W09. Logit models"
+            href: 03.topics/W09_Instruments_and_logit_II/labs/W3_labs_logit.qmd
+          - text: "W10. Ordered logit"
+            href: 03.topics/W10_Fieldwork_and_ordered_logit/labs/W3_labs_ordered_logit.qmd
       - text: "Interactive"
         menu:
-          - text: "W3. Alpha, beta and power"
-            href: 03.topics/W3_Logistic_Models/interactive_alpha_beta_tradeoff.html
+          - text: "W08. Alpha, beta and power"
+            href: 03.topics/W08_Sampling_and_logit/interactive_alpha_beta_tradeoff.html
   page-footer:
     left: "Data analysis · Universidad Externado de Colombia"
-    right: "Luis Carlos Guevara · 2026-II"
+    right: "Luis Carlos Guevara · 2027-I"
 
 format:
   html:
     theme: [cosmo, styles/course.scss]
     toc: true
     toc-title: "On this page"
+    grid:
+      body-width: 1500px
+      margin-width: 230px
+      sidebar-width: 40px
     code-copy: hover
     filters:
       - callouts.lua

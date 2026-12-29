@@ -7,7 +7,7 @@ toc: false
 ::: hero
 # Data analysis
 
-[Universidad Externado de Colombia · Faculty of Finance, Government and International Relations · 2026-II]{.hero-sub}
+[Universidad Externado de Colombia · Faculty of Finance, Government and International Relations · 2027-I]{.hero-sub}
 
 Research design and data analysis for public policy. Each method answers a question a public agency would ask, and the course project applies them to English self-efficacy in FIGRI. This site is the companion to the class: the ideas of each week with their equations in full, the animations used in the slides, the R labs and the interactive tools.
 :::
@@ -18,72 +18,83 @@ Research design and data analysis for public policy. Each method answers a quest
 ::: topic-card
 [Week 1]{.week}
 
-### Research approaches and questions
+### Research problem
 
 From a problem to a research question and a design. The Design of Analysis (DOA) of the course project.
 
-[Topic page](03.topics/W1_Intro_and_research/index.qmd)
+[Week page](03.topics/W01_Research_problem/index.qmd)
 :::
 
 ::: topic-card
 [Week 2]{.week}
 
-### EDA, regression and significance
+### Literature and EDA
 
-Exploring the data before modelling, holding other factors fixed, and what a p-value says.
+From a topic to a literature map, and exploring the data before modelling.
 
-[Topic page](03.topics/W2_EDA_and_Linear_Regression/index.qmd) · [Lab](03.topics/W2_EDA_and_Linear_Regression/labs/W2_labs_eda_regression.qmd)
-:::
-
-::: topic-card
-[Week 2]{.week}
-
-### Reviewing the literature
-
-From a topic to a review protocol, a search string, quality appraisal and a literature map.
-
-[Topic page](03.topics/W2_Literature_Review/index.qmd)
+[Week page](03.topics/W02_Literature_and_EDA/index.qmd) · [Lab](03.topics/W02_Literature_and_EDA/labs/W2_labs_eda_regression.qmd)
 :::
 
 ::: topic-card
 [Week 3]{.week}
 
-### Logit and ordered logit
+### Theory and inference
 
-Binary and ordered outcomes: odds, odds ratios, marginal effects and proportional odds.
+The role of each variable, mediation and moderation, and what a p-value says.
 
-[Topic page](03.topics/W3_Logistic_Models/index.qmd) · [Logit lab](03.topics/W3_Logistic_Models/labs/W3_labs_logit.qmd) · [Ordered logit lab](03.topics/W3_Logistic_Models/labs/W3_labs_ordered_logit.qmd)
-:::
-
-::: topic-card
-[Week 3]{.week}
-
-### Use of theory
-
-Mediation and moderation: through which channel, and for whom, a program works.
-
-[Topic page](03.topics/W3_Use_of_Theory/index.qmd) · [Lab](03.topics/W3_Use_of_Theory/labs/W3_labs_mediation_moderation.qmd)
+[Week page](03.topics/W03_Theory_and_inference/index.qmd)
 :::
 
 ::: topic-card
 [Week 4]{.week}
 
-### Mixed methods
+### Mixed methods and GLM
 
-Integrating a survey and interviews: designs and joint displays.
+Integrating a survey and interviews: designs and joint displays. One framework for every type of outcome.
 
-[Topic page](03.topics/W4_Mixed_Methods/index.qmd) · [Lab](03.topics/W4_Mixed_Methods/labs/W4_labs_joint_display.qmd)
+[Week page](03.topics/W04_Mixed_methods_and_GLM/index.qmd) · [Lab](03.topics/W04_Mixed_methods_and_GLM/labs/W4_labs_joint_display.qmd)
 :::
 
 ::: topic-card
-[Week 5]{.week}
+[Week 6]{.week}
 
-### Sampling and data collection
+### Causal roles and multiple regression
 
-Instruments, reliability, sample size and power.
+Which variables to control for, and what a slope says when others are held fixed.
 
-[Topic page](03.topics/W5_Sampling_and_Data_Collection/index.qmd) · [Instruments lab](03.topics/W5_Sampling_and_Data_Collection/labs/W5_labs_instruments.qmd) · [Sample size lab](03.topics/W5_Sampling_and_Data_Collection/labs/W5_labs_sample_size.qmd)
+[Week page](03.topics/W06_Causal_roles_and_MLR/index.qmd) · [Lab](03.topics/W06_Causal_roles_and_MLR/labs/W3_labs_mediation_moderation.qmd)
 :::
+
+::: topic-card
+[Week 8]{.week}
+
+### Sampling and logit
+
+Whom to survey and how many: sampling methods, sample size and power. A first model for a yes or no outcome.
+
+[Week page](03.topics/W08_Sampling_and_logit/index.qmd) · [Logit](03.topics/W09_Instruments_and_logit_II/index.qmd) · [Instruments lab](03.topics/W08_Sampling_and_logit/labs/W5_labs_instruments.qmd) · [Sample size lab](03.topics/W08_Sampling_and_logit/labs/W5_labs_sample_size.qmd)
+:::
+
+::: topic-card
+[Week 9]{.week}
+
+### Instruments and logit II
+
+Survey items that measure what they claim. Reading a logit through odds ratios and marginal effects.
+
+[Week page](03.topics/W09_Instruments_and_logit_II/index.qmd) · [Lab](03.topics/W09_Instruments_and_logit_II/labs/W3_labs_logit.qmd)
+:::
+
+::: topic-card
+[Week 10]{.week}
+
+### Fieldwork and ordered logit
+
+Launching the survey, and a model for ordered answers.
+
+[Week page](03.topics/W10_Fieldwork_and_ordered_logit/index.qmd) · [Lab](03.topics/W10_Fieldwork_and_ordered_logit/labs/W3_labs_ordered_logit.qmd)
+:::
+
 :::
 
 ## How to use this site
@@ -104,10 +115,10 @@ Download the repository and keep its folders: the labs read the data from `05.da
 
 | Week | Lab | Question |
 |:---|:---|:---|
-| W2 | [EDA and multiple linear regression](03.topics/W2_EDA_and_Linear_Regression/labs/W2_labs_eda_regression.qmd) | Is armed-group presence associated with the vote once other factors are held fixed? |
-| W3 | [Logit models](03.topics/W3_Logistic_Models/labs/W3_labs_logit.qmd) | Does the DNP micro-credit program keep informal businesses open? |
-| W3 | [Ordered logit](03.topics/W3_Logistic_Models/labs/W3_labs_ordered_logit.qmd) | Does the Lenguaje Claro training raise citizen satisfaction? |
-| W3 | [Mediation and moderation](03.topics/W3_Use_of_Theory/labs/W3_labs_mediation_moderation.qmd) | Does the conversation club raise speaking self-efficacy, through which channel and for whom? |
-| W4 | [Joint displays](03.topics/W4_Mixed_Methods/labs/W4_labs_joint_display.qmd) | Do the survey and the interviews tell the same story about English self-efficacy? |
-| W5 | [Survey instruments](03.topics/W5_Sampling_and_Data_Collection/labs/W5_labs_instruments.qmd) | Which item of the English self-efficacy scale should we rewrite before fieldwork? |
-| W5 | [Sample size and power](03.topics/W5_Sampling_and_Data_Collection/labs/W5_labs_sample_size.qmd) | How many citizens should the follow-up survey reach? |
+| W02 | [EDA and multiple linear regression](03.topics/W02_Literature_and_EDA/labs/W2_labs_eda_regression.qmd) | Is armed-group presence associated with the vote once other factors are held fixed? |
+| W04 | [Joint displays](03.topics/W04_Mixed_methods_and_GLM/labs/W4_labs_joint_display.qmd) | Do the survey and the interviews tell the same story about English self-efficacy? |
+| W06 | [Mediation and moderation](03.topics/W06_Causal_roles_and_MLR/labs/W3_labs_mediation_moderation.qmd) | Does the conversation club raise speaking self-efficacy, through which channel and for whom? |
+| W08 | [Survey instruments](03.topics/W08_Sampling_and_logit/labs/W5_labs_instruments.qmd) | Which item of the English self-efficacy scale should we rewrite before fieldwork? |
+| W08 | [Sample size and power](03.topics/W08_Sampling_and_logit/labs/W5_labs_sample_size.qmd) | How many citizens should the follow-up survey reach? |
+| W09 | [Logit models](03.topics/W09_Instruments_and_logit_II/labs/W3_labs_logit.qmd) | Does the DNP micro-credit program keep informal businesses open? |
+| W10 | [Ordered logit](03.topics/W10_Fieldwork_and_ordered_logit/labs/W3_labs_ordered_logit.qmd) | Does the Lenguaje Claro training raise citizen satisfaction? |
