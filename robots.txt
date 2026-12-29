@@ -1,1 +1,1 @@
-Sitemap: https://BscLCG.github.io/Data-Analysis/sitemap.xml
+Sitemap: https://bsclcg.github.io/Data-Analysis/sitemap.xml

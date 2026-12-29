@@ -1,75 +1,75 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://BscLCG.github.io/Data-Analysis/Labs/W13_Mediation/index.html</loc>
-    <lastmod>2026-07-10T22:27:23.027Z</lastmod>
+    <loc>https://bsclcg.github.io/Data-Analysis/03.topics/W08_Sampling_and_logit/labs/W5_labs_sample_size.html</loc>
+    <lastmod>2026-12-29T16:42:01.511Z</lastmod>
   </url>
   <url>
-    <loc>https://BscLCG.github.io/Data-Analysis/Labs/W4_Ordered_Logit/index.html</loc>
-    <lastmod>2026-07-10T22:27:22.993Z</lastmod>
+    <loc>https://bsclcg.github.io/Data-Analysis/03.topics/W04_Mixed_methods_and_GLM/labs/W4_labs_joint_display.html</loc>
+    <lastmod>2026-12-29T16:42:01.507Z</lastmod>
   </url>
   <url>
-    <loc>https://BscLCG.github.io/Data-Analysis/Topics/W14_1_Presentations/README.html</loc>
-    <lastmod>2026-05-29T01:02:36.887Z</lastmod>
+    <loc>https://bsclcg.github.io/Data-Analysis/03.topics/W10_Fieldwork_and_ordered_logit/labs/W3_labs_ordered_logit.html</loc>
+    <lastmod>2026-12-29T16:42:01.513Z</lastmod>
   </url>
   <url>
-    <loc>https://BscLCG.github.io/Data-Analysis/Topics/W9_1_Logit_Example/README.html</loc>
-    <lastmod>2026-05-29T01:02:36.897Z</lastmod>
+    <loc>https://bsclcg.github.io/Data-Analysis/03.topics/W02_Literature_and_EDA/labs/W2_labs_eda_regression.html</loc>
+    <lastmod>2026-12-29T16:42:01.506Z</lastmod>
   </url>
   <url>
-    <loc>https://BscLCG.github.io/Data-Analysis/Topics/W6_1_Sampling_and_Data_Collection/README.html</loc>
-    <lastmod>2026-05-29T01:02:36.895Z</lastmod>
+    <loc>https://bsclcg.github.io/Data-Analysis/03.topics/W09_Instruments_and_logit_II/index.html</loc>
+    <lastmod>2026-12-29T16:17:54.833Z</lastmod>
   </url>
   <url>
-    <loc>https://BscLCG.github.io/Data-Analysis/Topics/W4_2_Ordered_Logistic_Regression/README.html</loc>
-    <lastmod>2026-05-29T01:02:36.894Z</lastmod>
+    <loc>https://bsclcg.github.io/Data-Analysis/03.topics/W06_Causal_roles_and_MLR/index.html</loc>
+    <lastmod>2026-12-29T15:16:52.470Z</lastmod>
   </url>
   <url>
-    <loc>https://BscLCG.github.io/Data-Analysis/Topics/W3_2_Logistic_Regression/README.html</loc>
-    <lastmod>2026-05-29T01:02:36.893Z</lastmod>
+    <loc>https://bsclcg.github.io/Data-Analysis/03.topics/W03_Theory_and_inference/index.html</loc>
+    <lastmod>2026-12-29T16:17:54.831Z</lastmod>
   </url>
   <url>
-    <loc>https://BscLCG.github.io/Data-Analysis/Topics/W2_2_EDA_and_Linear_Regression/README.html</loc>
-    <lastmod>2026-05-29T01:02:36.890Z</lastmod>
+    <loc>https://bsclcg.github.io/Data-Analysis/03.topics/W02_Literature_and_EDA/literature_review.html</loc>
+    <lastmod>2026-12-29T16:17:54.830Z</lastmod>
   </url>
   <url>
-    <loc>https://BscLCG.github.io/Data-Analysis/Topics/W1_Intro_and_research/README.html</loc>
-    <lastmod>2026-05-29T01:02:36.888Z</lastmod>
+    <loc>https://bsclcg.github.io/Data-Analysis/03.topics/W01_Research_problem/index.html</loc>
+    <lastmod>2026-12-29T16:17:54.829Z</lastmod>
   </url>
   <url>
-    <loc>https://BscLCG.github.io/Data-Analysis/README.html</loc>
-    <lastmod>2026-05-29T01:18:44.958Z</lastmod>
+    <loc>https://bsclcg.github.io/Data-Analysis/index.html</loc>
+    <lastmod>2026-12-29T16:17:54.833Z</lastmod>
   </url>
   <url>
-    <loc>https://BscLCG.github.io/Data-Analysis/Topics/W2_1_Problem_and_Research_Questions/README.html</loc>
-    <lastmod>2026-05-29T01:02:36.889Z</lastmod>
+    <loc>https://bsclcg.github.io/Data-Analysis/03.topics/W02_Literature_and_EDA/index.html</loc>
+    <lastmod>2026-12-29T15:16:52.469Z</lastmod>
   </url>
   <url>
-    <loc>https://BscLCG.github.io/Data-Analysis/Topics/W3_1_Literature_Review/README.html</loc>
-    <lastmod>2026-05-29T01:02:36.891Z</lastmod>
+    <loc>https://bsclcg.github.io/Data-Analysis/03.topics/W02_Literature_and_EDA/eda_regression.html</loc>
+    <lastmod>2026-12-29T16:17:54.830Z</lastmod>
   </url>
   <url>
-    <loc>https://BscLCG.github.io/Data-Analysis/Topics/W4_1_Use_of_Theory/README.html</loc>
-    <lastmod>2026-05-29T01:02:36.893Z</lastmod>
+    <loc>https://bsclcg.github.io/Data-Analysis/03.topics/W04_Mixed_methods_and_GLM/index.html</loc>
+    <lastmod>2026-12-29T15:16:52.455Z</lastmod>
   </url>
   <url>
-    <loc>https://BscLCG.github.io/Data-Analysis/Topics/W5_1_Mixed_Methods/README.html</loc>
-    <lastmod>2026-05-29T01:02:36.895Z</lastmod>
+    <loc>https://bsclcg.github.io/Data-Analysis/03.topics/W08_Sampling_and_logit/index.html</loc>
+    <lastmod>2026-12-29T16:17:54.832Z</lastmod>
   </url>
   <url>
-    <loc>https://BscLCG.github.io/Data-Analysis/Topics/W8_1_Writing_and_Ethics/README.html</loc>
-    <lastmod>2026-05-29T01:02:36.897Z</lastmod>
+    <loc>https://bsclcg.github.io/Data-Analysis/03.topics/W10_Fieldwork_and_ordered_logit/index.html</loc>
+    <lastmod>2026-12-29T15:16:52.471Z</lastmod>
   </url>
   <url>
-    <loc>https://BscLCG.github.io/Data-Analysis/Topics/W13_1_Mediation/README.html</loc>
-    <lastmod>2026-05-29T01:02:36.887Z</lastmod>
+    <loc>https://bsclcg.github.io/Data-Analysis/03.topics/W09_Instruments_and_logit_II/labs/W3_labs_logit.html</loc>
+    <lastmod>2026-12-29T16:42:01.511Z</lastmod>
   </url>
   <url>
-    <loc>https://BscLCG.github.io/Data-Analysis/Labs/W3_Linear_Regression/index.html</loc>
-    <lastmod>2026-07-10T22:27:21.901Z</lastmod>
+    <loc>https://bsclcg.github.io/Data-Analysis/03.topics/W06_Causal_roles_and_MLR/labs/W3_labs_mediation_moderation.html</loc>
+    <lastmod>2026-12-29T16:42:01.509Z</lastmod>
   </url>
   <url>
-    <loc>https://BscLCG.github.io/Data-Analysis/Labs/W9_Logit_Example/index.html</loc>
-    <lastmod>2026-07-10T22:27:23.007Z</lastmod>
+    <loc>https://bsclcg.github.io/Data-Analysis/03.topics/W08_Sampling_and_logit/labs/W5_labs_instruments.html</loc>
+    <lastmod>2026-12-29T16:42:01.510Z</lastmod>
   </url>
 </urlset>

@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.8.26">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>W02. Reviewing the literature – Data analysis</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/axe/axe-check.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-587c61ba64f3a5504c4d52d930310e48.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-8bbeedcad6abac0b3bd7a3e1228871bc.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script type="module" src="../../site_libs/quarto-ojs/quarto-ojs-runtime.js"></script>
+<link href="../../site_libs/quarto-ojs/quarto-ojs.css" rel="stylesheet">
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">Data analysis</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-topics" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Topics</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-topics">    
+        <li>
+    <a class="dropdown-item" href="../../03.topics/W01_Research_problem/index.html">
+ <span class="dropdown-text">W01. Research problem</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../03.topics/W02_Literature_and_EDA/index.html">
+ <span class="dropdown-text">W02. Literature and EDA</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../03.topics/W03_Theory_and_inference/index.html">
+ <span class="dropdown-text">W03. Theory and inference</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../03.topics/W04_Mixed_methods_and_GLM/index.html">
+ <span class="dropdown-text">W04. Mixed methods and GLM</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../03.topics/W06_Causal_roles_and_MLR/index.html">
+ <span class="dropdown-text">W06. Causal roles and multiple regression</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../03.topics/W08_Sampling_and_logit/index.html">
+ <span class="dropdown-text">W08. Sampling and logit</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../03.topics/W09_Instruments_and_logit_II/index.html">
+ <span class="dropdown-text">W09. Instruments and logit II</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../03.topics/W10_Fieldwork_and_ordered_logit/index.html">
+ <span class="dropdown-text">W10. Fieldwork and ordered logit</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-labs" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Labs</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-labs">    
+        <li>
+    <a class="dropdown-item" href="../../03.topics/W02_Literature_and_EDA/labs/W2_labs_eda_regression.html">
+ <span class="dropdown-text">W02. EDA and multiple regression</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../03.topics/W04_Mixed_methods_and_GLM/labs/W4_labs_joint_display.html">
+ <span class="dropdown-text">W04. Joint displays</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../03.topics/W06_Causal_roles_and_MLR/labs/W3_labs_mediation_moderation.html">
+ <span class="dropdown-text">W06. Mediation and moderation</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../03.topics/W08_Sampling_and_logit/labs/W5_labs_instruments.html">
+ <span class="dropdown-text">W08. Survey instruments</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../03.topics/W08_Sampling_and_logit/labs/W5_labs_sample_size.html">
+ <span class="dropdown-text">W08. Sample size and power</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../03.topics/W09_Instruments_and_logit_II/labs/W3_labs_logit.html">
+ <span class="dropdown-text">W09. Logit models</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../03.topics/W10_Fieldwork_and_ordered_logit/labs/W3_labs_ordered_logit.html">
+ <span class="dropdown-text">W10. Ordered logit</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-interactive" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Interactive</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-interactive">    
+        <li>
+    <a class="dropdown-item" href="../../03.topics/W08_Sampling_and_logit/interactive_alpha_beta_tradeoff.html">
+ <span class="dropdown-text">W08. Alpha, beta and power</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#in-class-map-of-the-deck" id="toc-in-class-map-of-the-deck" class="nav-link active" data-scroll-target="#in-class-map-of-the-deck">In class: map of the deck</a></li>
+  <li><a href="#researchable-and-worth-researching" id="toc-researchable-and-worth-researching" class="nav-link" data-scroll-target="#researchable-and-worth-researching">1. Researchable and worth researching</a></li>
+  <li><a href="#what-the-review-is-for" id="toc-what-the-review-is-for" class="nav-link" data-scroll-target="#what-the-review-is-for">2. What the review is for</a></li>
+  <li><a href="#steps-1-to-3-protocol-and-search" id="toc-steps-1-to-3-protocol-and-search" class="nav-link" data-scroll-target="#steps-1-to-3-protocol-and-search">3. Steps 1 to 3: protocol and search</a></li>
+  <li><a href="#steps-4-and-5-screening-and-quality" id="toc-steps-4-and-5-screening-and-quality" class="nav-link" data-scroll-target="#steps-4-and-5-screening-and-quality">4. Steps 4 and 5: screening and quality</a></li>
+  <li><a href="#step-6-the-literature-map" id="toc-step-6-the-literature-map" class="nav-link" data-scroll-target="#step-6-the-literature-map">5. Step 6: the literature map</a></li>
+  <li><a href="#practice" id="toc-practice" class="nav-link" data-scroll-target="#practice">Practice</a></li>
+  <li><a href="#going-deeper" id="toc-going-deeper" class="nav-link" data-scroll-target="#going-deeper">Going deeper</a>
+  <ul class="collapse">
+  <li><a href="#a-reproducible-search-the-protocol-and-the-flow-of-records" id="toc-a-reproducible-search-the-protocol-and-the-flow-of-records" class="nav-link" data-scroll-target="#a-reproducible-search-the-protocol-and-the-flow-of-records">1. A reproducible search: the protocol and the flow of records</a></li>
+  <li><a href="#how-complete-is-a-search-recall-and-precision" id="toc-how-complete-is-a-search-recall-and-precision" class="nav-link" data-scroll-target="#how-complete-is-a-search-recall-and-precision">2. How complete is a search? Recall and precision</a></li>
+  <li><a href="#combining-studies-a-common-effect-size-and-a-weighted-average" id="toc-combining-studies-a-common-effect-size-and-a-weighted-average" class="nav-link" data-scroll-target="#combining-studies-a-common-effect-size-and-a-weighted-average">3. Combining studies: a common effect size and a weighted average</a></li>
+  <li><a href="#the-literature-you-find-is-already-biased-publication-bias" id="toc-the-literature-you-find-is-already-biased-publication-bias" class="nav-link" data-scroll-target="#the-literature-you-find-is-already-biased-publication-bias">4. The literature you find is already biased: publication bias</a></li>
+  </ul></li>
+  <li><a href="#readings" id="toc-readings" class="nav-link" data-scroll-target="#readings">Readings</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">W02. Reviewing the literature</h1>
+<p class="subtitle lead">From a topic to a map of what is known, and where your study fits</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><span class="pill-section">Literature review</span> <span class="pill-amber">Week 2</span></p>
+<div class="materials">
+<p><a href="slides/W2_literature_review.pdf">Slides (PDF)</a> <a href="#going-deeper">Going deeper</a> <a href="#readings">Readings</a></p>
+</div>
+<div class="task">
+<p>You are tasked with finding, selecting and organizing what is already known about English self-efficacy among university students, so that the course project asks a question that adds to it.</p>
+</div>
+<p><strong>By the end of this page you can:</strong> judge whether a topic is researchable and worth researching; say what a literature review is for; organize it differently for quantitative, qualitative and mixed studies; write a review protocol and a search string; screen and appraise studies; and draw a literature map. This topic has no lab: the examples use the course project.</p>
+<section id="in-class-map-of-the-deck" class="level2">
+<h2 class="anchored" data-anchor-id="in-class-map-of-the-deck">In class: map of the deck</h2>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Block</th>
+<th>Slides</th>
+<th>What the deck does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>The topic</td>
+<td><a href="slides/W2_literature_review.pdf#page=2">2 to 4</a></td>
+<td>Is the topic researchable, and should it be studied?</td>
+</tr>
+<tr class="even">
+<td>Purpose and sources</td>
+<td><a href="slides/W2_literature_review.pdf#page=5">5 to 6</a></td>
+<td>What a review is for and what it includes</td>
+</tr>
+<tr class="odd">
+<td>Organization</td>
+<td><a href="slides/W2_literature_review.pdf#page=7">7 to 11</a></td>
+<td>General forms, and the structure for qualitative, quantitative and mixed studies</td>
+</tr>
+<tr class="even">
+<td>Steps</td>
+<td><a href="slides/W2_literature_review.pdf#page=12">12 to 18</a></td>
+<td>Protocol, search, prioritization and quality appraisal</td>
+</tr>
+<tr class="odd">
+<td>Literature map</td>
+<td><a href="slides/W2_literature_review.pdf#page=19">19 to 21</a></td>
+<td>Set-based and hierarchical maps</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="researchable-and-worth-researching" class="level2">
+<h2 class="anchored" data-anchor-id="researchable-and-worth-researching">1. Researchable and worth researching</h2>
+<p>The deck separates two questions about a topic (slides 2 to 4). Researchable: can you get the participants, data and time to study it? Worth researching: does it add to knowledge, replicate a result in a new population, give voice to people not studied, or inform a decision? English self-efficacy in FIGRI passes both: students are reachable, scales exist, and the Faculty must decide how to support English learning.</p>
+<div class="callout callout-style-default callout-warning callout-titled" title="Common mistake">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Common mistake
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Choosing a topic that is worth researching but not researchable in a semester, such as the long-run effect of English on careers. Narrow it until the data are within reach.</p>
+</div>
+</div>
+</section>
+<section id="what-the-review-is-for" class="level2">
+<h2 class="anchored" data-anchor-id="what-the-review-is-for">2. What the review is for</h2>
+<p>A review shares the results of related studies, connects your study to the ongoing conversation, and gives a benchmark to compare your results with (slide 5). It is not a summary of everything you read. Each paragraph should answer one question: what is known about this part of my problem, how was it measured, and what is missing?</p>
+<p>The structure depends on the approach (slides 9 to 11):</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Approach</th>
+<th>Where the literature goes</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Quantitative</td>
+<td>Up front, organized around the variables</td>
+<td>Justifies the question, the hypotheses and the measures</td>
+</tr>
+<tr class="even">
+<td>Qualitative</td>
+<td>Lighter at the start; returns in the discussion</td>
+<td>Frames the problem without imposing categories on the participants</td>
+</tr>
+<tr class="odd">
+<td>Mixed</td>
+<td>Depends on the design</td>
+<td>Frames both strands and the point where they meet</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="steps-1-to-3-protocol-and-search" class="level2">
+<h2 class="anchored" data-anchor-id="steps-1-to-3-protocol-and-search">3. Steps 1 to 3: protocol and search</h2>
+<p>The protocol is to a review what a design is to a study (slide 14): it fixes the question, the sources, the search terms and the inclusion criteria before searching, so that the result does not depend on what you happened to find first.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Protocol item</th>
+<th>For the project</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Question</td>
+<td>What is known about the level and correlates of English-speaking self-efficacy among university students?</td>
+</tr>
+<tr class="even">
+<td>Databases</td>
+<td>Scopus, Web of Science, ERIC, Google Scholar for grey literature</td>
+</tr>
+<tr class="odd">
+<td>Inclusion</td>
+<td>Empirical studies, university students, English as a foreign language, a self-efficacy measure, 2005 onwards</td>
+</tr>
+<tr class="even">
+<td>Exclusion</td>
+<td>School children, English as a first language, no self-efficacy measure</td>
+</tr>
+</tbody>
+</table>
+<p>A search string combines synonyms within a concept with OR, and concepts with AND (slide 15). Build one:</p>
+<div class="cell">
+<details class="code-fold hidden">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb1" data-startfrom="73" data-source-offset="-0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 72;"><span id="cb1-73"><a href="#cb1-73" aria-hidden="true" tabindex="-1"></a>viewof c1 <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">text</span>({<span class="dt">label</span><span class="op">:</span> <span class="st">"Concept 1 (synonyms, comma separated)"</span><span class="op">,</span> <span class="dt">value</span><span class="op">:</span> <span class="st">"self-efficacy, self efficacy, perceived competence"</span><span class="op">,</span> <span class="dt">width</span><span class="op">:</span> <span class="dv">420</span>})</span>
+<span id="cb1-74"><a href="#cb1-74" aria-hidden="true" tabindex="-1"></a>viewof c2 <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">text</span>({<span class="dt">label</span><span class="op">:</span> <span class="st">"Concept 2"</span><span class="op">,</span> <span class="dt">value</span><span class="op">:</span> <span class="st">"English as a foreign language, EFL, English speaking, foreign language"</span><span class="op">,</span> <span class="dt">width</span><span class="op">:</span> <span class="dv">420</span>})</span>
+<span id="cb1-75"><a href="#cb1-75" aria-hidden="true" tabindex="-1"></a>viewof c3 <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">text</span>({<span class="dt">label</span><span class="op">:</span> <span class="st">"Concept 3"</span><span class="op">,</span> <span class="dt">value</span><span class="op">:</span> <span class="st">"university students, undergraduate*, higher education"</span><span class="op">,</span> <span class="dt">width</span><span class="op">:</span> <span class="dv">420</span>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-1-1" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-1-2" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-1-3" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+</div>
+<div class="cell">
+<details class="code-fold hidden">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb2" data-startfrom="80" data-source-offset="-0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 79;"><span id="cb2-80"><a href="#cb2-80" aria-hidden="true" tabindex="-1"></a>group <span class="op">=</span> s <span class="kw">=&gt;</span> { <span class="kw">const</span> t <span class="op">=</span> s<span class="op">.</span><span class="fu">split</span>(<span class="st">","</span>)<span class="op">.</span><span class="fu">map</span>(x <span class="kw">=&gt;</span> x<span class="op">.</span><span class="fu">trim</span>())<span class="op">.</span><span class="fu">filter</span>(x <span class="kw">=&gt;</span> x<span class="op">.</span><span class="at">length</span>)<span class="op">;</span> <span class="cf">return</span> t<span class="op">.</span><span class="at">length</span> <span class="op">?</span> <span class="st">"("</span> <span class="op">+</span> t<span class="op">.</span><span class="fu">map</span>(x <span class="kw">=&gt;</span> x<span class="op">.</span><span class="fu">includes</span>(<span class="st">" "</span>) <span class="op">?</span> <span class="vs">`"</span><span class="sc">${</span>x<span class="sc">}</span><span class="vs">"`</span> <span class="op">:</span> x)<span class="op">.</span><span class="fu">join</span>(<span class="st">" OR "</span>) <span class="op">+</span> <span class="st">")"</span> <span class="op">:</span> <span class="kw">null</span> }</span>
+<span id="cb2-81"><a href="#cb2-81" aria-hidden="true" tabindex="-1"></a>query <span class="op">=</span> [c1<span class="op">,</span> c2<span class="op">,</span> c3]<span class="op">.</span><span class="fu">map</span>(group)<span class="op">.</span><span class="fu">filter</span>(x <span class="kw">=&gt;</span> x)<span class="op">.</span><span class="fu">join</span>(<span class="st">" AND "</span>)</span>
+<span id="cb2-82"><a href="#cb2-82" aria-hidden="true" tabindex="-1"></a><span class="fu">html</span><span class="vs">`&lt;div class="reading"&gt;&lt;span class="key"&gt;Search string&lt;/span&gt;&lt;br&gt;&lt;code style="white-space: normal"&gt;</span><span class="sc">${</span>query<span class="sc">}</span><span class="vs">&lt;/code&gt;&lt;br&gt;Phrases go in quotes; the asterisk finds word endings (undergraduate, undergraduates). Paste it into the advanced search of Scopus or Web of Science and record the date and the number of results in your protocol.&lt;/div&gt;`</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-2-1" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-2-2" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-2-3" data-nodetype="expression">
+
+</div>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-warning callout-titled" title="Common mistake">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Common mistake
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Searching with the words of your own question only. Use a thesaurus such as the ERIC descriptors, and read the keywords of the first good papers you find: other fields may call your concept “perceived competence” or “foreign language anxiety”.</p>
+</div>
+</div>
+</section>
+<section id="steps-4-and-5-screening-and-quality" class="level2">
+<h2 class="anchored" data-anchor-id="steps-4-and-5-screening-and-quality">4. Steps 4 and 5: screening and quality</h2>
+<p>Screen in two passes (slides 17 to 18): titles and abstracts against the inclusion criteria, then full texts. Record how many studies you drop at each pass and why. Then appraise each study you keep:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Question</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Is the sample described and comparable to FIGRI students?</td>
+<td>External validity: can the result travel to your population?</td>
+</tr>
+<tr class="even">
+<td>Is self-efficacy measured with a validated scale, and which?</td>
+<td>Construct validity: are studies measuring the same thing?</td>
+</tr>
+<tr class="odd">
+<td>Does the design support the claim (association or effect)?</td>
+<td>Internal validity: is a correlation being read as a cause?</td>
+</tr>
+<tr class="even">
+<td>Are the effect sizes reported, not only p-values?</td>
+<td>You need magnitudes to compare and to plan your sample</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="step-6-the-literature-map" class="level2">
+<h2 class="anchored" data-anchor-id="step-6-the-literature-map">5. Step 6: the literature map</h2>
+<p>A literature map organizes studies visually (slides 19 to 21). A hierarchical map runs from the broad topic down to the gap your study fills:</p>
+<div class="cell">
+<details class="code-fold hidden">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb3" data-startfrom="105" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 104;"><span id="cb3-105"><a href="#cb3-105" aria-hidden="true" tabindex="-1"></a><span class="fu">html</span><span class="vs">`&lt;div style="font-family: Aptos, sans-serif; line-height: 1.5; border-left: 4px solid #D73632; padding: 8px 14px; background: #FDF2F2"&gt;</span></span>
+<span id="cb3-106"><a href="#cb3-106" aria-hidden="true" tabindex="-1"></a><span class="vs">&lt;b&gt;Self-efficacy (Bandura)&lt;/b&gt;&lt;br&gt;</span></span>
+<span id="cb3-107"><a href="#cb3-107" aria-hidden="true" tabindex="-1"></a><span class="vs">&amp;nbsp;&amp;nbsp;├─ Sources: mastery experiences, vicarious experiences, verbal persuasion, emotional states&lt;br&gt;</span></span>
+<span id="cb3-108"><a href="#cb3-108" aria-hidden="true" tabindex="-1"></a><span class="vs">&amp;nbsp;&amp;nbsp;└─ Self-efficacy in foreign language learning&lt;br&gt;</span></span>
+<span id="cb3-109"><a href="#cb3-109" aria-hidden="true" tabindex="-1"></a><span class="vs">&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;├─ By skill: reading, listening, speaking, writing&lt;br&gt;</span></span>
+<span id="cb3-110"><a href="#cb3-110" aria-hidden="true" tabindex="-1"></a><span class="vs">&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;├─ Correlates: anxiety, exposure, prior schooling&lt;br&gt;</span></span>
+<span id="cb3-111"><a href="#cb3-111" aria-hidden="true" tabindex="-1"></a><span class="vs">&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;└─ Interventions: conversation practice, feedback&lt;br&gt;</span></span>
+<span id="cb3-112"><a href="#cb3-112" aria-hidden="true" tabindex="-1"></a><span class="vs">&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;└─ &lt;span class="key"&gt;Gap:&lt;/span&gt; speaking self-efficacy among Colombian undergraduates in non-language programs</span></span>
+<span id="cb3-113"><a href="#cb3-113" aria-hidden="true" tabindex="-1"></a><span class="vs">&lt;/div&gt;`</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="ojs-cell-3" data-nodetype="expression">
+
+</div>
+</div>
+</div>
+<div class="reading">
+<p>The map shows the reader, and you, where your study sits: which theory it uses, which branch of evidence it extends, and what is missing. A set-based map groups studies into overlapping themes instead, which suits a topic where the literatures of several fields meet.</p>
+</div>
+</section>
+<section id="practice" class="level2">
+<h2 class="anchored" data-anchor-id="practice">Practice</h2>
+<div class="question">
+<ol type="1">
+<li>Is “the effect of English on the diplomatic careers of FIGRI graduates” researchable in one semester? Narrow it.</li>
+<li>Write a search string for the conversation club question: club or speaking practice, self-efficacy, university students.</li>
+<li>A study reports p &lt; 0.05 for the association between anxiety and self-efficacy, with 30 students from one class and no scale reported. List its weaknesses.</li>
+<li>Where would the literature review go in a qualitative study of how students experience speaking in class, and why?</li>
+</ol>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled" title="Answers">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answers
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>Not in a semester: careers take years. For example: “How do final-year FIGRI students assess their readiness to use English at work?”</li>
+<li><code>("conversation club" OR "speaking practice" OR "conversation practice") AND (self-efficacy OR "self efficacy") AND ("university students" OR undergraduate*)</code>.</li>
+<li>A small, non-random sample from one class limits generalization; without a validated scale we cannot know what was measured; and no effect size is reported.</li>
+<li>Light at the start, to frame the problem, and mostly in the discussion, so that the categories come from the participants rather than from previous studies.</li>
+</ol>
+</div>
+</div>
+</div>
+</section>
+<section id="going-deeper" class="level2">
+<h2 class="anchored" data-anchor-id="going-deeper">Going deeper</h2>
+<p>The sections above showed how to plan, search, screen and map a review. This part goes into what makes a review trustworthy: a search that can be reproduced and whose completeness can be judged, a way to combine the numbers of different studies, and the bias that the published literature carries before you read it. It follows Xiao and Watson (2019) and Creswell and Creswell (2023), chapter 2. The numerical examples use illustrative studies, labelled as such; they are not real results.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>num <span class="ot">&lt;-</span> <span class="cf">function</span>(x, <span class="at">d =</span> <span class="dv">2</span>) <span class="fu">formatC</span>(<span class="fu">unname</span>(x), <span class="at">format =</span> <span class="st">"f"</span>, <span class="at">digits =</span> d, <span class="at">big.mark =</span> <span class="st">","</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<section id="a-reproducible-search-the-protocol-and-the-flow-of-records" class="level3">
+<h3 class="anchored" data-anchor-id="a-reproducible-search-the-protocol-and-the-flow-of-records">1. A reproducible search: the protocol and the flow of records</h3>
+<p><strong>Why it matters here.</strong> Section 3 introduced the protocol. Its purpose is that another researcher could repeat your search and reach the same studies, and that a reader can see what was excluded and why. Without that, a review is a selection whose criteria are invisible.</p>
+<p><strong>What a protocol fixes in advance.</strong> The question, in terms of population, exposure or intervention, comparison and outcome. The databases and the date of each search. The exact search strings. The inclusion and exclusion criteria, written so that two people would classify the same study in the same way. The data to extract from each study, and how its quality will be appraised.</p>
+<p><strong>The flow of records.</strong> Every review loses records at each stage, and reporting the counts with the reasons is part of the result. An illustrative flow for the project:</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>flow <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">stage =</span> <span class="fu">c</span>(<span class="st">"Records found (Scopus, WoS, ERIC)"</span>, <span class="st">"After removing duplicates"</span>, <span class="st">"After title and abstract screening"</span>,</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>            <span class="st">"Full texts assessed"</span>, <span class="st">"Included in the review"</span>),</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">records =</span> <span class="fu">c</span>(<span class="dv">642</span>, <span class="dv">455</span>, <span class="dv">61</span>, <span class="dv">58</span>, <span class="dv">23</span>))</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>flow<span class="sc">$</span>lost <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="cn">NA</span>, <span class="sc">-</span><span class="fu">diff</span>(flow<span class="sc">$</span>records))</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>flow<span class="sc">$</span>reason <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">""</span>, <span class="st">"Duplicates across databases"</span>, <span class="st">"Not university students, or no self-efficacy measure"</span>,</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>                 <span class="st">"Full text not available"</span>, <span class="st">"School samples (12), English as first language (9), no speaking measure (14)"</span>)</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>flow</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>                               stage records lost
+1  Records found (Scopus, WoS, ERIC)     642   NA
+2          After removing duplicates     455  187
+3 After title and abstract screening      61  394
+4                Full texts assessed      58    3
+5             Included in the review      23   35
+                                                                        reason
+1                                                                             
+2                                                  Duplicates across databases
+3                         Not university students, or no self-efficacy measure
+4                                                      Full text not available
+5 School samples (12), English as first language (9), no speaking measure (14)</code></pre>
+</div>
+</div>
+<div class="reading">
+<p>Of 642 records, 23 studies end up in the review. The large drop at the title and abstract stage is normal: search strings are deliberately broad. What matters is that each exclusion has a stated reason tied to a criterion of the protocol, so that a reader who disagrees with a criterion can see exactly which studies it removed. Two reviewers screening independently, and reporting how often they agreed, make the screening itself checkable.</p>
+</div>
+</section>
+<section id="how-complete-is-a-search-recall-and-precision" class="level3">
+<h3 class="anchored" data-anchor-id="how-complete-is-a-search-recall-and-precision">2. How complete is a search? Recall and precision</h3>
+<p><strong>Why it matters here.</strong> Section 3 built a search string with OR within concepts and AND between them. Each choice trades two kinds of error: missing relevant studies, and drowning in irrelevant ones.</p>
+<p><strong>The two measures.</strong> If the database contains <span class="math inline">\(R\)</span> relevant studies and your search returns <span class="math inline">\(S\)</span> records, of which <span class="math inline">\(s\)</span> are relevant: <span class="math display">\[
+\text{recall} = \frac{s}{R}, \qquad \text{precision} = \frac{s}{S}
+\]</span> Adding synonyms with OR raises recall and lowers precision; adding a concept with AND does the opposite. A review must favour recall, because a missed study cannot be screened, while an irrelevant one costs only reading time.</p>
+<p><strong>Estimating recall with a gold set.</strong> <span class="math inline">\(R\)</span> is unknown, but you can approximate recall: before searching, list studies you already know are relevant (from a previous review or from experts), then check how many of them the search finds. If it finds 9 of 10 known studies, its recall is about 90%; if it finds 5, the string is missing synonyms, and the missing studies show which.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>strings <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">search =</span> <span class="fu">c</span>(<span class="st">"self-efficacy AND speaking AND university"</span>, <span class="st">"(self-efficacy OR confidence) AND (speaking OR oral) AND (university OR undergraduate*)"</span>,</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>             <span class="st">"(self-efficacy OR confidence OR </span><span class="sc">\"</span><span class="st">perceived competence</span><span class="sc">\"</span><span class="st">) AND (speaking OR oral OR EFL) AND (university OR undergraduate* OR </span><span class="sc">\"</span><span class="st">higher education</span><span class="sc">\"</span><span class="st">)"</span>),</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">records =</span> <span class="fu">c</span>(<span class="dv">48</span>, <span class="dv">310</span>, <span class="dv">640</span>), <span class="at">relevant_found =</span> <span class="fu">c</span>(<span class="dv">9</span>, <span class="dv">19</span>, <span class="dv">23</span>), <span class="at">gold_found =</span> <span class="fu">c</span>(<span class="dv">5</span>, <span class="dv">8</span>, <span class="dv">10</span>))</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>strings<span class="sc">$</span>precision <span class="ot">&lt;-</span> <span class="fu">round</span>(strings<span class="sc">$</span>relevant_found <span class="sc">/</span> strings<span class="sc">$</span>records, <span class="dv">3</span>)</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>strings<span class="sc">$</span>recall_gold_set <span class="ot">&lt;-</span> strings<span class="sc">$</span>gold_found <span class="sc">/</span> <span class="dv">10</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>strings[, <span class="fu">c</span>(<span class="st">"records"</span>, <span class="st">"precision"</span>, <span class="st">"recall_gold_set"</span>)]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>  records precision recall_gold_set
+1      48     0.188             0.5
+2     310     0.061             0.8
+3     640     0.036             1.0</code></pre>
+</div>
+</div>
+<div class="reading">
+<p>In this illustrative comparison, the narrowest string returns few records and has the highest precision (19% of its records are relevant), but it finds only half of the ten known studies. The broadest finds all ten at the cost of reading 640 records. The gold set turns “is my search good enough?” into a number you can report.</p>
+</div>
+</section>
+<section id="combining-studies-a-common-effect-size-and-a-weighted-average" class="level3">
+<h3 class="anchored" data-anchor-id="combining-studies-a-common-effect-size-and-a-weighted-average">3. Combining studies: a common effect size and a weighted average</h3>
+<p><strong>Why it matters here.</strong> A review often ends with “most studies find a positive association”. That sentence ignores how large the effects are and how precise each study is. When studies report comparable quantities, they can be combined.</p>
+<p><strong>A common scale.</strong> Studies of a difference between groups usually report means and standard deviations on different scales. The standardized mean difference puts them on one: <span class="math display">\[
+d = \frac{\bar y_1 - \bar y_2}{s_p}, \qquad s_p = \sqrt{\frac{(n_1-1)s_1^2 + (n_2-1)s_2^2}{n_1 + n_2 - 2}}, \qquad \mathrm{Var}(d) \approx \frac{n_1 + n_2}{n_1 n_2} + \frac{d^2}{2(n_1 + n_2)}
+\]</span> <span class="math inline">\(d\)</span> is the difference in standard deviations. Its variance shrinks with the sample sizes.</p>
+<p><strong>The weighted average.</strong> Weight each study by the inverse of its variance, so that precise studies count more: <span class="math display">\[
+\hat\theta = \frac{\sum_i w_i d_i}{\sum_i w_i}, \qquad w_i = \frac{1}{\mathrm{Var}(d_i)}, \qquad se(\hat\theta) = \frac{1}{\sqrt{\sum_i w_i}}
+\]</span></p>
+<p><strong>Do the studies agree?</strong> Cochran’s <span class="math inline">\(Q = \sum_i w_i (d_i - \hat\theta)^2\)</span> compares the spread of the effects with what sampling error alone would produce, and <span class="math inline">\(I^2 = \max(0, (Q - (k-1))/Q)\)</span> is the share of the spread due to real differences between studies.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>st <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">study =</span> <span class="fu">paste</span>(<span class="st">"Study"</span>, LETTERS[<span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>]),          <span class="co"># illustrative studies, not real results</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">m1 =</span> <span class="fu">c</span>(<span class="fl">3.6</span>, <span class="fl">3.4</span>, <span class="fl">3.9</span>, <span class="fl">3.5</span>, <span class="fl">3.3</span>, <span class="fl">3.8</span>), <span class="at">m2 =</span> <span class="fu">c</span>(<span class="fl">3.2</span>, <span class="fl">3.3</span>, <span class="fl">3.2</span>, <span class="fl">3.1</span>, <span class="fl">3.2</span>, <span class="fl">3.3</span>),</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">s1 =</span> <span class="fu">c</span>(<span class="fl">0.8</span>, <span class="fl">0.9</span>, <span class="fl">0.7</span>, <span class="fl">0.8</span>, <span class="fl">1.0</span>, <span class="fl">0.9</span>), <span class="at">s2 =</span> <span class="fu">c</span>(<span class="fl">0.8</span>, <span class="fl">0.9</span>, <span class="fl">0.8</span>, <span class="fl">0.9</span>, <span class="fl">1.0</span>, <span class="fl">0.8</span>),</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">n1 =</span> <span class="fu">c</span>(<span class="dv">40</span>, <span class="dv">120</span>, <span class="dv">35</span>, <span class="dv">80</span>, <span class="dv">200</span>, <span class="dv">60</span>), <span class="at">n2 =</span> <span class="fu">c</span>(<span class="dv">40</span>, <span class="dv">115</span>, <span class="dv">30</span>, <span class="dv">85</span>, <span class="dv">210</span>, <span class="dv">55</span>))</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>st<span class="sc">$</span>sp <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(((st<span class="sc">$</span>n1 <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> st<span class="sc">$</span>s1<span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> (st<span class="sc">$</span>n2 <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> st<span class="sc">$</span>s2<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> (st<span class="sc">$</span>n1 <span class="sc">+</span> st<span class="sc">$</span>n2 <span class="sc">-</span> <span class="dv">2</span>))</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>st<span class="sc">$</span>d  <span class="ot">&lt;-</span> (st<span class="sc">$</span>m1 <span class="sc">-</span> st<span class="sc">$</span>m2) <span class="sc">/</span> st<span class="sc">$</span>sp</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>st<span class="sc">$</span>v  <span class="ot">&lt;-</span> (st<span class="sc">$</span>n1 <span class="sc">+</span> st<span class="sc">$</span>n2) <span class="sc">/</span> (st<span class="sc">$</span>n1 <span class="sc">*</span> st<span class="sc">$</span>n2) <span class="sc">+</span> st<span class="sc">$</span>d<span class="sc">^</span><span class="dv">2</span> <span class="sc">/</span> (<span class="dv">2</span> <span class="sc">*</span> (st<span class="sc">$</span>n1 <span class="sc">+</span> st<span class="sc">$</span>n2))</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>w <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">/</span> st<span class="sc">$</span>v; theta <span class="ot">&lt;-</span> <span class="fu">sum</span>(w <span class="sc">*</span> st<span class="sc">$</span>d) <span class="sc">/</span> <span class="fu">sum</span>(w); se_t <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">/</span> <span class="fu">sqrt</span>(<span class="fu">sum</span>(w))</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>Q <span class="ot">&lt;-</span> <span class="fu">sum</span>(w <span class="sc">*</span> (st<span class="sc">$</span>d <span class="sc">-</span> theta)<span class="sc">^</span><span class="dv">2</span>); I2 <span class="ot">&lt;-</span> <span class="fu">max</span>(<span class="dv">0</span>, (Q <span class="sc">-</span> (<span class="fu">nrow</span>(st) <span class="sc">-</span> <span class="dv">1</span>)) <span class="sc">/</span> Q)</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(st[, <span class="fu">c</span>(<span class="st">"n1"</span>, <span class="st">"n2"</span>, <span class="st">"d"</span>, <span class="st">"v"</span>)], <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>   n1  n2     d     v
+1  40  40 0.500 0.052
+2 120 115 0.111 0.017
+3  35  30 0.936 0.069
+4  80  85 0.469 0.025
+5 200 210 0.100 0.010
+6  60  55 0.586 0.036</code></pre>
+</div>
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">pooled_d =</span> theta, <span class="at">se =</span> se_t, <span class="at">lower =</span> theta <span class="sc">-</span> <span class="fl">1.96</span> <span class="sc">*</span> se_t, <span class="at">upper =</span> theta <span class="sc">+</span> <span class="fl">1.96</span> <span class="sc">*</span> se_t, <span class="at">Q =</span> Q, <span class="at">I2 =</span> I2, <span class="at">unweighted_mean_d =</span> <span class="fu">mean</span>(st<span class="sc">$</span>d))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>         pooled_d                se             lower             upper 
+       0.28570571        0.06171736        0.16473969        0.40667173 
+                Q                I2 unweighted_mean_d 
+      16.19372269        0.69123838        0.45032643 </code></pre>
+</div>
+</div>
+<div class="reading">
+<p>In this illustrative set, conversation practice is associated with speaking self-efficacy about 0.29 standard deviations higher, with a 95% interval of [0.16, 0.41]. The two small studies with large effects pull the unweighted mean up to 0.45; weighting by precision gives the large studies their due. <span class="math inline">\(I^2\)</span> = 69% says how much of the spread between studies reflects real differences, which the review should then try to explain (different populations, measures or intensities of practice).</p>
+</div>
+</section>
+<section id="the-literature-you-find-is-already-biased-publication-bias" class="level3">
+<h3 class="anchored" data-anchor-id="the-literature-you-find-is-already-biased-publication-bias">4. The literature you find is already biased: publication bias</h3>
+<p><strong>Why it matters here.</strong> A review can be flawless in its search and still mislead, if the studies that exist in print are not a fair sample of the studies that were done. Studies with significant results are more likely to be published, a selection that links this week to the p-values of week 3.</p>
+<p><strong>A simulation.</strong> Suppose many small studies estimate an effect whose true size is modest, <span class="math inline">\(d\)</span> = 0.15. Studies with <span class="math inline">\(p &lt; 0.05\)</span> are always published; the rest are published only 20% of the time.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>k <span class="ot">&lt;-</span> <span class="dv">400</span>; n <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="dv">20</span><span class="sc">:</span><span class="dv">200</span>, k, <span class="at">replace =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>se_d <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(<span class="dv">2</span> <span class="sc">/</span> n); d_obs <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(k, <span class="fl">0.15</span>, se_d)</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="dv">2</span> <span class="sc">*</span> <span class="fu">pnorm</span>(<span class="sc">-</span><span class="fu">abs</span>(d_obs <span class="sc">/</span> se_d))</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>published <span class="ot">&lt;-</span> p <span class="sc">&lt;</span> <span class="fl">0.05</span> <span class="sc">|</span> <span class="fu">runif</span>(k) <span class="sc">&lt;</span> <span class="fl">0.20</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>pool <span class="ot">&lt;-</span> <span class="cf">function</span>(d, s) <span class="fu">sum</span>(d <span class="sc">/</span> s<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> <span class="fu">sum</span>(<span class="dv">1</span> <span class="sc">/</span> s<span class="sc">^</span><span class="dv">2</span>)</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">true_effect =</span> <span class="fl">0.15</span>, <span class="at">pooled_all_studies =</span> <span class="fu">pool</span>(d_obs, se_d), <span class="at">pooled_published =</span> <span class="fu">pool</span>(d_obs[published], se_d[published]),</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">share_published =</span> <span class="fu">mean</span>(published))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>       true_effect pooled_all_studies   pooled_published    share_published 
+         0.1500000          0.1541289          0.2166732          0.3825000 </code></pre>
+</div>
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="fu">data.frame</span>(d_obs, se_d, published), <span class="fu">aes</span>(d_obs, se_d, <span class="at">colour =</span> published)) <span class="sc">+</span> <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.6</span>) <span class="sc">+</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_reverse</span>() <span class="sc">+</span> <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"FALSE"</span> <span class="ot">=</span> <span class="st">"#BFBFBF"</span>, <span class="st">"TRUE"</span> <span class="ot">=</span> <span class="st">"#D73632"</span>), <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"Not published"</span>, <span class="st">"Published"</span>)) <span class="sc">+</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="fl">0.15</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>) <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Estimated effect d"</span>, <span class="at">y =</span> <span class="st">"Standard error (small studies at the bottom)"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="literature_review_files/figure-html/gd-pubbias-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="reading">
+<p>Pooling all the studies that were done recovers the true effect of 0.15. Pooling only the published ones gives 0.22: the literature overstates the effect, because small studies that happened to find large effects were published and small studies that found nothing were not. The funnel plot shows the trace: among the small, imprecise studies at the bottom, the published ones sit on the right. When a review finds many small studies with large effects and few with small ones, publication bias is a likely explanation, and the pooled effect should be read as an upper bound.</p>
+</div>
+</section>
+</section>
+<section id="readings" class="level2">
+<h2 class="anchored" data-anchor-id="readings">Readings</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Reading</th>
+<th>Sections</th>
+<th>What to look for</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Creswell and Creswell (2023), <em>Research design</em></td>
+<td>Chapter 2, Review of the literature</td>
+<td>Steps, the literature map and the placement of the review by approach</td>
+</tr>
+<tr class="even">
+<td>Xiao and Watson (2019), Guidance on conducting a systematic literature review</td>
+<td>Whole paper</td>
+<td>Protocol, search, screening, quality appraisal and synthesis</td>
+</tr>
+<tr class="odd">
+<td>Vogt (2008), The dictatorship of the problem</td>
+<td>Whole paper</td>
+<td>Why the review must serve the problem, not the method</td>
+</tr>
+</tbody>
+</table>
+
+
+</section>
+
+</main> <!-- /main -->
+<script type="ojs-module-contents">
+eyJjb250ZW50cyI6W3sibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtMSIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6InZpZXdvZiBjMSA9IElucHV0cy50ZXh0KHtsYWJlbDogXCJDb25jZXB0IDEgKHN5bm9ueW1zLCBjb21tYSBzZXBhcmF0ZWQpXCIsIHZhbHVlOiBcInNlbGYtZWZmaWNhY3ksIHNlbGYgZWZmaWNhY3ksIHBlcmNlaXZlZCBjb21wZXRlbmNlXCIsIHdpZHRoOiA0MjB9KVxudmlld29mIGMyID0gSW5wdXRzLnRleHQoe2xhYmVsOiBcIkNvbmNlcHQgMlwiLCB2YWx1ZTogXCJFbmdsaXNoIGFzIGEgZm9yZWlnbiBsYW5ndWFnZSwgRUZMLCBFbmdsaXNoIHNwZWFraW5nLCBmb3JlaWduIGxhbmd1YWdlXCIsIHdpZHRoOiA0MjB9KVxudmlld29mIGMzID0gSW5wdXRzLnRleHQoe2xhYmVsOiBcIkNvbmNlcHQgM1wiLCB2YWx1ZTogXCJ1bml2ZXJzaXR5IHN0dWRlbnRzLCB1bmRlcmdyYWR1YXRlKiwgaGlnaGVyIGVkdWNhdGlvblwiLCB3aWR0aDogNDIwfSlcbiJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtMiIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6Imdyb3VwID0gcyA9PiB7IGNvbnN0IHQgPSBzLnNwbGl0KFwiLFwiKS5tYXAoeCA9PiB4LnRyaW0oKSkuZmlsdGVyKHggPT4geC5sZW5ndGgpOyByZXR1cm4gdC5sZW5ndGggPyBcIihcIiArIHQubWFwKHggPT4geC5pbmNsdWRlcyhcIiBcIikgPyBgXCIke3h9XCJgIDogeCkuam9pbihcIiBPUiBcIikgKyBcIilcIiA6IG51bGwgfVxucXVlcnkgPSBbYzEsIGMyLCBjM10ubWFwKGdyb3VwKS5maWx0ZXIoeCA9PiB4KS5qb2luKFwiIEFORCBcIilcbmh0bWxgPGRpdiBjbGFzcz1cInJlYWRpbmdcIj48c3BhbiBjbGFzcz1cImtleVwiPlNlYXJjaCBzdHJpbmc8L3NwYW4+PGJyPjxjb2RlIHN0eWxlPVwid2hpdGUtc3BhY2U6IG5vcm1hbFwiPiR7cXVlcnl9PC9jb2RlPjxicj5QaHJhc2VzIGdvIGluIHF1b3RlczsgdGhlIGFzdGVyaXNrIGZpbmRzIHdvcmQgZW5kaW5ncyAodW5kZXJncmFkdWF0ZSwgdW5kZXJncmFkdWF0ZXMpLiBQYXN0ZSBpdCBpbnRvIHRoZSBhZHZhbmNlZCBzZWFyY2ggb2YgU2NvcHVzIG9yIFdlYiBvZiBTY2llbmNlIGFuZCByZWNvcmQgdGhlIGRhdGUgYW5kIHRoZSBudW1iZXIgb2YgcmVzdWx0cyBpbiB5b3VyIHByb3RvY29sLjwvZGl2PmBcbiJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtMyIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6Imh0bWxgPGRpdiBzdHlsZT1cImZvbnQtZmFtaWx5OiBBcHRvcywgc2Fucy1zZXJpZjsgbGluZS1oZWlnaHQ6IDEuNTsgYm9yZGVyLWxlZnQ6IDRweCBzb2xpZCAjRDczNjMyOyBwYWRkaW5nOiA4cHggMTRweDsgYmFja2dyb3VuZDogI0ZERjJGMlwiPlxuPGI+U2VsZi1lZmZpY2FjeSAoQmFuZHVyYSk8L2I+PGJyPlxuJm5ic3A7Jm5ic3A74pSc4pSAIFNvdXJjZXM6IG1hc3RlcnkgZXhwZXJpZW5jZXMsIHZpY2FyaW91cyBleHBlcmllbmNlcywgdmVyYmFsIHBlcnN1YXNpb24sIGVtb3Rpb25hbCBzdGF0ZXM8YnI+XG4mbmJzcDsmbmJzcDvilJTilIAgU2VsZi1lZmZpY2FjeSBpbiBmb3JlaWduIGxhbmd1YWdlIGxlYXJuaW5nPGJyPlxuJm5ic3A7Jm5ic3A7Jm5ic3A7Jm5ic3A7Jm5ic3A7Jm5ic3A74pSc4pSAIEJ5IHNraWxsOiByZWFkaW5nLCBsaXN0ZW5pbmcsIHNwZWFraW5nLCB3cml0aW5nPGJyPlxuJm5ic3A7Jm5ic3A7Jm5ic3A7Jm5ic3A7Jm5ic3A7Jm5ic3A74pSc4pSAIENvcnJlbGF0ZXM6IGFueGlldHksIGV4cG9zdXJlLCBwcmlvciBzY2hvb2xpbmc8YnI+XG4mbmJzcDsmbmJzcDsmbmJzcDsmbmJzcDsmbmJzcDsmbmJzcDvilJTilIAgSW50ZXJ2ZW50aW9uczogY29udmVyc2F0aW9uIHByYWN0aWNlLCBmZWVkYmFjazxicj5cbiZuYnNwOyZuYnNwOyZuYnNwOyZuYnNwOyZuYnNwOyZuYnNwOyZuYnNwOyZuYnNwOyZuYnNwOyZuYnNwOyZuYnNwOyZuYnNwO+KUlOKUgCA8c3BhbiBjbGFzcz1cImtleVwiPkdhcDo8L3NwYW4+IHNwZWFraW5nIHNlbGYtZWZmaWNhY3kgYW1vbmcgQ29sb21iaWFuIHVuZGVyZ3JhZHVhdGVzIGluIG5vbi1sYW5ndWFnZSBwcm9ncmFtc1xuPC9kaXY+YFxuIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJzaGlueUlucHV0KCdjMScpIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJzaGlueUlucHV0KCdjMicpIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJzaGlueUlucHV0KCdjMycpIn1dfQ==
+</script>
+<script type="module">
+if (window.location.protocol === "file:") { alert("The OJS runtime does not work with file:// URLs. Please use a web server to view this document."); }
+window._ojs.paths.runtimeToDoc = "../../03.topics/W02_Literature_and_EDA";
+window._ojs.paths.runtimeToRoot = "../..";
+window._ojs.paths.docToRoot = "../..";
+window._ojs.selfContained = false;
+window._ojs.runtime.interpretFromScriptTags();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/bsclcg\.github\.io\/Data-Analysis\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>Data analysis · Universidad Externado de Colombia</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Luis Carlos Guevara · 2027-I</p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>
